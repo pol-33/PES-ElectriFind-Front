@@ -16,5 +16,5 @@ Per fer servir [Flutter](https://docs.flutter.dev/release/archive?tab=windows), 
 He seguit el seguent [tutorial](https://blog.logrocket.com/containerizing-flutter-web-apps-with-docker/).
 
 I per executar la app desde Docker (de moment només a web) executarem les seguents comandes a la terminal local, dintre del directori del projecte: 
-    docker build . -t flutter_docker
-    docker run -i -p 8080:5000 -td flutter_docker
+ - docker build . -t flutter_docker
+ - docker run -i -p 8080:5000 -td flutter_docker
