@@ -1,6 +1,6 @@
 
-import 'package:electrifind/CarMain.dart';
-import 'package:electrifind/BikeMain.dart';
+import 'package:electrifind/car_main.dart';
+import 'package:electrifind/bike_main.dart';
 import 'package:flutter/material.dart';
 void main() {
   runApp(const MyApp());
@@ -36,13 +36,11 @@ class HomePage extends StatelessWidget {
       ),
       body: const Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: <Widget>[
-            MainPageButton(text: "Car", 
-              imgSrc: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=1000&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGNhcnN8ZW58MHx8MHx8fDA%3D", 
+            MainPageButton(text: "Car", imgSrc: "../resources/car.png", 
               widget: CarMainPage()),
-            MainPageButton(text: "Bike", 
-              imgSrc: "https://www.shutterstock.com/image-photo/yellow-black-29er-mountainbike-thick-260nw-1498702814.jpg", 
+            MainPageButton(text: "Bike", imgSrc: "../resources/bike.png", 
               widget: BikeMainPage()),
           ],
         ),
@@ -59,16 +57,22 @@ class MainPageButton extends StatelessWidget {
 
   @override 
   Widget build(BuildContext context) {
-    return Center(child: TextButton( 
-      onPressed: () {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color.fromARGB(255, 59, 59, 59),
+        borderRadius: BorderRadius.all(Radius.circular(15)),
+      ),
+      child: TextButton( 
+        onPressed: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) {
                   return widget;
                 }));
               },
-      child: Column(
-        children: [Image(image: NetworkImage(imgSrc)), 
-        Text(text)],
+        child: Column(
+          children: [ Image(image: AssetImage(imgSrc), width: 200,), 
+          Text(text, style: const TextStyle(color: Colors.white),)],
+        ),
       ),
-    ),);
+    );
   }
 }
