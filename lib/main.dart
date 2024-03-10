@@ -38,9 +38,9 @@ class HomePage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: <Widget>[
-            MainPageButton(text: "Car", imgSrc: "../resources/car.png", 
+            MainPageButton(text: "Car", imgSrc: "resources/car.png", 
               widget: CarMainPage()),
-            MainPageButton(text: "Bike", imgSrc: "../resources/bike.png", 
+            MainPageButton(text: "Bike", imgSrc: "resources/bike.png", 
               widget: BikeMainPage()),
           ],
         ),
