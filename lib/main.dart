@@ -2,10 +2,7 @@
 import 'package:electrifind/car_main.dart';
 import 'package:electrifind/bike_main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
-Future main() async {
-  await dotenv.load();
+void main() {
   runApp(const MyApp());
 }
 
