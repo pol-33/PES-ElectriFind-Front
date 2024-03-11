@@ -9,7 +9,7 @@ ElectriFind-Back.code-workspace
 .buildlog/
 .history
 .svn/
-#*.env
+*.env
 migrate_working_dir/
 
 # IntelliJ related
