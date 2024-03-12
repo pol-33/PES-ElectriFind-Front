@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 //import 'package:electrifind/CarSelect.dart';
 import 'dart:async';
+import 'package:flutter/services.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});
@@ -11,6 +12,8 @@ class CarMainPage extends StatefulWidget {
 }
 
 class CarMainPageState extends State<CarMainPage> {
+  String _mapStyleString = '';
+
   final Completer<GoogleMapController> _controller =
       Completer<GoogleMapController>();
 
@@ -19,13 +22,15 @@ class CarMainPageState extends State<CarMainPage> {
     zoom: 14.4746,
   );
 
-  /*
-  static const CameraPosition _kLake = CameraPosition(
-      bearing: 192.8334901395799,
-      target: LatLng(37.43296265331129, -122.08832357078792),
-      tilt: 59.440717697143555,
-      zoom: 19.151926040649414);
-*/
+  @override
+  void initState() {
+    super.initState();
+    rootBundle.loadString('assets/map_style.json').then((string) {
+      setState(() {
+        _mapStyleString = string;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +44,9 @@ class CarMainPageState extends State<CarMainPage> {
         ),
       ),
       body: GoogleMap(
-        mapType: MapType.hybrid,
+        //mapType: MapType.hybrid,
         initialCameraPosition: _kGooglePlex,
+        style: _mapStyleString,
         onMapCreated: (GoogleMapController controller) {
           _controller.complete(controller);
         },
