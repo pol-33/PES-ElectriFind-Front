@@ -2,7 +2,11 @@
 import 'package:electrifind/car_main.dart';
 import 'package:electrifind/bike_main.dart';
 import 'package:flutter/material.dart';
-void main() {
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+Future main() async {
+  // To load the .env file contents into dotenv.
+  await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
 
