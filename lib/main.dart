@@ -1,7 +1,7 @@
 
-import 'package:electrifind/car_main.dart';
-import 'package:electrifind/bike_main.dart';
+import 'package:electrifind/screens/car_main.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 Future main() async {
@@ -45,7 +45,7 @@ class HomePage extends StatelessWidget {
             MainPageButton(text: "Car", imgSrc: "resources/car.png", 
               widget: CarMainPage()),
             MainPageButton(text: "Bike", imgSrc: "resources/bike.png", 
-              widget: BikeMainPage()),
+              widget: CarMainPage() ),
           ],
         ),
       ),
