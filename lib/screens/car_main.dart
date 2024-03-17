@@ -18,13 +18,16 @@ class CarMainPageState extends State<CarMainPage> {
   final Completer<GoogleMapController> _controller =
       Completer<GoogleMapController>();
 
-  static const CameraPosition _kGooglePlex = CameraPosition(
+  CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
     zoom: 14.4746,
+    
   );
+  
+  Key _mapKey = UniqueKey();
 
   Future<LatLng> _getCurrentLocation() async {
-    Position position = await Geolocator.getCurrentPosition(
+    final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high);
     return LatLng(position.latitude, position.longitude);
   }
@@ -35,6 +38,15 @@ class CarMainPageState extends State<CarMainPage> {
     rootBundle.loadString('assets/map_style.json').then((string) {
       setState(() {
         _mapStyleString = string;
+      });
+    });
+    _getCurrentLocation().then((LatLng position) {
+      setState(() {
+        _initialCameraPosition = CameraPosition(
+          target: position,
+          zoom: 14.4746,
+        );
+        _mapKey = UniqueKey();
       });
     });
   }
@@ -51,7 +63,8 @@ class CarMainPageState extends State<CarMainPage> {
         ),
       ),
       body: GoogleMap(
-        initialCameraPosition: _kGooglePlex,
+        key: _mapKey,
+        initialCameraPosition: _initialCameraPosition,
         style: _mapStyleString,
         onMapCreated: (GoogleMapController controller) {
           _controller.complete(controller);
