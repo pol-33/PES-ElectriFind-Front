@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-//import 'package:electrifind/CarSelect.dart';
-import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+
+import '/components/marker_icon_generator.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});
@@ -14,6 +15,8 @@ class CarMainPage extends StatefulWidget {
 
 class CarMainPageState extends State<CarMainPage> {
   String _mapStyleString = '';
+  Key _mapKey = UniqueKey();
+  final Set<Marker> _markers = {};
 
   final Completer<GoogleMapController> _controller =
       Completer<GoogleMapController>();
@@ -23,13 +26,39 @@ class CarMainPageState extends State<CarMainPage> {
     zoom: 14.4746,
     
   );
-  
-  Key _mapKey = UniqueKey();
 
   Future<LatLng> _getCurrentLocation() async {
     final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high);
     return LatLng(position.latitude, position.longitude);
+  }
+
+  Future<void> _createMarkers(List<LatLng> positions) async {
+    _markers.clear();
+
+    // Create a MarkerGenerator
+    final markerGenerator = MarkerGenerator(100);
+
+    // Generate the BitmapDescriptor for the marker icon
+    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.electric_car,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      Colors.blue,  // Replace with your circle color
+      Colors.red,  // Replace with your background color
+    );
+
+    for (var i = 0; i < positions.length; i++) {
+      _markers.add(
+        Marker(
+          markerId: MarkerId(i.toString()),
+          position: positions[i],
+          icon: icon,
+          onTap: () {
+            // Code to show the charger's info goes here
+          },
+        ),
+      );
+    }
   }
 
   @override
@@ -49,6 +78,11 @@ class CarMainPageState extends State<CarMainPage> {
         _mapKey = UniqueKey();
       });
     });
+    _createMarkers([
+      const LatLng(41.38809501359741, 2.1125133711407837),
+      const LatLng(41.382357607512425, 2.123443038300879),
+      // Add more positions here
+    ]);
   }
 
   @override
@@ -70,6 +104,7 @@ class CarMainPageState extends State<CarMainPage> {
           _controller.complete(controller);
         },
         myLocationEnabled: true,
+        markers: _markers,
       ),
     );
   }
