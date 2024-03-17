@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 //import 'package:electrifind/CarSelect.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});
@@ -21,6 +22,12 @@ class CarMainPageState extends State<CarMainPage> {
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
     zoom: 14.4746,
   );
+
+  Future<LatLng> _getCurrentLocation() async {
+    Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
+    return LatLng(position.latitude, position.longitude);
+  }
 
   @override
   void initState() {
@@ -44,12 +51,12 @@ class CarMainPageState extends State<CarMainPage> {
         ),
       ),
       body: GoogleMap(
-        //mapType: MapType.hybrid,
         initialCameraPosition: _kGooglePlex,
         style: _mapStyleString,
         onMapCreated: (GoogleMapController controller) {
           _controller.complete(controller);
         },
+        myLocationEnabled: true,
       ),
     );
   }
