@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
 
@@ -24,7 +25,6 @@ class CarMainPageState extends State<CarMainPage> {
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
     zoom: 14.4746,
-    
   );
 
   Future<LatLng> _getCurrentLocation() async {
@@ -61,14 +61,21 @@ class CarMainPageState extends State<CarMainPage> {
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
-    rootBundle.loadString('assets/map_style.json').then((string) {
-      setState(() {
-        _mapStyleString = string;
-      });
-    });
+  Future<void> _askForLocationPermission() async {
+    PermissionStatus permission = await Permission.location.status;
+    if (!permission.isGranted) {
+      PermissionStatus newPermission = await Permission.location.request();
+      if (!newPermission.isGranted) {
+        // Handle the case where the user did not grant the permission
+        openAppSettings();
+      }
+      else {
+        _setMapLocation();
+      }
+    }
+  }
+
+  void _setMapLocation() async {
     _getCurrentLocation().then((LatLng position) {
       setState(() {
         _initialCameraPosition = CameraPosition(
@@ -78,6 +85,18 @@ class CarMainPageState extends State<CarMainPage> {
         _mapKey = UniqueKey();
       });
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _askForLocationPermission();
+    rootBundle.loadString('assets/map_style.json').then((string) {
+      setState(() {
+        _mapStyleString = string;
+      });
+    });
+    _setMapLocation();
     _createMarkers([
       const LatLng(41.38809501359741, 2.1125133711407837),
       const LatLng(41.382357607512425, 2.123443038300879),
