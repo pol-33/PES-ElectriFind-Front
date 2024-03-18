@@ -67,7 +67,36 @@ class CarMainPageState extends State<CarMainPage> {
       PermissionStatus newPermission = await Permission.location.request();
       if (!newPermission.isGranted) {
         // Handle the case where the user did not grant the permission
-        openAppSettings();
+        // Go back to the previous screen
+        if (!mounted) return;
+        Navigator.pop(context);
+
+        // Show a message to the user that the app needs the location permission
+        if (!mounted) return;
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('Location permission'),
+              content: const Text('This app needs the location permission to work properly.'),
+              actions: <Widget>[
+                TextButton(
+                  child: const Text('OK'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                ),
+                TextButton(
+                  child: const Text('Open settings'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    openAppSettings();
+                  },
+                ),
+              ],
+            );
+          },
+        );
       }
       else {
         _setMapLocation();
