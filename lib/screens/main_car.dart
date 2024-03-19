@@ -40,7 +40,7 @@ class CarMainPageState extends State<CarMainPage> {
               backgroundColor: Colors.grey[900],
               child: IconButton(
                 color: Colors.white,
-                icon: const Icon(Icons.arrow_back, size: 25),
+                icon: const Icon(Icons.home, size: 25),
                 onPressed: () {
                   Navigator.pop(context);
                 },
