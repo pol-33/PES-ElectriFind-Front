@@ -1,10 +1,27 @@
 
 import 'package:electrifind/screens/car_main.dart';
+import 'package:electrifind/screens/splash_screen.dart';
+import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-Future main() async {
+
+
+void main() => runApp(const App());
+
+class App extends StatelessWidget {
+  const App({Key? key}) : super(key: key);
+
+  @override 
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: SplashScreen(),
+    );
+  }
+}
+
+/*Future main() async {
   // To load the .env file contents into dotenv.
   await dotenv.load(fileName: ".env");
   runApp(const MyApp());
@@ -79,4 +96,4 @@ class MainPageButton extends StatelessWidget {
       ),
     );
   }
-}
+}*/
