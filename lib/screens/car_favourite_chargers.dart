@@ -6,9 +6,7 @@ class CarFavouriteChargers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Favourite Chargers'),
-      ),
+      backgroundColor: Colors.white,
       body: ListView.builder(
         itemCount: 5, // Replace with the actual number of favourite chargers
         itemBuilder: (context, index) {

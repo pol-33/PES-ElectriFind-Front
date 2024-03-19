@@ -26,7 +26,32 @@ class CarMainPageState extends State<CarMainPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _widgetOptions.elementAt(_selectedIndex),
+      // Stack showing an arrow back button
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _widgetOptions.elementAt(_selectedIndex),
+          ),
+          Positioned(
+            top: 60,
+            left: 20,
+            child: CircleAvatar(
+              radius: 25,
+              backgroundColor: Colors.grey[900],
+              child: IconButton(
+                color: Colors.white,
+                icon: const Icon(Icons.arrow_back, size: 25),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+
+      // Navigation bar
+      //body: _widgetOptions.elementAt(_selectedIndex),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onItemTapped,

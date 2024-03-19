@@ -136,14 +136,6 @@ class CarMapPageState extends State<CarMapPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
       body: GoogleMap(
         key: _mapKey,
         initialCameraPosition: _initialCameraPosition,
