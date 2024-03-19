@@ -19,7 +19,7 @@ class BaseService {
           body: jsonEncode(body)
       );
     } on Exception catch (e) {
-      throw Exception('Network Error');
+      throw Exception('Network Error: $e');
     }
   }
 
@@ -35,7 +35,7 @@ class BaseService {
           },
       );
     } on Exception catch (e) {
-      throw Exception('Network Error');
+      throw Exception('Network Error: $e');
     }
   }
 
@@ -52,7 +52,7 @@ class BaseService {
           },
       );
     } on Exception catch (e) {
-      throw Exception('Network Error');
+      throw Exception('Network Error: $e');
     }
   }
 }
