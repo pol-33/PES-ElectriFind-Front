@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/services.dart';
 
 import 'package:electrifind/screens/main_car.dart';
 
@@ -15,11 +16,21 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent, // Set status bar color
+      statusBarIconBrightness: Brightness.light, // Set status bar icon color
+      systemNavigationBarColor: Colors.transparent, // Set navigation bar color
+      systemNavigationBarIconBrightness: Brightness.light, // Set navigation bar icon color
+    ));
+    
     return MaterialApp(
       title: 'ElectriFind',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3CE3AA)),
         useMaterial3: true,
+        appBarTheme: const AppBarTheme(
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+        ),
       ),
       home: const HomePage(title: 'ElectriFind'),
     );
