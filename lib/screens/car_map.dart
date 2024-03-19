@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
+import '/components/charging_point_component.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
@@ -54,11 +55,20 @@ class CarMapPageState extends State<CarMapPage> {
           position: positions[i],
           icon: icon,
           onTap: () {
-            // Code to show the charger's info goes here
+            _showChargingPoint(context);
           },
         ),
       );
     }
+  }
+
+  void _showChargingPoint(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return const ChargingPoint(isVisible: true, direction: 'Street X', stars: 5, chargerType: 'Type X', price: 30.5,); // Replace with your charging point component
+      },
+    );
   }
 
   Future<void> _askForLocationPermission() async {
