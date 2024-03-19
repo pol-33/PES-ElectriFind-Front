@@ -7,14 +7,14 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
 
-class CarMainPage extends StatefulWidget {
-  const CarMainPage({super.key});
+class CarMapPage extends StatefulWidget {
+  const CarMapPage({super.key});
 
   @override
-  State<CarMainPage> createState() => CarMainPageState();
+  State<CarMapPage> createState() => CarMapPageState();
 }
 
-class CarMainPageState extends State<CarMainPage> {
+class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   Key _mapKey = UniqueKey();
   final Set<Marker> _markers = {};

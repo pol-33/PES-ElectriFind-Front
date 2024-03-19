@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+
+import 'package:electrifind/screens/car_map.dart';
+import 'package:electrifind/screens/car_favourite_chargers.dart';
+
+class CarMainPage extends StatefulWidget {
+  const CarMainPage({super.key});
+
+  @override
+  State<CarMainPage> createState() => CarMainPageState();
+}
+
+class CarMainPageState extends State<CarMainPage> {
+  int _selectedIndex = 0;
+  static const List<Widget> _widgetOptions = <Widget>[
+    CarMapPage(),
+    CarFavouriteChargers(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _widgetOptions.elementAt(_selectedIndex),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.map),
+            label: 'Car Map',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.star),
+            label: 'Favourite Chargers',
+          ),
+        ],
+      ),
+    );
+  }
+}
