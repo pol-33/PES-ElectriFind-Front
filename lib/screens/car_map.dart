@@ -140,6 +140,7 @@ class CarMapPageState extends State<CarMapPage> {
         key: _mapKey,
         initialCameraPosition: _initialCameraPosition,
         style: _mapStyleString,
+        mapToolbarEnabled: false,
         onMapCreated: (GoogleMapController controller) {
           _controller.complete(controller);
         },
