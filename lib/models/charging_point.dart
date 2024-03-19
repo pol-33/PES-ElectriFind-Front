@@ -12,22 +12,20 @@ class ChargingPoint {
   String provinence;
   String municipi;
   String muncode;
-  String numplaces;
 
-  ChargingPoint(this.id, this.speed, this.connection, this.latitud, this.longitud, this.adress, this.kw, this.provinence, this.municipi, this.muncode, this.numplaces);
+  ChargingPoint(this.id, this.speed, this.connection, this.latitud, this.longitud, this.adress, this.kw, this.provinence, this.municipi, this.muncode);
 
   static ChargingPoint fromJson(dynamic json) {
     String id = json['id'];
-    String speed = json['speed'];
-    String connection = json['connection'];
+    String adress = json['adreca'];
+    String speed = json['tipus_velocitat'];
+    String connection = json['connexio'];
     Double latitud = json['latitud'];
     Double longitud = json['longitud'];
-    String adress = json['adress'];
     Int kw = json['kw'];
     String provinence = json['provinence'];
     String municipi = json['municipi'];
     String muncode = json['muncode'];
-    String numplaces = json['numplaces'];
-    return ChargingPoint(id, speed, connection, latitud, longitud, adress, kw, provinence, municipi, muncode, numplaces);
+    return ChargingPoint(id, speed, connection, latitud, longitud, adress, kw, provinence, municipi, muncode);
   }
 }
