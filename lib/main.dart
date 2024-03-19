@@ -26,12 +26,28 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'ElectriFind',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3CE3AA)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF2B7259),
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: const Color(0xFF2B7259),
+          primaryContainer: const Color(0xFF2B7259),
+          onPrimaryContainer: Colors.black,
+          secondary: const Color(0xFF3CE3AA),
+          secondaryContainer: const Color(0xFF3CE3AA),
+          onSecondaryContainer: Colors.black,
+          tertiary: const Color(0xFFFDFF00),
+          tertiaryContainer: const Color(0xFFFDFF00),
+          onTertiaryContainer: Colors.black,
+          error: const Color(0xffcf6679),
+          onError: Colors.black,
+        ),
         useMaterial3: true,
         appBarTheme: const AppBarTheme(
           systemOverlayStyle: SystemUiOverlayStyle.light,
         ),
       ),
+      themeMode: ThemeMode.dark,
       home: const HomePage(title: 'ElectriFind'),
     );
   }
