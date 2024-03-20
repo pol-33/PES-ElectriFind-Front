@@ -151,12 +151,21 @@ class CarMapPageState extends State<CarMapPage> {
         initialCameraPosition: _initialCameraPosition,
         style: _mapStyleString,
         mapToolbarEnabled: false,
+        myLocationButtonEnabled: false,
         onMapCreated: (GoogleMapController controller) {
           _controller.complete(controller);
         },
         myLocationEnabled: true,
         markers: _markers,
       ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 25.0),
+        child: FloatingActionButton(
+          onPressed: _setMapLocation,
+          child: const Icon(Icons.location_on),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
 }
