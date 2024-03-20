@@ -1,5 +1,6 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -67,7 +68,14 @@ class LoginScreen extends StatelessWidget {
                       
                     ),
                     SizedBox(height: 10),
-                    TextButton(onPressed: (){}, child: Text("Encara no tens compte? Signup!")),
+                    TextButton(
+                      onPressed: (){
+                        Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => SignUpScreen()),
+                      );
+                      }, 
+                      child: Text("Encara no tens compte? Signup!")),
                   ],
                 ),
 

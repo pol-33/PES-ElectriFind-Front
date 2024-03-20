@@ -1,6 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/login_screen.dart';
 import 'package:electrifind/main.dart';
+import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../../../constants/image_strings.dart';
@@ -49,10 +50,10 @@ class WelcomeScreen extends StatelessWidget {
                 Expanded(
                   child:OutlinedButton(
                     onPressed: (){
-                      /*Navigator.push(
+                      Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => LoginScreen()),
-                      );*/
+                      MaterialPageRoute(builder: (context) => SignUpScreen()),
+                      );
                     }, 
                     style: OutlinedButton.styleFrom(
                       shape: RoundedRectangleBorder(),
