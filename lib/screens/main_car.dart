@@ -33,7 +33,7 @@ class CarMainPageState extends State<CarMainPage> {
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
           Positioned(
-            top: 60,
+            top: 100,
             left: 20,
             child: CircleAvatar(
               radius: 25,
