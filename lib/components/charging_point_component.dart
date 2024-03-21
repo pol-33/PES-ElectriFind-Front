@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ChargingPoint extends StatefulWidget {
-  const ChargingPoint({super.key, required this.isVisible, required this.direction, required this.stars, required this.chargerType, required this.price});
+class ChargingPointComponent extends StatefulWidget {
+  const ChargingPointComponent({super.key, required this.isVisible, required this.direction, required this.stars, required this.chargerType, required this.price});
 
   final bool isVisible;
   final String direction;
@@ -14,10 +14,10 @@ class ChargingPoint extends StatefulWidget {
   }
 
   @override
-  State<ChargingPoint> createState() => _ChargingPointState();
+  State<ChargingPointComponent> createState() => _ChargingPointComponentState();
 }
 
-class _ChargingPointState extends State<ChargingPoint> {
+class _ChargingPointComponentState extends State<ChargingPointComponent> {
 
   @override
   Widget build(BuildContext context) {
