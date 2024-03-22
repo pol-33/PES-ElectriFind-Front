@@ -163,6 +163,7 @@ class CarMapPageState extends State<CarMapPage> {
       }
     }
 
+
     // Crear una Polyline para representar la ruta
     setState(() {
       _polylines.add(Polyline(
@@ -208,65 +209,41 @@ class CarMapPageState extends State<CarMapPage> {
       body: Stack (
         children: [
           GoogleMap(
-              initialCameraPosition: _initialCameraPosition,
-              style: _mapStyleString,
-              mapToolbarEnabled: false,
-              myLocationButtonEnabled: false,
-              onMapCreated: (GoogleMapController controller) {
-                _controller = controller;
-                _setMapLocation();
-                _fetchChargingPointsAndCreateMarkers();
-              },
-              myLocationEnabled: true,
-              markers: _markers,
-            ),
-          floatingActionButton: Padding(
-            padding: const EdgeInsets.only(bottom: 25.0),
-            child: FloatingActionButton(
-              onPressed: _setMapLocation,
-              child: const Icon(Icons.location_on),
-            ),
+            key: _mapKey,
+            initialCameraPosition: _initialCameraPosition,
+            style: _mapStyleString,
+            mapToolbarEnabled: false,
+            myLocationButtonEnabled: false,
+            onMapCreated: (GoogleMapController controller) {
+              _controller = controller;
+              _setMapLocation();
+              _fetchChargingPointsAndCreateMarkers();
+            },
+            myLocationEnabled: true,
+            markers: _markers,
           ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
-          
-          Positioned (
-              top:50,
-              left: 100,
-              right: 10,
-              child: ElevatedButton(
-                onPressed: () {
-                  _showSearchScreen(context);
-                },
-                child: Text('Buscar aqui'),
-              )
+          Positioned(
+            top: 50,
+            left: 100,
+            right: 10,
+            child: ElevatedButton(
+              onPressed: () {
+                _showSearchScreen(context);
+              },
+              child: Text('Buscar aquí'),
+            ),
           ),
         ],
       ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 25.0),
+        child: FloatingActionButton(
+          onPressed: _setMapLocation,
+          child: const Icon(Icons.location_on),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
 }
-
-
-
-
-
-
-
-
-
-  
-
-
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
 
