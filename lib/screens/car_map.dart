@@ -126,30 +126,36 @@ class CarMapPageState extends State<CarMapPage> {
     );
 
     if (ruta != null) {
-        print("PROBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
-        _dibujarRuta(ruta);
+        setState(() {
+          _mapKey = UniqueKey(); 
+          _dibujarRuta(ruta);
+        });
     }
   }
 
   void _dibujarRuta(dynamic ruta) {
-    // Procesar la respuesta del backend y extraer los puntos de la ruta
-            print("PROBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2");
 
-    final List<LatLng> points = [];
-    final steps = ruta['legs'][0]['steps'];
-    for (var step in steps) {
-      points.add(LatLng(step['start_location']['lat'], step['start_location']['lng']));
-      points.add(LatLng(step['end_location']['lat'], step['end_location']['lng']));
+    // Procesar la respuesta del backend y extraer los puntos de la ruta 
+    List<LatLng> points = [];
+
+    if (ruta is List<dynamic>) {
+      for (dynamic point in ruta) {
+        if (point is List<dynamic> && point.length >= 2) {
+          double lat = point[0].toDouble();
+          double lng = point[1].toDouble();
+          points.add(LatLng(lat, lng));
+        }
+      }
     }
 
     // Crear una Polyline para representar la ruta
     setState(() {
-    _polylines.add(Polyline(
-      polylineId: PolylineId('ruta'),
-      points: points,
-      color: Colors.blue,
-      width: 5,
-      ));
+      _polylines.add(Polyline(
+        polylineId: PolylineId('ruta'),
+        points: points,
+        color: Colors.blue,
+        width: 5,
+        ));
     });
   }
 
@@ -191,7 +197,7 @@ class CarMapPageState extends State<CarMapPage> {
           
         Positioned (
             top:50,
-            left: 10,
+            left: 100,
             right: 10,
             child: ElevatedButton(
               onPressed: () {

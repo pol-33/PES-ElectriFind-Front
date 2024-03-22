@@ -71,13 +71,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 
                 BaseService bS = BaseService();
                 
-                http.Response response = await bS.get('/obtener_ruta?origen=$origen&destino=$destino&key=$keyApi');
+                http.Response response = await bS.get('/routes/get-route/?origin=$origen&destination=$destino&apiKey=$keyApi');
 
                 if (response.statusCode == 200) {
                   final Map<String, dynamic> responseData = jsonDecode(response.body);
-
-                  if (responseData.containsKey('ruta')) {
-                    final ruta = responseData['ruta'];
+                  
+                  if (responseData.containsKey('distance')) {
+                    final ruta = responseData['points'];
                     Navigator.pop(context, ruta);
 
                   } else {
