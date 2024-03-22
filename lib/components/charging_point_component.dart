@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ChargingPoint extends StatefulWidget {
-  ChargingPoint({super.key, required this.isVisible, required this.direction, required this.stars, required this.chargerType, required this.price});
+class ChargingPointComponent extends StatefulWidget {
+  const ChargingPointComponent({super.key, required this.isVisible, required this.direction, required this.stars, required this.chargerType, required this.price});
 
   final bool isVisible;
   final String direction;
@@ -14,10 +14,10 @@ class ChargingPoint extends StatefulWidget {
   }
 
   @override
-  State<ChargingPoint> createState() => _ChargingPointState();
+  State<ChargingPointComponent> createState() => _ChargingPointComponentState();
 }
 
-class _ChargingPointState extends State<ChargingPoint> {
+class _ChargingPointComponentState extends State<ChargingPointComponent> {
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +38,14 @@ class _ChargingPointState extends State<ChargingPoint> {
             IconButton(padding: const EdgeInsets.all(0), onPressed: (){
               //widget.isVisible = false;
               setState(() {});
-            }, icon: Icon(Icons.drag_handle),),
+            }, icon: const Icon(Icons.drag_handle),),
             Container(
               decoration: const BoxDecoration(
                 color: Color.fromRGBO(30, 30, 30, 1),
                 borderRadius: BorderRadius.all(Radius.circular(15.0)),
               ),
             child: Row(children: [
-              const Padding(padding: const EdgeInsets.only(right: 12.0), child:Icon(Icons.charging_station, size: 70, color: Colors.white)),
+              const Padding(padding: EdgeInsets.only(right: 12.0), child:Icon(Icons.charging_station, size: 70, color: Colors.white)),
               Expanded(child: Column(
                 //mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,15 +54,15 @@ class _ChargingPointState extends State<ChargingPoint> {
                   Text(widget.direction, style: const TextStyle(color: Colors.white)),
                   TextButton(
                     onPressed: () {}, 
-                    child: Text("Book the charger", style: const TextStyle(color: Colors.black)), 
                     style: const ButtonStyle(
                       backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
-                    ),)
+                    ), 
+                    child: const Text("Book the charger", style: TextStyle(color: Colors.black)),)
               ],))
             ],)),
             Container( 
               padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Color.fromRGBO(30, 30, 30, 1),
                 borderRadius: BorderRadius.only(topLeft: Radius.circular(15.0), topRight: Radius.circular(15.0)),
               ),
@@ -71,13 +71,13 @@ class _ChargingPointState extends State<ChargingPoint> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                Text("Charger characteristics:", style: const TextStyle(color: Colors.white),),
+                const Text("Charger characteristics:", style: TextStyle(color: Colors.white),),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(Icons.airline_seat_flat, color: Colors.white, size: 50,),
-                    Text( (widget.price).toString() + " €/kWh", style: const TextStyle(color: Colors.white),),
-                    IconButton(padding: const EdgeInsets.all(5), onPressed: (){}, icon: Icon(Icons.info, color: Colors.white, size: 45,)),
+                    const Icon(Icons.airline_seat_flat, color: Colors.white, size: 50,),
+                    Text( "${widget.price} €/kWh", style: const TextStyle(color: Colors.white),),
+                    IconButton(padding: const EdgeInsets.all(5), onPressed: (){}, icon: const Icon(Icons.info, color: Colors.white, size: 45,)),
                 ],)
               ],),
             ),
@@ -95,7 +95,7 @@ class Stars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(padding: EdgeInsets.only(bottom: 6.0),
+    return Padding(padding: const EdgeInsets.only(bottom: 6.0),
     child: Row(children: [
       Icon(Icons.star, color: ((1 <= num) ? Colors.yellow : Colors.white),),
       Icon(Icons.star, color: ((2 <= num) ? Colors.yellow : Colors.white),),
