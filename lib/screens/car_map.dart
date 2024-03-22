@@ -36,20 +36,21 @@ class CarMapPageState extends State<CarMapPage> {
     return LatLng(position.latitude, position.longitude);
   }
 
-  void _createMarkers(List<ChargingPoint> chargingPoints) async {
-    setState(() async {
-      _markers.clear();
+  Future<void> _createMarkers(List<ChargingPoint> chargingPoints) async {
 
-      // Create a MarkerGenerator
-      final markerGenerator = MarkerGenerator(100);
+    // Create a MarkerGenerator
+    final markerGenerator = MarkerGenerator(100);
 
-      // Generate the BitmapDescriptor for the marker icon
-      final icon = await markerGenerator.createBitmapDescriptorFromIconData(
-        Icons.electric_car,  // Replace with your icon
-        Colors.white,  // Replace with your icon color
-        Colors.blue,  // Replace with your circle color
-        Colors.red,  // Replace with your background color
-      );
+    // Generate the BitmapDescriptor for the marker icon
+    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.electric_car,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      const Color(0xFFFDFF00),  // Replace with your circle color
+      const Color(0xFF006493),  // Replace with your background color
+    );
+      
+    setState(() {
+      _markers.clear();      
 
       for (var i = 0; i < chargingPoints.length; i++) {
         _markers.add(
@@ -138,8 +139,6 @@ class CarMapPageState extends State<CarMapPage> {
         _mapStyleString = string;
       });
     });
-    _setMapLocation();
-    _fetchChargingPointsAndCreateMarkers();
   }
 
   List<ChargingPoint> parseChargingPoints(String responseBody) {
@@ -170,6 +169,7 @@ class CarMapPageState extends State<CarMapPage> {
         onMapCreated: (GoogleMapController controller) {
           _controller = controller;
           _setMapLocation();
+          _fetchChargingPointsAndCreateMarkers();
         },
         myLocationEnabled: true,
         markers: _markers,
