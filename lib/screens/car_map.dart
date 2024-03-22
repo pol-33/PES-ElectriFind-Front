@@ -4,8 +4,13 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 import '/components/marker_icon_generator.dart';
+import '/components/charging_point_component.dart';
+import '/models/charging_point.dart';
+import '/services/base_service.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
@@ -16,11 +21,9 @@ class CarMapPage extends StatefulWidget {
 
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
-  Key _mapKey = UniqueKey();
   final Set<Marker> _markers = {};
 
-  final Completer<GoogleMapController> _controller =
-      Completer<GoogleMapController>();
+  late GoogleMapController _controller;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -33,8 +36,7 @@ class CarMapPageState extends State<CarMapPage> {
     return LatLng(position.latitude, position.longitude);
   }
 
-  Future<void> _createMarkers(List<LatLng> positions) async {
-    _markers.clear();
+  Future<void> _createMarkers(List<ChargingPoint> chargingPoints) async {
 
     // Create a MarkerGenerator
     final markerGenerator = MarkerGenerator(100);
@@ -43,22 +45,35 @@ class CarMapPageState extends State<CarMapPage> {
     final icon = await markerGenerator.createBitmapDescriptorFromIconData(
       Icons.electric_car,  // Replace with your icon
       Colors.white,  // Replace with your icon color
-      Colors.blue,  // Replace with your circle color
-      Colors.red,  // Replace with your background color
+      const Color(0xFFFDFF00),  // Replace with your circle color
+      const Color(0xFF006493),  // Replace with your background color
     );
+      
+    setState(() {
+      _markers.clear();      
 
-    for (var i = 0; i < positions.length; i++) {
-      _markers.add(
-        Marker(
-          markerId: MarkerId(i.toString()),
-          position: positions[i],
-          icon: icon,
-          onTap: () {
-            // Code to show the charger's info goes here
-          },
-        ),
-      );
-    }
+      for (var i = 0; i < chargingPoints.length; i++) {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(chargingPoints[i].id.toString()),
+            position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
+            icon: icon,
+            onTap: () {
+              _showChargingPointComponent(context);
+            },
+          ),
+        );
+      }
+    });
+  }
+
+  void _showChargingPointComponent(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return const ChargingPointComponent(isVisible: true, direction: 'Street X', stars: 5, chargerType: 'Type X', price: 30.5,); // Replace with your charging point component
+      },
+    );
   }
 
   Future<void> _askForLocationPermission() async {
@@ -107,12 +122,11 @@ class CarMapPageState extends State<CarMapPage> {
   void _setMapLocation() async {
     _getCurrentLocation().then((LatLng position) {
       setState(() {
-        _initialCameraPosition = CameraPosition(
-          target: position,
-          zoom: 14.4746,
-        );
-        _mapKey = UniqueKey();
+        _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
       });
+      _controller.animateCamera(
+        CameraUpdate.newCameraPosition(_initialCameraPosition),
+      );
     });
   }
 
@@ -125,28 +139,49 @@ class CarMapPageState extends State<CarMapPage> {
         _mapStyleString = string;
       });
     });
-    _setMapLocation();
-    _createMarkers([
-      const LatLng(41.38809501359741, 2.1125133711407837),
-      const LatLng(41.382357607512425, 2.123443038300879),
-      // Add more positions here
-    ]);
+  }
+
+  List<ChargingPoint> parseChargingPoints(String responseBody) {
+    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+  }
+
+  _fetchChargingPointsAndCreateMarkers() async {
+    try {
+      BaseService baseService = BaseService();
+      http.Response response = await baseService.get('/charging_points/all/');
+      String jsonResponsePre = jsonDecode(response.body);
+      List<ChargingPoint> chargingPoints = parseChargingPoints(jsonResponsePre);
+      _createMarkers(chargingPoints);
+    } on Exception catch (e) {
+      debugPrint('Error fetching charging points: $e');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: GoogleMap(
-        key: _mapKey,
         initialCameraPosition: _initialCameraPosition,
         style: _mapStyleString,
         mapToolbarEnabled: false,
+        myLocationButtonEnabled: false,
         onMapCreated: (GoogleMapController controller) {
-          _controller.complete(controller);
+          _controller = controller;
+          _setMapLocation();
+          _fetchChargingPointsAndCreateMarkers();
         },
         myLocationEnabled: true,
         markers: _markers,
       ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 25.0),
+        child: FloatingActionButton(
+          onPressed: _setMapLocation,
+          child: const Icon(Icons.location_on),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
 }
