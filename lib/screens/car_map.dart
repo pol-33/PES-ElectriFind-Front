@@ -21,11 +21,9 @@ class CarMapPage extends StatefulWidget {
 
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
-  Key _mapKey = UniqueKey();
   final Set<Marker> _markers = {};
 
-  final Completer<GoogleMapController> _controller =
-      Completer<GoogleMapController>();
+  late GoogleMapController _controller;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -38,32 +36,34 @@ class CarMapPageState extends State<CarMapPage> {
     return LatLng(position.latitude, position.longitude);
   }
 
-  Future<void> _createMarkers(List<ChargingPoint> chargingPoints) async {
-    _markers.clear();
+  void _createMarkers(List<ChargingPoint> chargingPoints) async {
+    setState(() async {
+      _markers.clear();
 
-    // Create a MarkerGenerator
-    final markerGenerator = MarkerGenerator(100);
+      // Create a MarkerGenerator
+      final markerGenerator = MarkerGenerator(100);
 
-    // Generate the BitmapDescriptor for the marker icon
-    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
-      Icons.electric_car,  // Replace with your icon
-      Colors.white,  // Replace with your icon color
-      Colors.blue,  // Replace with your circle color
-      Colors.red,  // Replace with your background color
-    );
-
-    for (var i = 0; i < chargingPoints.length; i++) {
-      _markers.add(
-        Marker(
-          markerId: MarkerId(chargingPoints[i].id.toString()),
-          position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
-          icon: icon,
-          onTap: () {
-            _showChargingPointComponent(context);
-          },
-        ),
+      // Generate the BitmapDescriptor for the marker icon
+      final icon = await markerGenerator.createBitmapDescriptorFromIconData(
+        Icons.electric_car,  // Replace with your icon
+        Colors.white,  // Replace with your icon color
+        Colors.blue,  // Replace with your circle color
+        Colors.red,  // Replace with your background color
       );
-    }
+
+      for (var i = 0; i < chargingPoints.length; i++) {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(chargingPoints[i].id.toString()),
+            position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
+            icon: icon,
+            onTap: () {
+              _showChargingPointComponent(context);
+            },
+          ),
+        );
+      }
+    });
   }
 
   void _showChargingPointComponent(BuildContext context) {
@@ -121,12 +121,11 @@ class CarMapPageState extends State<CarMapPage> {
   void _setMapLocation() async {
     _getCurrentLocation().then((LatLng position) {
       setState(() {
-        _initialCameraPosition = CameraPosition(
-          target: position,
-          zoom: 14.4746,
-        );
-        _mapKey = UniqueKey();
+        _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
       });
+      _controller.animateCamera(
+        CameraUpdate.newCameraPosition(_initialCameraPosition),
+      );
     });
   }
 
@@ -164,13 +163,13 @@ class CarMapPageState extends State<CarMapPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GoogleMap(
-        key: _mapKey,
         initialCameraPosition: _initialCameraPosition,
         style: _mapStyleString,
         mapToolbarEnabled: false,
         myLocationButtonEnabled: false,
         onMapCreated: (GoogleMapController controller) {
-          _controller.complete(controller);
+          _controller = controller;
+          _setMapLocation();
         },
         myLocationEnabled: true,
         markers: _markers,
