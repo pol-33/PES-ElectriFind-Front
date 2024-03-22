@@ -1,0 +1,117 @@
+import 'package:electrifind/services/base_service.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+class SearchScreen extends StatefulWidget {
+  @override
+  _SearchScreenState createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
+
+  late String keyApi;  
+
+  @override
+  void initState() {
+    super.initState();
+    dotenv.load().then((value) {
+      setState(() {
+        keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    String origen = ' ';
+    String destino = ' ';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Crea tu ruta!'),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              onChanged: (value) {
+                origen = value;
+              },
+
+              decoration: const InputDecoration(
+                labelText: 'Origen',
+                hintText: 'Introduce el origen',
+              ),
+            ),
+
+            const SizedBox(height: 20),
+            TextField(
+                onChanged: (value) {
+                  destino = value;
+                },
+              
+              decoration: const InputDecoration(
+                labelText: 'Destino',
+                hintText: 'Introduce el destino',
+              ),
+            ),
+
+           const SizedBox(height: 20),
+            Expanded(
+              child: Container(), // Esto expandirá el espacio entre los TextField y el botón
+            ),
+            
+            ElevatedButton(
+              onPressed: () async {
+                
+                BaseService bS = BaseService();
+                
+                http.Response response = await bS.get('/routes/get-route/?origin=$origen&destination=$destino&apiKey=$keyApi');
+
+                if (response.statusCode == 200) {
+                  final Map<String, dynamic> responseData = jsonDecode(response.body);
+                  
+                  if (responseData.containsKey('distance')) {
+                    final ruta = responseData['points'];
+                    Navigator.pop(context, ruta);
+
+                  } else {
+                    mostrarPopup(context, 'Ocurrió un error al obtener la ruta');
+                  }
+                } else {
+                  mostrarPopup(context, 'Error al conectar con el servidor');
+                }
+              },
+              child: Text('Buscar Ruta'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void mostrarPopup(BuildContext context, String mensaje) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Cuidado!'),
+          content: Text(mensaje),
+          actions: <Widget>[
+            TextButton(
+              child: Text('OK'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

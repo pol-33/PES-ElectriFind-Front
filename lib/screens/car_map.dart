@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'select_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -21,7 +23,9 @@ class CarMapPage extends StatefulWidget {
 
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
+  Key _mapKey = UniqueKey();
   final Set<Marker> _markers = {};
+  Set<Polyline> _polylines = {};
 
   late GoogleMapController _controller;
 
@@ -130,6 +134,46 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
+  void _showSearchScreen(BuildContext context) async {
+    final ruta = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => SearchScreen()),
+    );
+
+    if (ruta != null) {
+        setState(() {
+          _mapKey = UniqueKey(); 
+          _dibujarRuta(ruta);
+        });
+    }
+  }
+
+  void _dibujarRuta(dynamic ruta) {
+
+    // Procesar la respuesta del backend y extraer los puntos de la ruta 
+    List<LatLng> points = [];
+
+    if (ruta is List<dynamic>) {
+      for (dynamic point in ruta) {
+        if (point is List<dynamic> && point.length >= 2) {
+          double lat = point[0].toDouble();
+          double lng = point[1].toDouble();
+          points.add(LatLng(lat, lng));
+        }
+      }
+    }
+
+    // Crear una Polyline para representar la ruta
+    setState(() {
+      _polylines.add(Polyline(
+        polylineId: PolylineId('ruta'),
+        points: points,
+        color: Colors.blue,
+        width: 5,
+        ));
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -157,31 +201,72 @@ class CarMapPageState extends State<CarMapPage> {
       debugPrint('Error fetching charging points: $e');
     }
   }
-
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GoogleMap(
-        initialCameraPosition: _initialCameraPosition,
-        style: _mapStyleString,
-        mapToolbarEnabled: false,
-        myLocationButtonEnabled: false,
-        onMapCreated: (GoogleMapController controller) {
-          _controller = controller;
-          _setMapLocation();
-          _fetchChargingPointsAndCreateMarkers();
-        },
-        myLocationEnabled: true,
-        markers: _markers,
+      body: Stack (
+        children: [
+          GoogleMap(
+              initialCameraPosition: _initialCameraPosition,
+              style: _mapStyleString,
+              mapToolbarEnabled: false,
+              myLocationButtonEnabled: false,
+              onMapCreated: (GoogleMapController controller) {
+                _controller = controller;
+                _setMapLocation();
+                _fetchChargingPointsAndCreateMarkers();
+              },
+              myLocationEnabled: true,
+              markers: _markers,
+            ),
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.only(bottom: 25.0),
+            child: FloatingActionButton(
+              onPressed: _setMapLocation,
+              child: const Icon(Icons.location_on),
+            ),
+          ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
+          
+          Positioned (
+              top:50,
+              left: 100,
+              right: 10,
+              child: ElevatedButton(
+                onPressed: () {
+                  _showSearchScreen(context);
+                },
+                child: Text('Buscar aqui'),
+              )
+          ),
+        ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0),
-        child: FloatingActionButton(
-          onPressed: _setMapLocation,
-          child: const Icon(Icons.location_on),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
 }
+
+
+
+
+
+
+
+
+
+  
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
