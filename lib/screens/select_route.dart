@@ -1,6 +1,8 @@
+import 'package:electrifind/services/base_service.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SearchScreen extends StatefulWidget {
   @override
@@ -9,13 +11,22 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
 
+  late String keyApi;  
+
+  @override
+  void initState() {
+    super.initState();
+    dotenv.load().then((value) {
+      setState(() {
+        keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     String origen = ' ';
     String destino = ' ';
-    String keyApi = ' ';    // encontrar la manera de poner la correcta
-
-    print(keyApi);
 
     return Scaffold(
       appBar: AppBar(
@@ -57,17 +68,23 @@ class _SearchScreenState extends State<SearchScreen> {
             
             ElevatedButton(
               onPressed: () async {
-                // Lógica para enviar los valores de origen y destino al backend
-                final response = await enviarDatosAlBackend(origen, destino, keyApi);
+                
+                BaseService bS = BaseService();
+                
+                http.Response response = await bS.get('/obtener_ruta?origen=$origen&destino=$destino&key=$keyApi');
 
-                if (response != null && response.containsKey('ruta')) {
-                  // Mostrar la ruta en el mapa
-                  final ruta = response['ruta'];
-                  // Navegar de regreso a la pantalla anterior y pasar los datos de la ruta
-                  Navigator.pop(context, ruta);
+                if (response.statusCode == 200) {
+                  final Map<String, dynamic> responseData = jsonDecode(response.body);
 
+                  if (responseData.containsKey('ruta')) {
+                    final ruta = responseData['ruta'];
+                    Navigator.pop(context, ruta);
+
+                  } else {
+                    mostrarPopup(context, 'Ocurrió un error al obtener la ruta');
+                  }
                 } else {
-                  mostrarPopup(context, 'Ocurrió un error al obtener la ruta');
+                  mostrarPopup(context, 'Error al conectar con el servidor');
                 }
               },
               child: Text('Buscar Ruta'),
@@ -76,22 +93,6 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ),
     );
-  }
-
-  Future<Map<String, dynamic>> enviarDatosAlBackend(String origen, String destino, String keyApi) async {
-    
-    // esta url no esta bien o no entiendo         
-    final url = Uri.parse('http://localhost:8000/obtener_ruta/?origen=$origen&destino=$destino&key=$keyApi'); 
-
-    final response = await http.get(url);
-
-    print("prova");
-
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Error al enviar datos al backend');
-    }
   }
 
   void mostrarPopup(BuildContext context, String mensaje) {

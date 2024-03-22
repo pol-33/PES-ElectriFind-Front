@@ -119,15 +119,22 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  void _showSearchScreen(BuildContext context) {
-    Navigator.push(
+  void _showSearchScreen(BuildContext context) async {
+    final ruta = await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => SearchScreen()),
     );
+
+    if (ruta != null) {
+        print("PROBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+        _dibujarRuta(ruta);
+    }
   }
 
   void _dibujarRuta(dynamic ruta) {
     // Procesar la respuesta del backend y extraer los puntos de la ruta
+            print("PROBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2");
+
     final List<LatLng> points = [];
     final steps = ruta['legs'][0]['steps'];
     for (var step in steps) {
@@ -142,7 +149,7 @@ class CarMapPageState extends State<CarMapPage> {
       points: points,
       color: Colors.blue,
       width: 5,
-    ));
+      ));
     });
   }
 
@@ -182,7 +189,7 @@ class CarMapPageState extends State<CarMapPage> {
         ),
 
           
-          Positioned (
+        Positioned (
             top:50,
             left: 10,
             right: 10,
