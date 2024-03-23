@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SearchScreen extends StatefulWidget {
+  const SearchScreen({super.key});
+
   @override
   _SearchScreenState createState() => _SearchScreenState();
 }
@@ -87,7 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   mostrarPopup(context, 'Error al conectar con el servidor');
                 }
               },
-              child: Text('Buscar Ruta'),
+              child: const Text('Buscar Ruta'),
             ),
           ],
         ),
@@ -100,11 +102,11 @@ class _SearchScreenState extends State<SearchScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Cuidado!'),
+          title: const Text('Cuidado!'),
           content: Text(mensaje),
           actions: <Widget>[
             TextButton(
-              child: Text('OK'),
+              child: const Text('OK'),
               onPressed: () {
                 Navigator.of(context).pop();
               },

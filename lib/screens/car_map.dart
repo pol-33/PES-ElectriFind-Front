@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'select_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -23,9 +22,8 @@ class CarMapPage extends StatefulWidget {
 
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
-  Key _mapKey = UniqueKey();
   final Set<Marker> _markers = {};
-  Set<Polyline> _polylines = {};
+  final Set<Polyline> _polylines = {};
 
   late GoogleMapController _controller;
 
@@ -43,7 +41,7 @@ class CarMapPageState extends State<CarMapPage> {
   Future<void> _createMarkers(List<ChargingPoint> chargingPoints) async {
 
     // Create a MarkerGenerator
-    final markerGenerator = MarkerGenerator(100);
+    final markerGenerator = MarkerGenerator(80);
 
     // Generate the BitmapDescriptor for the marker icon
     final icon = await markerGenerator.createBitmapDescriptorFromIconData(
@@ -137,12 +135,11 @@ class CarMapPageState extends State<CarMapPage> {
   void _showSearchScreen(BuildContext context) async {
     final ruta = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => SearchScreen()),
+      MaterialPageRoute(builder: (context) => const SearchScreen()),
     );
 
     if (ruta != null) {
         setState(() {
-          _mapKey = UniqueKey(); 
           _dibujarRuta(ruta);
         });
     }
@@ -167,7 +164,7 @@ class CarMapPageState extends State<CarMapPage> {
     // Crear una Polyline para representar la ruta
     setState(() {
       _polylines.add(Polyline(
-        polylineId: PolylineId('ruta'),
+        polylineId: const PolylineId('ruta'),
         points: points,
         color: Colors.blue,
         width: 5,
@@ -209,11 +206,11 @@ class CarMapPageState extends State<CarMapPage> {
       body: Stack (
         children: [
           GoogleMap(
-            key: _mapKey,
             initialCameraPosition: _initialCameraPosition,
             style: _mapStyleString,
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
+            polylines: _polylines,
             onMapCreated: (GoogleMapController controller) {
               _controller = controller;
               _setMapLocation();
@@ -230,7 +227,7 @@ class CarMapPageState extends State<CarMapPage> {
               onPressed: () {
                 _showSearchScreen(context);
               },
-              child: Text('Buscar aquí'),
+              child: const Text('Buscar aquí'),
             ),
           ),
         ],
