@@ -8,10 +8,10 @@ class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
   @override
-  _SearchScreenState createState() => _SearchScreenState();
+  SearchScreenState createState() => SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class SearchScreenState extends State<SearchScreen> {
 
   late String keyApi;  
 
@@ -80,13 +80,24 @@ class _SearchScreenState extends State<SearchScreen> {
                   
                   if (responseData.containsKey('distance')) {
                     final ruta = responseData['points'];
-                    Navigator.pop(context, ruta);
-
+                    if (mounted) {
+                      setState(() {
+                        Navigator.pop(context, ruta);
+                      });
+                    }
                   } else {
-                    mostrarPopup(context, 'Ocurrió un error al obtener la ruta');
+                    if (mounted) {
+                      setState(() {
+                        mostrarPopup(context, 'No se ha podido obtener la ruta');
+                      });
+                    }
                   }
                 } else {
-                  mostrarPopup(context, 'Error al conectar con el servidor');
+                  if (mounted) {
+                    setState(() {
+                      mostrarPopup(context, 'Error al conectar con el servidor');
+                    });
+                  }
                 }
               },
               child: const Text('Buscar Ruta'),

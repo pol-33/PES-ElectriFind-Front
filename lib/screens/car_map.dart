@@ -41,7 +41,7 @@ class CarMapPageState extends State<CarMapPage> {
   Future<void> _createMarkers(List<ChargingPoint> chargingPoints) async {
 
     // Create a MarkerGenerator
-    final markerGenerator = MarkerGenerator(80);
+    final markerGenerator = MarkerGenerator(90);
 
     // Generate the BitmapDescriptor for the marker icon
     final icon = await markerGenerator.createBitmapDescriptorFromIconData(
@@ -146,7 +146,6 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _dibujarRuta(dynamic ruta) {
-
     // Procesar la respuesta del backend y extraer los puntos de la ruta 
     List<LatLng> points = [];
 
@@ -159,7 +158,6 @@ class CarMapPageState extends State<CarMapPage> {
         }
       }
     }
-
 
     // Crear una Polyline para representar la ruta
     setState(() {
