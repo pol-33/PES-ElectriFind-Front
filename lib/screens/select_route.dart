@@ -4,6 +4,9 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'package:electrifind/components/chose_car.dart';
+import 'package:numberpicker/numberpicker.dart';
+
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -14,6 +17,7 @@ class SearchScreen extends StatefulWidget {
 class SearchScreenState extends State<SearchScreen> {
 
   late String keyApi;  
+  double sliderValue = 20;
 
   @override
   void initState() {
@@ -63,11 +67,37 @@ class SearchScreenState extends State<SearchScreen> {
               ),
             ),
 
-           const SizedBox(height: 20),
-            Expanded(
-              child: Container(), // Esto expandirá el espacio entre los TextField y el botón
+            const SizedBox(height: 20),
+            const Expanded(
+              child: SingleChildScrollView(
+                child: ChooseCars()
+              ), // Esto expandirá el espacio entre los TextField y el botón
             ),
-            
+
+            Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Slider(
+              value: sliderValue,
+              max: 100,
+              min: 20,
+              divisions: 100,
+              
+              onChanged: (double value) {
+                  setState((){sliderValue = value;});
+              }
+
+            ),
+            NumberPicker(
+              value: sliderValue.toInt(),
+              minValue: 20,
+              maxValue: 100,
+              onChanged: (value) => setState(() => sliderValue = value.toDouble()),
+            ),
+            const Text("%", style: TextStyle(color: Colors.greenAccent, fontSize: 30)),
+          ],
+        ),
+
             ElevatedButton(
               onPressed: () async {
                 
