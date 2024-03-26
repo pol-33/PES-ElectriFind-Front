@@ -97,11 +97,11 @@ class Stars extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(padding: const EdgeInsets.only(bottom: 6.0),
     child: Row(children: [
-      Icon(Icons.star, color: ((1 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((2 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((3 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((4 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((5 <= num) ? Colors.yellow : Colors.white),),
+      Icon(Icons.star, color: ((0.8 <= num) ? Colors.yellow : Colors.white),),
+      Icon(Icons.star, color: ((1.8 <= num) ? Colors.yellow : Colors.white),),
+      Icon(Icons.star, color: ((2.8 <= num) ? Colors.yellow : Colors.white),),
+      Icon(Icons.star, color: ((3.8 <= num) ? Colors.yellow : Colors.white),),
+      Icon(Icons.star, color: ((4.8 <= num) ? Colors.yellow : Colors.white),),
     ],));
   }
 }

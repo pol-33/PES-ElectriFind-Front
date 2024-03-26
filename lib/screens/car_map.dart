@@ -61,7 +61,7 @@ class CarMapPageState extends State<CarMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
             onTap: () {
-              _showChargingPointComponent(context);
+              _showChargingPointComponent(context, chargingPoints[i]);
             },
           ),
         );
@@ -69,11 +69,17 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  void _showChargingPointComponent(BuildContext context) {
+  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
-        return const ChargingPointComponent(isVisible: true, direction: 'Street X', stars: 5, chargerType: 'Type X', price: 30.5,); // Replace with your charging point component
+        return ChargingPointComponent(
+          isVisible: true, 
+          direction: chargingPoint.direction, 
+          stars: chargingPoint.stars, 
+          chargerType: chargingPoint.chargerType, 
+          price: chargingPoint.price,
+        );
       },
     );
   }
