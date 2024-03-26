@@ -1,7 +1,48 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
-class CarFavouriteChargers extends StatelessWidget {
+import '/models/charging_point.dart';
+import '/services/base_service.dart';
+
+class CarFavouriteChargers extends StatefulWidget {
   const CarFavouriteChargers({super.key});
+
+  @override
+  CarFavouriteChargersState createState() => CarFavouriteChargersState();
+}
+
+class CarFavouriteChargersState extends State<CarFavouriteChargers> {
+  List<ChargingPoint> _favouriteChargingPoints = [];
+
+  void _createFavouritesList(List<ChargingPoint> chargingPoints) {
+    setState(() {
+      _favouriteChargingPoints = chargingPoints;
+    });
+  }
+
+  List<ChargingPoint> parseFavouriteChargingPoints(String responseBody) {
+    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+  }
+
+  _fetchFavouriteChargingPoints() async {
+    try {
+      BaseService baseService = BaseService();
+      http.Response response = await baseService.get('/charging_points/all/');
+      String jsonResponsePre = response.body;
+      List<ChargingPoint> chargingPoints = parseFavouriteChargingPoints(jsonResponsePre);
+      _createFavouritesList(chargingPoints);
+    } on Exception catch (e) {
+      debugPrint('Error fetching favourite charging points: $e');
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchFavouriteChargingPoints();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +62,7 @@ class CarFavouriteChargers extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 20.0),
-              itemCount: 5, // Replace with the actual number of favourite chargers
+              itemCount: _favouriteChargingPoints.length,
               itemBuilder: (context, index) {
                 return ListTile(
                   title: Text('Charger ${index + 1}'),
