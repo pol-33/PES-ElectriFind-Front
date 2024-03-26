@@ -129,12 +129,14 @@ class CarMapPageState extends State<CarMapPage> {
 
   void _setMapLocation() async {
     _getCurrentLocation().then((LatLng position) {
-      setState(() {
-        _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
-      });
-      _controller.animateCamera(
-        CameraUpdate.newCameraPosition(_initialCameraPosition),
-      );
+      if (mounted) {
+        setState(() {
+          _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
+        });
+        _controller.animateCamera(
+          CameraUpdate.newCameraPosition(_initialCameraPosition),
+        );
+      }
     });
   }
 
