@@ -29,12 +29,39 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
   _fetchFavouriteChargingPoints() async {
     try {
       BaseService baseService = BaseService();
+      //http.Response response = await baseService.get('/charging_points/fav_all/');
       http.Response response = await baseService.get('/charging_points/all/');
-      String jsonResponsePre = response.body;
+      String jsonResponsePre = jsonDecode(response.body);
       List<ChargingPoint> chargingPoints = parseFavouriteChargingPoints(jsonResponsePre);
+
+      // For testing purposes
+      chargingPoints.removeRange(0, 995);
+      chargingPoints.add(
+        ChargingPoint(
+          id: 0,
+          adress: 'charger adress (testing purposes)',
+          speed: 'speed Molt ràpid',
+          connection: 'Tipus 2',
+          isVisible: true, stars: 4, chargerType: '', price: 10.0, latitud: 41.38809501359741, longitud: 2.1125133711407837, direction: '', kw: 10, provinence: '', municipi: '', muncode: '',
+        ),
+      );
       _createFavouritesList(chargingPoints);
     } on Exception catch (e) {
       debugPrint('Error fetching favourite charging points: $e');
+    }
+  }
+
+  _deleteFavouriteChargingPoint(int id) async {
+    try {
+      BaseService baseService = BaseService();
+      http.Response response = await baseService.post('/charging_points/fav_delete/', {'id': id.toString()});
+      if (response.statusCode == 200) {
+        setState(() {
+          _favouriteChargingPoints.removeWhere((element) => element.id == id);
+        });
+      }
+    } on Exception catch (e) {
+      debugPrint('Error deleting favourite charging point: $e');
     }
   }
 
@@ -65,12 +92,12 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
               itemCount: _favouriteChargingPoints.length,
               itemBuilder: (context, index) {
                 return ListTile(
-                  title: Text('Charger ${index + 1}'),
-                  subtitle: const Text('Location'),
+                  title: Text(_favouriteChargingPoints[index].adress),
+                  subtitle: Text("${_favouriteChargingPoints[index].speed} - ${_favouriteChargingPoints[index].connection}"),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete),
                     onPressed: () {
-                      // Implement delete functionality here
+                      _deleteFavouriteChargingPoint(_favouriteChargingPoints[index].id);
                     },
                   ),
                 );
