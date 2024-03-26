@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
 class ChargingPointComponent extends StatefulWidget {
-  const ChargingPointComponent({super.key, required this.isVisible, required this.direction, required this.stars, required this.chargerType, required this.price});
+  const ChargingPointComponent({
+    super.key,
+    required this.isVisible,
+    required this.direction,
+    required this.stars,
+    required this.chargerType,
+    required this.price,
+  });
 
   final bool isVisible;
   final String direction;
@@ -18,71 +25,108 @@ class ChargingPointComponent extends StatefulWidget {
 }
 
 class _ChargingPointComponentState extends State<ChargingPointComponent> {
-
   @override
   Widget build(BuildContext context) {
     return Visibility(
       visible: widget.isVisible,
       child: Container(
-        
         decoration: const BoxDecoration(
           color: Color.fromRGBO(50, 50, 50, 1),
-          borderRadius: BorderRadius.only( topLeft: Radius.circular(15.0), topRight: Radius.circular(15.0)),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(15.0),
+            topRight: Radius.circular(15.0),
+          ),
           //boxShadow:
         ),
         height: 300,
         //padding: const EdgeInsets.all(0.0),
-        child: Center(child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(padding: const EdgeInsets.all(0), onPressed: (){
-              //widget.isVisible = false;
-              setState(() {});
-            }, icon: const Icon(Icons.drag_handle),),
-            Container(
-              decoration: const BoxDecoration(
-                color: Color.fromRGBO(30, 30, 30, 1),
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                padding: const EdgeInsets.all(0),
+                onPressed: () {
+                  //widget.isVisible = false;
+                  setState(() {});
+                },
+                icon: const Icon(Icons.drag_handle),
               ),
-            child: Row(children: [
-              const Padding(padding: EdgeInsets.only(right: 12.0), child:Icon(Icons.charging_station, size: 70, color: Colors.white)),
-              Expanded(child: Column(
-                //mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Stars(num: widget.stars,),//ToDo: Stars Icons Widget (5*stars plus color)
-                  Text(widget.direction, style: const TextStyle(color: Colors.white)),
-                  TextButton(
-                    onPressed: () {}, 
-                    style: const ButtonStyle(
-                      backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
-                    ), 
-                    child: const Text("Book the charger", style: TextStyle(color: Colors.black)),)
-              ],))
-            ],)),
-            Container( 
-              padding: const EdgeInsets.all(12.0),
-              decoration: const BoxDecoration(
-                color: Color.fromRGBO(30, 30, 30, 1),
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(15.0), topRight: Radius.circular(15.0)),
-              ),
-              child:
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                const Text("Charger characteristics:", style: TextStyle(color: Colors.white),),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Container(
+                decoration: const BoxDecoration(
+                  color: Color.fromRGBO(30, 30, 30, 1),
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                ),
+                child: Row(
                   children: [
-                    const Icon(Icons.airline_seat_flat, color: Colors.white, size: 50,),
-                    Text( "${widget.price} €/kWh", style: const TextStyle(color: Colors.white),),
-                    IconButton(padding: const EdgeInsets.all(5), onPressed: (){}, icon: const Icon(Icons.info, color: Colors.white, size: 45,)),
-                ],)
-              ],),
-            ),
-          ],
-        ),),
+                    const Padding(
+                      padding: EdgeInsets.only(right: 12.0),
+                      child: Icon(
+                        Icons.charging_station,
+                        size: 70,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Stars(num: widget.stars), //ToDo: Stars Icons Widget (5*stars plus color)
+                          Text(widget.direction, style: const TextStyle(color: Colors.white)),
+                          TextButton(
+                            onPressed: () {},
+                            style: const ButtonStyle(
+                              backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
+                            ),
+                            child: const Text(
+                              "Book the charger",
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(12.0),
+                decoration: const BoxDecoration(
+                  color: Color.fromRGBO(30, 30, 30, 1),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(15.0),
+                    topRight: Radius.circular(15.0),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    const Text(
+                      "Charger characteristics:",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Icon(Icons.airline_seat_flat, color: Colors.white, size: 50,),
+                        Text(
+                          "${widget.price} €/kWh",
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        IconButton(
+                          padding: const EdgeInsets.all(5),
+                          onPressed: () {},
+                          icon: const Icon(Icons.info, color: Colors.white, size: 45,),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -95,13 +139,17 @@ class Stars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(padding: const EdgeInsets.only(bottom: 6.0),
-    child: Row(children: [
-      Icon(Icons.star, color: ((0.8 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((1.8 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((2.8 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((3.8 <= num) ? Colors.yellow : Colors.white),),
-      Icon(Icons.star, color: ((4.8 <= num) ? Colors.yellow : Colors.white),),
-    ],));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6.0),
+      child: Row(
+        children: [
+          Icon(Icons.star, color: ((0.8 <= num) ? Colors.yellow : Colors.white),),
+          Icon(Icons.star, color: ((1.8 <= num) ? Colors.yellow : Colors.white),),
+          Icon(Icons.star, color: ((2.8 <= num) ? Colors.yellow : Colors.white),),
+          Icon(Icons.star, color: ((3.8 <= num) ? Colors.yellow : Colors.white),),
+          Icon(Icons.star, color: ((4.8 <= num) ? Colors.yellow : Colors.white),),
+        ],
+      ),
+    );
   }
 }
