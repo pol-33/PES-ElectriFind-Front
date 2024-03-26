@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '/services/base_service.dart';
+
 class ChargingPointComponent extends StatefulWidget {
   const ChargingPointComponent({
     super.key,
-    this.isVisible = false,
-    this.isFavorite = false,
+    required this.isVisible,
+    required this.isFavorite,
     required this.direction,
     required this.stars,
     required this.chargerType,
@@ -31,10 +33,18 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
     isFavorite = widget.isFavorite;
   }
 
-  void _toggleFavoriteStatus() {
+  void _toggleFavoriteStatus() async {
     setState(() {
       isFavorite = !isFavorite;
     });
+
+    try {
+      BaseService baseService = BaseService();
+      String endpoint = isFavorite ? '/charging_points/fav_save/' : '/charging_points/fav_delete/';
+      await baseService.get(endpoint);
+    } on Exception catch (e) {
+      debugPrint('Error fetching favourite charging points: $e');
+    }
   }
 
   @override

@@ -24,6 +24,7 @@ class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
+  List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
 
@@ -69,11 +70,35 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
+  List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
+    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+  }
+
+  _fetchFavouriteChargingPoints() async {
+    try {
+      BaseService baseService = BaseService();
+      http.Response response = await baseService.get('/charging_points/fav_all/');
+      String jsonResponsePre = jsonDecode(response.body);
+      List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
+      setState(() {
+        _favouriteChargingPoints = chargingPoints;
+      });
+    } on Exception catch (e) {
+      debugPrint('Error fetching favourite charging points: $e');
+    }
+  }
+
+  bool _esChargeFavorit(int id) {
+    return _favouriteChargingPoints.any((chargingPoint) => chargingPoint.id == id);
+  }
+
   void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
+          isFavorite: _esChargeFavorit(chargingPoint.id),
           isVisible: true, 
           direction: chargingPoint.direction, 
           stars: chargingPoint.stars, 
@@ -182,6 +207,7 @@ class CarMapPageState extends State<CarMapPage> {
   void initState() {
     super.initState();
     _askForLocationPermission();
+    _fetchFavouriteChargingPoints();
     rootBundle.loadString('assets/map_style.json').then((string) {
       setState(() {
         _mapStyleString = string;
