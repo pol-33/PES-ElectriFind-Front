@@ -189,7 +189,7 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  List<ChargingPoint> parseChargingPoints(String responseBody) {
+  List<ChargingPoint> _parseChargingPoints(String responseBody) {
     final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
     return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
   }
@@ -199,7 +199,7 @@ class CarMapPageState extends State<CarMapPage> {
       BaseService baseService = BaseService();
       http.Response response = await baseService.get('/charging_points/all/');
       String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = parseChargingPoints(jsonResponsePre);
+      List<ChargingPoint> chargingPoints = _parseChargingPoints(jsonResponsePre);
       _createMarkers(chargingPoints);
     } on Exception catch (e) {
       debugPrint('Error fetching charging points: $e');

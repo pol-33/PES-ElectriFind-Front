@@ -21,7 +21,7 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
     });
   }
 
-  List<ChargingPoint> parseFavouriteChargingPoints(String responseBody) {
+  List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
     final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
     return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
   }
@@ -32,7 +32,7 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
       //http.Response response = await baseService.get('/charging_points/fav_all/');
       http.Response response = await baseService.get('/charging_points/all/');
       String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = parseFavouriteChargingPoints(jsonResponsePre);
+      List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
 
       // For testing purposes
       chargingPoints.removeRange(0, 995);
