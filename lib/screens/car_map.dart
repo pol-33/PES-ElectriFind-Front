@@ -24,6 +24,7 @@ class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
+  List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
 
@@ -61,7 +62,7 @@ class CarMapPageState extends State<CarMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
             onTap: () {
-              _showChargingPointComponent(context);
+              _showChargingPointComponent(context, chargingPoints[i]);
             },
           ),
         );
@@ -69,11 +70,41 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  void _showChargingPointComponent(BuildContext context) {
+  List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
+    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+  }
+
+  _fetchFavouriteChargingPoints() async {
+    try {
+      BaseService baseService = BaseService();
+      http.Response response = await baseService.get('/charging_points/fav_all/');
+      String jsonResponsePre = jsonDecode(response.body);
+      List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
+      setState(() {
+        _favouriteChargingPoints = chargingPoints;
+      });
+    } on Exception catch (e) {
+      debugPrint('Error fetching favourite charging points: $e');
+    }
+  }
+
+  bool _esChargeFavorit(int id) {
+    return _favouriteChargingPoints.any((chargingPoint) => chargingPoint.id == id);
+  }
+
+  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
-        return const ChargingPointComponent(isVisible: true, direction: 'Street X', stars: 5, chargerType: 'Type X', price: 30.5,); // Replace with your charging point component
+        return ChargingPointComponent(
+          isFavorite: _esChargeFavorit(chargingPoint.id),
+          isVisible: true, 
+          direction: chargingPoint.direction, 
+          stars: chargingPoint.stars, 
+          chargerType: chargingPoint.chargerType, 
+          price: chargingPoint.price,
+        );
       },
     );
   }
@@ -123,12 +154,14 @@ class CarMapPageState extends State<CarMapPage> {
 
   void _setMapLocation() async {
     _getCurrentLocation().then((LatLng position) {
-      setState(() {
-        _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
-      });
-      _controller.animateCamera(
-        CameraUpdate.newCameraPosition(_initialCameraPosition),
-      );
+      if (mounted) {
+        setState(() {
+          _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
+        });
+        _controller.animateCamera(
+          CameraUpdate.newCameraPosition(_initialCameraPosition),
+        );
+      }
     });
   }
 
@@ -174,6 +207,7 @@ class CarMapPageState extends State<CarMapPage> {
   void initState() {
     super.initState();
     _askForLocationPermission();
+    _fetchFavouriteChargingPoints();
     rootBundle.loadString('assets/map_style.json').then((string) {
       setState(() {
         _mapStyleString = string;
@@ -181,7 +215,7 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  List<ChargingPoint> parseChargingPoints(String responseBody) {
+  List<ChargingPoint> _parseChargingPoints(String responseBody) {
     final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
     return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
   }
@@ -191,7 +225,7 @@ class CarMapPageState extends State<CarMapPage> {
       BaseService baseService = BaseService();
       http.Response response = await baseService.get('/charging_points/all/');
       String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = parseChargingPoints(jsonResponsePre);
+      List<ChargingPoint> chargingPoints = _parseChargingPoints(jsonResponsePre);
       _createMarkers(chargingPoints);
     } on Exception catch (e) {
       debugPrint('Error fetching charging points: $e');
