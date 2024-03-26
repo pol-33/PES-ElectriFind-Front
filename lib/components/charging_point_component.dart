@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 class ChargingPointComponent extends StatefulWidget {
   const ChargingPointComponent({
     super.key,
-    required this.isVisible,
+    this.isVisible = false,
+    this.isFavorite = false,
     required this.direction,
     required this.stars,
     required this.chargerType,
@@ -11,20 +12,31 @@ class ChargingPointComponent extends StatefulWidget {
   });
 
   final bool isVisible;
+  final bool isFavorite;
   final String direction;
   final int stars;
   final String chargerType;
   final double price;
-
-  void changeVisibility() {
-    //isVisible = !isVisible;
-  }
 
   @override
   State<ChargingPointComponent> createState() => _ChargingPointComponentState();
 }
 
 class _ChargingPointComponentState extends State<ChargingPointComponent> {
+  bool isFavorite = false;
+
+  @override
+  void initState() {
+    super.initState();
+    isFavorite = widget.isFavorite;
+  }
+
+  void _toggleFavoriteStatus() {
+    setState(() {
+      isFavorite = !isFavorite;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Visibility(
@@ -53,35 +65,54 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                 icon: const Icon(Icons.drag_handle),
               ),
               Container(
-                decoration: const BoxDecoration(
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(  
                   color: Color.fromRGBO(30, 30, 30, 1),
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
                 ),
                 child: Row(
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(right: 12.0),
+                      padding: EdgeInsets.all(5),
                       child: Icon(
                         Icons.charging_station,
-                        size: 70,
+                        size: 50,
                         color: Colors.white,
                       ),
                     ),
                     Expanded(
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Stars(num: widget.stars), //ToDo: Stars Icons Widget (5*stars plus color)
                           Text(widget.direction, style: const TextStyle(color: Colors.white)),
-                          TextButton(
-                            onPressed: () {},
-                            style: const ButtonStyle(
-                              backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
-                            ),
-                            child: const Text(
-                              "Book the charger",
-                              style: TextStyle(color: Colors.black),
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
+                            children: [
+                              TextButton(
+                                onPressed: () {},
+                                style: const ButtonStyle(
+                                  backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
+                                ),
+                                child: const Text(
+                                  "Book the charger",
+                                  style: TextStyle(color: Colors.black),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _toggleFavoriteStatus();
+                                  });
+                                },
+                                icon: Icon(
+                                  size: 40,
+                                  isFavorite ? Icons.star : Icons.star_border,
+                                  color: Colors.yellow,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -109,7 +140,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(Icons.airline_seat_flat, color: Colors.white, size: 50,),
+                        const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
                         Text(
                           "${widget.price} €/kWh",
                           style: const TextStyle(color: Colors.white),
