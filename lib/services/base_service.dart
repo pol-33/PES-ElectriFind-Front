@@ -1,6 +1,5 @@
 import 'dart:convert';
-
-import 'session_service.dart';
+import 'package:electrifind/services/session_service.dart';
 import 'package:http/http.dart' as http;
 
 class BaseService {
@@ -19,6 +18,7 @@ class BaseService {
       );
     } on Exception catch (e) {
       throw Exception('Network Error: $e');
+
     }
   }
 

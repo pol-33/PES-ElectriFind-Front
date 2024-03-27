@@ -1,0 +1,15 @@
+//splash screen 
+const String logo = "assets/images/logo_electrifind.png";
+
+//welcome Screen
+const String fotoInici = "assets/images/foto_inici.png";
+
+//sing up
+const String google = "assets/images/google.png";
+
+//profile
+const String user = "assets/images/user.jpg";
+
+//pagina principal
+const String bikes = "assets/images/find_bikes.png";
+const String routes = "assets/images/find_routes.png";

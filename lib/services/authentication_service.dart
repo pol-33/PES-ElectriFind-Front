@@ -1,8 +1,7 @@
 
 import 'dart:convert';
-
-import 'base_service.dart';
-import 'session_service.dart';
+import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/session_service.dart';
 import 'package:http/http.dart';
 
 class AuthenticationService extends BaseService {
