@@ -1,15 +1,19 @@
 dev_dependencies:
   flutter_launcher_icons: "^0.13.1"
 
+# To create the icons run: dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
+  remove_alpha_ios: true
   image_path: "assets/icon/logo_electrifind.png"
   min_sdk_android: 21 # android min sdk min:16, default 21
+  adaptive_icon_background: "#006493"
+  adaptive_icon_foreground: "assets/icon/logo_electrifind_padding.png"
   web:
     generate: true
     image_path: "assets/icon/logo_electrifind.png"
-    background_color: "#hexcode"
+    background_color: "#006493"
     theme_color: "#hexcode"
   windows:
     generate: true

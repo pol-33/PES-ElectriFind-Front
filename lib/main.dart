@@ -1,8 +1,7 @@
-
-import 'package:electrifind/screens/car_main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import 'package:electrifind/screens/main_car.dart';
 
 Future main() async {
   // To load the .env file contents into dotenv.
