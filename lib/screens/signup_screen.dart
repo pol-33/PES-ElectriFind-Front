@@ -1,6 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/login_screen.dart';
+import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -46,7 +47,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         );
       Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) =>ProfileScreen()),
+                      MaterialPageRoute(builder: (context) =>MyApp()),
                       );
     } on Exception catch(e) {
       //print(e.toString());
