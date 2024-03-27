@@ -1,3 +1,6 @@
+
+import 'package:electrifind/screens/cars_screen.dart';
+
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/car_map.dart';
@@ -15,6 +18,7 @@ class CarMainPageState extends State<CarMainPage> {
   static const List<Widget> _widgetOptions = <Widget>[
     CarMapPage(),
     CarFavouriteChargers(),
+    CarsScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -63,6 +67,10 @@ class CarMainPageState extends State<CarMainPage> {
           NavigationDestination(
             icon: Icon(Icons.star),
             label: 'Favourite Chargers',
+          ),
+          NavigationDestination( // Nuevo destino para CarsScreen()
+            icon: Icon(Icons.directions_car),
+            label: 'Cars',
           ),
         ],
       ),
