@@ -20,7 +20,6 @@ class CarService {
 
   Future<void> deleteSavedCar(int savedCarId) async {
     final response =
-        //await http.delete(Uri.parse('/api/delete-saved-car/$savedCarId/'));
         await http.delete(Uri.parse('http://10.0.2.2:8000/api/cars/saved-cars/$savedCarId/delete/'));
     if (response.statusCode != 204) {
       throw Exception('Failed to delete saved car');
@@ -69,8 +68,8 @@ class CarService {
   final response = await http.post(
     Uri.parse('http://10.0.2.2:8000/api/cars/saved-cars/save/'),
     body: jsonEncode({
-      //'user_email': userEmail,
-      'user_email': 'correo_electronico@example.com',
+      'user_email': userEmail,
+      //'user_email': 'correo_electronico@example.com',
       'car_brand': carBrand,
       'car_model': carModel,
       'car_name': carName,
