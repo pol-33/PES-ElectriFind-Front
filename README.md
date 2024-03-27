@@ -10,7 +10,7 @@
 - salvador.moya 
 - anna.melkumyan
 
-## To Run the APp: (Desde Visual Studio Code)
+## To Run the App: (Desde Visual Studio Code)
 Per a poder testejar i utilitzar la app, és necessari configurar el fitxer .env amb les API keys corresponents. 
 1. Per a fer-ho, cal copiar el fitxer 'template.env' de la arrel del projecte. 
 2. A la còpia se li ha de posar el nom '.env', per tal que seguint les regles del gitignore no es pugi al repositori de GitHub (per seguretat NO s'han de pujar les API keys pròpies). 
@@ -27,7 +27,7 @@ I per executar la app desde Docker (de moment només a web) executarem les segue
  - docker build . -t flutter_docker
  - docker run -i -p 8080:5000 -td flutter_docker
  
- ## Obtenir API Key Google Maps: (Desde Google Cloud)
+## Obtenir API Key Google Maps: (Desde Google Cloud)
 1. Registrar-se a [Google Cloud Console](https://console.cloud.google.com/) (cal introduir una targeta bancaria)
 2. Seleccionar NEW PROJECT i omplir els detalls
 3. Anar a la secció LIBRARY de la barra lateral (o buscar-la mitjançant el cercador)
@@ -37,3 +37,7 @@ I per executar la app desde Docker (de moment només a web) executarem les segue
 7. Fer click al menú credencials de la barra lateral
 8. Prémer a crear credencials -> API Key
 9. Entrar dins la API i definir les resticcions de API i seleccionar les APIs que utilitzarem amb la API Key concreta
+
+## Change the default branch from main to development
+En cas que es en fer git pull i push es vulgui canviar la branca per defecte de main a development, per motius de comoditat, cal executar els següents passos:
+git config --global init.defaultBranch {branchName}

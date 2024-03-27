@@ -1,4 +1,3 @@
-
 import 'package:electrifind/models/car.dart';
 
 class SavedCar {
@@ -17,4 +16,3 @@ class SavedCar {
     Car car = Car.fromJson(json['car']);
     return SavedCar(id: id, name: name, description: description, car: car);
   }
-}

@@ -1,0 +1,68 @@
+class ChargingPoint {
+  final int id;
+  final bool isVisible;
+  final String direction;
+  final int stars;
+  final String chargerType;
+  final double price;
+  
+  String speed;
+  String connection;
+  double latitud;
+  double longitud;
+  String adress;
+  int kw;
+  String provinence;
+  String municipi;
+  String muncode;
+
+  ChargingPoint({
+    required this.id,
+    required this.isVisible,
+    required this.direction,
+    required this.stars,
+    required this.chargerType,
+    required this.price,
+    required this.speed,
+    required this.connection,
+    required this.latitud,
+    required this.longitud,
+    required this.adress,
+    required this.kw,
+    required this.provinence,
+    required this.municipi,
+    required this.muncode,
+  });
+
+  int get getId => id;
+
+  static ChargingPoint fromJson(dynamic json) {
+    int id = json['id'] ?? 0;
+    String adress = json['adreca'] ?? '';
+    String speed = json['tipus_velocitat'] ?? '';
+    String connection = json['connexio'] ?? '';
+    double latitud = json['latitud']?.toDouble() ?? 0.0;
+    double longitud = json['longitud']?.toDouble() ?? 0.0;
+    int kw = json['kw'] ?? 0;
+    String provinence = json['provinence'] ?? '';
+    String municipi = json['municipi'] ?? '';
+    String muncode = json['muncode'] ?? '';
+    return ChargingPoint(
+      id: id,
+      isVisible: true,
+      direction: '',
+      stars: 0,
+      chargerType: '',
+      price: 0.0,
+      speed: speed,
+      connection: connection,
+      latitud: latitud,
+      longitud: longitud,
+      adress: adress,
+      kw: kw,
+      provinence: provinence,
+      municipi: municipi,
+      muncode: muncode,
+    );
+  }
+}

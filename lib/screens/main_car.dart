@@ -1,4 +1,6 @@
+
 import 'package:electrifind/screens/cars_screen.dart';
+
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/car_map.dart';
@@ -17,6 +19,7 @@ class CarMainPageState extends State<CarMainPage> {
     CarMapPage(),
     CarFavouriteChargers(),
     CarsScreen(),
+
   ];
 
   void _onItemTapped(int index) {
@@ -35,7 +38,9 @@ class CarMainPageState extends State<CarMainPage> {
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
           Positioned(
-            top: 60,
+
+        
+            top: 50,
             left: 20,
             child: CircleAvatar(
               radius: 25,
