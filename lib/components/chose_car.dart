@@ -1,7 +1,8 @@
-import 'package:electrifind/services/car_service.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/saved_car.dart';
+import '../services/car_service.dart';
 
 
 class ChooseCars extends StatefulWidget{
@@ -58,7 +59,7 @@ class _SavedCarsState extends State<ChooseCars> {
                 Container(
                   decoration: const BoxDecoration(
                     color:  Color.fromRGBO(30, 30, 30, 1),
-                    
+
                     border: Border(bottom: BorderSide(color: Colors.white)),
                   ),
                   height: 100,
@@ -66,23 +67,23 @@ class _SavedCarsState extends State<ChooseCars> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                   const Padding(padding: EdgeInsets.only(right: 12.0), child:Icon(Icons.electric_car, size: 70, color: Colors.white)),
-                  
+
                       Text(savedCar.name, style: const TextStyle(color: Colors.white)),
-                      Padding(padding: const EdgeInsets.only(right: 12.0), 
+                      Padding(padding: const EdgeInsets.only(right: 12.0),
                         child:TextButton(
                         onPressed: () {
-                          
-                        }, 
+
+                        },
                         style: const ButtonStyle(
                           backgroundColor: MaterialStatePropertyAll<Color>(Color.fromARGB(255, 62, 227, 172)),
                         ),
-                        child: const Text("Select Car", style: TextStyle(color: Colors.white)), 
+                        child: const Text("Select Car", style: TextStyle(color: Colors.white)),
                       ),
                       )
                     ],
                   ),
                 ),
-                
+
               ],
             ),),
           ),

@@ -1,39 +1,77 @@
-import 'package:electrifind/components/saved_cars.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/components/add_car_dialog.dart';
 
+import '../components/car_list.dart';
+import '../models/saved_car.dart';
+import '../services/car_service.dart';
 
-class CarsScreen extends StatelessWidget {
+class CarsScreen extends StatefulWidget {
   const CarsScreen({super.key});
+
+  @override
+  State<CarsScreen> createState() => _CarsScreenState();
+}
+
+class _CarsScreenState extends State<CarsScreen> {
+  late Future<List<SavedCar>> _savedCarsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSavedCars();
+  }
+
+  void _fetchSavedCars() {
+    setState(() {
+      _savedCarsFuture = CarService().getSavedCars();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         //centerTitle: true,
-        title: const Text(
-          'Els meus cotxes:',
-          style: TextStyle(
+          title: const Text(
+            'Els meus cotxes:',
+            style: TextStyle(
               fontSize: 28,
               fontWeight:
               FontWeight.bold,
               color: Colors.black87,
+            ),
           ),
-        ),
-        backgroundColor: const Color.fromARGB(255, 60, 227, 170),
-        toolbarHeight: 60,
-        shape: const RoundedRectangleBorder (borderRadius: BorderRadius.vertical(bottom: Radius.circular(10)))
+          backgroundColor: const Color.fromARGB(255, 60, 227, 170),
+          toolbarHeight: 60,
+          shape: const RoundedRectangleBorder (borderRadius: BorderRadius.vertical(bottom: Radius.circular(10)))
       ),
       body: Padding(
         padding: const EdgeInsets.only(top: 16.0),
-        child: SavedCars(key: key,) ,
+        child: FutureBuilder(
+            future: _savedCarsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                    child: CircularProgressIndicator()
+                );
+              } else if (snapshot.hasData) {
+                final List<SavedCar> savedCars = snapshot.data!;
+                return CarList(savedCars: savedCars, updateData: _fetchSavedCars);
+              } else {
+                return const Text(
+                  'No saved cars',
+                  style: TextStyle(color: Colors.white70),
+                );
+              }
+            }
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showDialog(
-            context: context, 
+            context: context,
             builder: (BuildContext context) {
-              return const AddCarDialog(userEmail: 'example@example.com');
+              return AddCarDialog(updateData: _fetchSavedCars);
             },
           );
         },
@@ -42,8 +80,6 @@ class CarsScreen extends StatelessWidget {
         child: const Icon(Icons.add),
       ),
     );
-
-
   }
 }
 
