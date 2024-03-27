@@ -10,12 +10,12 @@ class BaseService {
       String uri = _baseUrl + endpoint;
       String token = await SessionService.getAuthToken();
       return await http.post(
-          Uri.parse(uri),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode(body)
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body)
       );
     } on Exception catch (e) {
       throw Exception('Network Error: $e');
@@ -28,14 +28,48 @@ class BaseService {
       String uri = _baseUrl + endpoint;
       String token = await SessionService.getAuthToken();
       return await http.get(
-          Uri.parse(uri),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
       );
     } on Exception catch (e) {
       throw Exception('Network Error: $e');
+    }
+  }
+
+  Future<http.Response> delete(String endpoint) async {
+    try {
+      String uri = _baseUrl + endpoint;
+      String token = await SessionService.getAuthToken();
+      return await http.delete(
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+    } on Exception catch (e) {
+      throw Exception('Network Error: $e');
+    }
+  }
+
+  Future<http.Response> put(String endpoint, Map<String, String> body) async {
+    try {
+      String uri = _baseUrl + endpoint;
+      String token = await SessionService.getAuthToken();
+      return await http.put(
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body)
+      );
+    } on Exception catch (e) {
+      throw Exception('Network Error: $e');
+
     }
   }
 
@@ -44,12 +78,12 @@ class BaseService {
       String uri = _baseUrl + endpoint;
       String token = await SessionService.getAuthToken();
       return await http.get(
-          Uri.parse(uri),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-            a : b,
-          },
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+          a : b,
+        },
       );
     } on Exception catch (e) {
       throw Exception('Network Error: $e');

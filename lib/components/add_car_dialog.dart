@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:electrifind/services/car_services.dart';
+import 'package:electrifind/services/car_service.dart';
+
 
 class AddCarDialog extends StatefulWidget {
-  final String userEmail;
-  const AddCarDialog({super.key, required this.userEmail});
+  final VoidCallback updateData;
+
+  const AddCarDialog({super.key, required this.updateData});
+
   @override
   AddCarDialogState createState() => AddCarDialogState();
 }
@@ -61,17 +64,22 @@ class AddCarDialogState extends State<AddCarDialog> {
       carName = _nameController.text;
       carDescription = _descriptionController.text;
 
-      if (carName.isNotEmpty && carDescription.isNotEmpty && selectedBrand != null && selectedModel != null) {
+      if (carName.isNotEmpty &&
+          carDescription.isNotEmpty &&
+          selectedBrand != null &&
+          selectedModel != null
+      ) {
         carBrand = selectedBrand!; 
         carModel = selectedModel!;
         await CarService().saveCar(
-          widget.userEmail, carBrand,
+          carBrand,
           carModel,
           carName,
           carDescription
         );
         if (mounted) {
-          Navigator.pop(context); 
+          Navigator.of(context).pop();
+          widget.updateData();
         }
       }
 
