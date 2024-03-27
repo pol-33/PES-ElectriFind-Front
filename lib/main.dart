@@ -1,5 +1,7 @@
 
 import 'package:electrifind/screens/car_main.dart';
+import 'package:electrifind/screens/principal_screen.dart';
+//import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/splash_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +18,7 @@ class App extends StatelessWidget {
   @override 
   Widget build(BuildContext context) {
     return const MaterialApp(
-      home: SplashScreen(),
+      home: MyApp(),
     );
   }
 }

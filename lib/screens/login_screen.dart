@@ -1,11 +1,53 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:electrifind/services/authentication_service.dart';
 
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
 
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+
+class _LoginScreenState extends State<LoginScreen> {
+  
+  final AuthenticationService _authenticationService = AuthenticationService();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  _handleLogin() async {
+    try {
+      await _authenticationService.loginUser(
+          _emailController.text,
+          _passwordController.text);
+      Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => ProfileScreen()),
+                      );
+    } on Exception {
+      //print('Error al iniciar session');
+      ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: Colors.black,
+                            content: Container(
+                              padding: EdgeInsets.all(16),
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                borderRadius: BorderRadius.all(Radius.circular(20))
+                              ),
+                              child: Text("ERROR EN EL LOGIN")
+                            ),
+                            )
+                        );
+    }
+  }
+
+  
   @override 
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -28,6 +70,7 @@ class LoginScreen extends StatelessWidget {
                   child: Column(
                   children: [
                     TextFormField(
+                      controller: _emailController,
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
                         labelText: "E-Mail",
@@ -39,6 +82,7 @@ class LoginScreen extends StatelessWidget {
                     const SizedBox(height: 30),
 
                     TextFormField(
+                      controller: _passwordController,
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Contrassenya",
@@ -58,7 +102,9 @@ class LoginScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: (){},
+                        onPressed: () async{
+                          _handleLogin();
+                        },
                         style: OutlinedButton.styleFrom(
                           shape: RoundedRectangleBorder(),
                           foregroundColor: Colors.white,
