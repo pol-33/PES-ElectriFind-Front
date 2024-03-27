@@ -1,0 +1,77 @@
+import 'package:electrifind/screens/cars_screen.dart';
+import 'package:flutter/material.dart';
+
+import 'package:electrifind/screens/car_map.dart';
+import 'package:electrifind/screens/car_favourite_chargers.dart';
+
+class CarMainPage extends StatefulWidget {
+  const CarMainPage({super.key});
+
+  @override
+  State<CarMainPage> createState() => CarMainPageState();
+}
+
+class CarMainPageState extends State<CarMainPage> {
+  int _selectedIndex = 0;
+  static const List<Widget> _widgetOptions = <Widget>[
+    CarMapPage(),
+    CarFavouriteChargers(),
+    CarsScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // Stack showing an arrow back button
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _widgetOptions.elementAt(_selectedIndex),
+          ),
+          Positioned(
+            top: 60,
+            left: 20,
+            child: CircleAvatar(
+              radius: 25,
+              backgroundColor: Colors.grey[900],
+              child: IconButton(
+                color: Colors.white,
+                icon: const Icon(Icons.home, size: 25),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+
+      // Navigation bar
+      //body: _widgetOptions.elementAt(_selectedIndex),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.map),
+            label: 'Car Map',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.star),
+            label: 'Favourite Chargers',
+          ),
+          NavigationDestination( // Nuevo destino para CarsScreen()
+            icon: Icon(Icons.directions_car),
+            label: 'Cars',
+          ),
+        ],
+      ),
+    );
+  }
+}

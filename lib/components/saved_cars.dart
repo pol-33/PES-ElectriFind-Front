@@ -31,54 +31,9 @@ class _SavedCarsState extends State<SavedCars> {
         efficiencyWhKm: 150,
       ),
     ),
-    SavedCar(
-      id: 2,
-      name: 'Car 2',
-      description: 'Description of saved car 2',
-      car: Car(
-        id: 2,
-        brand: 'Brand 2',
-        vehicle: 'Vehicle 2',
-        batteryKwh: 60.2,
-        accSec: 6.5,
-        topSpeedKmh: 200,
-        rangeKm: 350,
-        efficiencyWhKm: 140,
-      ),
-    ),
-    SavedCar(
-      id: 3,
-      name: 'Car 3',
-      description: 'Description of saved car 3',
-      car: Car(
-        id: 3,
-        brand: 'Brand 3',
-        vehicle: 'Vehicle 3',
-        batteryKwh: 55.8,
-        accSec: 7.0,
-        topSpeedKmh: 190,
-        rangeKm: 320,
-        efficiencyWhKm: 145,
-      ),
-    ),
-    SavedCar(
-      id: 4,
-      name: 'Car 4',
-      description: 'Description of saved car 3',
-      car: Car(
-        id: 3,
-        brand: 'Brand 3',
-        vehicle: 'Vehicle 3',
-        batteryKwh: 55.8,
-        accSec: 7.0,
-        topSpeedKmh: 190,
-        rangeKm: 320,
-        efficiencyWhKm: 145,
-      )
-    )
   ];
 
-  /*@override
+  @override
   void initState() {
     super.initState();
     _fetchSavedCars(); 
@@ -93,7 +48,7 @@ class _SavedCarsState extends State<SavedCars> {
     } catch (e) {
       print('Error fetching saved cars: $e');
     }
-  }*/
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +187,7 @@ class _SavedCarsState extends State<SavedCars> {
             padding: const EdgeInsets.all(8),
             margin: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: Color.fromARGB(255, 33, 33, 33), // Color de fondo más claro
+              color: Color.fromARGB(255, 33, 33, 33), 
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.white60),
             ),
