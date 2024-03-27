@@ -8,11 +8,12 @@ class BaseService {
   Future<http.Response> post(String endpoint, Map<String, String> body) async {
     try {
       String uri = _baseUrl + endpoint;
+      String token = await SessionService.getAuthToken();
       return await http.post(
           Uri.parse(uri),
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': await SessionService.getAuthToken(),
+            'Authorization': 'Bearer $token',
           },
           body: jsonEncode(body)
       );

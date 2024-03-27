@@ -1,12 +1,12 @@
 import 'dart:convert';
 
+import 'package:electrifind/services/base_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:electrifind/models/saved_car.dart';
 
-class CarService {
+class CarService extends BaseService {
   Future<List<SavedCar>> getSavedCars() async {
-    final response = await http.get(Uri.parse('http://10.0.2.2:8000/api/cars/saved-cars/'));
-    print(response.body);
+    final response = await super.get('cars/saved-cars/');
     if (response.statusCode == 200) {
       List<dynamic> jsonBody = jsonDecode(response.body);
       List<SavedCar> savedCars =
@@ -27,7 +27,7 @@ class CarService {
   }
 
   Future<List<String>> getAllBrands() async {
-    final response = await http.get(Uri.parse('http://10.0.2.2:8000/api/cars/brands/'));
+    final response = await super.get('/cars/brands/');
     if (response.statusCode == 200) {
       List<dynamic> jsonBody = jsonDecode(response.body);
       List<String> brands = List<String>.from(jsonBody);
@@ -38,7 +38,7 @@ class CarService {
   }
 
   Future<Set<String>> getBrandModels(String brand) async {
-    final response = await http.get(Uri.parse('http://10.0.2.2:8000/api/cars/brands/$brand/models/'));
+    final response = await super.get('/cars/brands/$brand/models/');
     if (response.statusCode == 200) {
       List<dynamic> jsonBody = jsonDecode(response.body);
       Set<String> models = Set<String>.from(jsonBody);
@@ -65,22 +65,14 @@ class CarService {
   }
 }
   Future<SavedCar> saveCar(String userEmail, String carBrand, String carModel, String carName, String carDescription) async {
-  final response = await http.post(
-    Uri.parse('http://10.0.2.2:8000/api/cars/saved-cars/save/'),
-    body: jsonEncode({
-      'user_email': userEmail,
-      //'user_email': 'correo_electronico@example.com',
+    Map<String, String> body = {
       'car_brand': carBrand,
       'car_model': carModel,
       'car_name': carName,
-      'car_description': carDescription,
-    }),
-    headers: <String, String>{
-      'Content-Type': 'application/json; charset=UTF-8',
-    },
-  );
-  print(response.body);
-  if (response.statusCode == 200) {
+      'car_description': carDescription
+    };
+  final response = await super.post('/cars/saved-cars/save/', body);
+  if (response.statusCode == 201) {
     Map<String, dynamic> responseBody = jsonDecode(response.body);
     return SavedCar.fromJson(responseBody);
   } else {
