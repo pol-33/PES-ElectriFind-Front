@@ -1,6 +1,6 @@
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'base_service.dart';
+import 'package:electrifind/services/base_service.dart';
 
 class SessionService extends BaseService {
   static const FlutterSecureStorage _storage = FlutterSecureStorage();

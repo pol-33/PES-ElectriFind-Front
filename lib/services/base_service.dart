@@ -1,7 +1,5 @@
-
 import 'dart:convert';
-
-import 'session_service.dart';
+import 'package:electrifind/services/session_service.dart';
 import 'package:http/http.dart' as http;
 
 class BaseService {
@@ -20,7 +18,8 @@ class BaseService {
       );
     // ignore: unused_catch_clause
     } on Exception catch (e) {
-      throw Exception('Network Error');
+      throw Exception('Network Error: $e');
+
     }
   }
 
@@ -37,7 +36,7 @@ class BaseService {
       );
     // ignore: unused_catch_clause
     } on Exception catch (e) {
-      throw Exception('Network Error');
+      throw Exception('Network Error: $e');
     }
   }
 
@@ -55,7 +54,7 @@ class BaseService {
       );
     // ignore: unused_catch_clause
     } on Exception catch (e) {
-      throw Exception('Network Error');
+      throw Exception('Network Error: $e');
     }
   }
 }
