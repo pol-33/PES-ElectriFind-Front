@@ -2,9 +2,7 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/login_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
-import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:electrifind/services/authentication_service.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -30,41 +28,47 @@ class _SignUpScreenState extends State<SignUpScreen> {
       await _authenticationService.registerUser(
         _usernameController.text,
         _emailController.text,
-        _passwordController.text);
+        _passwordController.text,
+      );
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: Colors.black,
-                            content: Container(
-                              padding: EdgeInsets.all(16),
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: Colors.green,
-                                borderRadius: BorderRadius.all(Radius.circular(20))
-                              ),
-                              child: Text("Compte creat correctament")
-                            ),
-                            )
-                        );
-      Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) =>MyApp()),
-                      );
+          SnackBar(
+            backgroundColor: Colors.black,
+            content: Container(
+              padding: const EdgeInsets.all(16),
+              height: 50,
+              decoration: const BoxDecoration(
+                color: Colors.green,
+                borderRadius: BorderRadius.all(Radius.circular(20))
+              ),
+              child: const Text("Compte creat correctament")
+            ),
+          )
+        );
+      }
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) =>const MyApp()),
+        );
+      }
     } on Exception catch(e) {
-      //print(e.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: Colors.black,
-                            content: Container(
-                              padding: EdgeInsets.all(16),
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.all(Radius.circular(20))
-                              ),
-                              child: Text(e.toString())
-                            ),
-                            )
-                        );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.black,
+            content: Container(
+              padding: const EdgeInsets.all(16),
+              height: 50,
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.all(Radius.circular(20))
+              ),
+              child: Text(e.toString())
+            ),
+          )
+        );
+      }
     }
   }
 
@@ -78,45 +82,45 @@ class _SignUpScreenState extends State<SignUpScreen> {
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
-              Image(image: AssetImage(fotoInici), height: size.height * 0.2,),
+              Image(image: const AssetImage(fotoInici), height: size.height * 0.2,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
               //const Text("SIGNUP",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
               const Text("Crea el teu perfil i comença el teu viatge!",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 14,), textAlign: TextAlign.center,),
               const SizedBox(height: 25),
 
               TextFormField(
-                      controller: _emailController,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.mail),
-                        labelText: "E-Mail",
-                        hintText: "E-Mail",
-                        border: OutlineInputBorder(),
-                      ),
+                controller: _emailController,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.mail),
+                  labelText: "E-Mail",
+                  hintText: "E-Mail",
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: 5),
               TextFormField(
-                      controller: _usernameController,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.person_outline_outlined),
-                        labelText: "Usuari",
-                        hintText: "Usuari",
-                        border: OutlineInputBorder(),
-                      ),
+                controller: _usernameController,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.person_outline_outlined),
+                  labelText: "Usuari",
+                  hintText: "Usuari",
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: 5),
               TextFormField(
-                      controller: _passwordController,
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.fingerprint),
-                        labelText: "Contrassenya",
-                        hintText: "Contrassenya",
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          onPressed: null,
-                          icon: Icon(Icons.remove_red_eye_sharp),
-                          )
-                      ),
-                    ),
+                controller: _passwordController,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.fingerprint),
+                  labelText: "Contrassenya",
+                  hintText: "Contrassenya",
+                  border: OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    onPressed: null,
+                    icon: Icon(Icons.remove_red_eye_sharp),
+                    )
+                ),
+              ),
 
               const SizedBox(height: 5),
               TextFormField(
@@ -136,33 +140,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                    onPressed: (){
-                      if (_repeatpasswordController.text != _passwordController.text) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: Colors.black,
-                            content: Container(
-                              padding: EdgeInsets.all(16),
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.all(Radius.circular(20))
-                              ),
-                              child: Text("Les contrassenyes no coincideixen!")
+                  onPressed: (){
+                    if (_repeatpasswordController.text != _passwordController.text) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: Colors.black,
+                          content: Container(
+                            padding: const EdgeInsets.all(16),
+                            height: 50,
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.all(Radius.circular(20))
                             ),
-                            )
-                        );
-                      }
-                      else _handleRegister();
-                    }, 
-                    style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(),
-                      foregroundColor: Colors.white,
-                      //side: BorderSide(color: turquesa),
-                      backgroundColor: altre_turquesa,
-                
-                    ),
-                    child: const Text("SIGNUP"))
+                            child: const Text("Les contrassenyes no coincideixen!")
+                          ),
+                          )
+                      );
+                    }
+                    else {
+                      _handleRegister();
+                    }
+                  }, 
+                  style: OutlinedButton.styleFrom(
+                    shape: const RoundedRectangleBorder(),
+                    foregroundColor: Colors.white,
+                    //side: BorderSide(color: turquesa),
+                    backgroundColor: altreTurquesa,
+              
+                  ),
+                  child: const Text("SIGNUP"))
               ),
               const SizedBox(height: 15),
               Column(
@@ -186,10 +192,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     onPressed: (){
                       Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => LoginScreen()),
+                      MaterialPageRoute(builder: (context) => const LoginScreen()),
                       );
                     }, 
-                    child: Text("Ja tens un compte? Login!")),
+                    child: const Text("Ja tens un compte? Login!")),
                 ],
               ),
             ],

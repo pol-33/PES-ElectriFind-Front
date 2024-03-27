@@ -47,7 +47,7 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
       );
       _createFavouritesList(chargingPoints);
     } on Exception catch (e) {
-      debugPrint('Error fetching favourite charging points: $e');
+      throw Exception('Error fetching favourite charging points: $e');
     }
   }
 

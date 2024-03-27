@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/components/add_car_dialog.dart';
 
 
-
 class CarsScreen extends StatelessWidget {
   const CarsScreen({super.key});
 
@@ -34,7 +33,7 @@ class CarsScreen extends StatelessWidget {
           showDialog(
             context: context, 
             builder: (BuildContext context) {
-              return AddCarDialog(userEmail: 'example@example.com');
+              return const AddCarDialog(userEmail: 'example@example.com');
             },
           );
         },

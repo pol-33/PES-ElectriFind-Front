@@ -1,13 +1,11 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/edit_profile_screen.dart';
-import 'package:electrifind/screens/login_screen.dart';
-import 'package:electrifind/screens/signup_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:flutter/material.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,16 +13,15 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => MyApp()),
-                      );
+              context,
+              MaterialPageRoute(builder: (context) => const MyApp()),
+            );
           },
-          ),
+        ),
       ),
-
 
       backgroundColor: Colors.black,
       /*appBar: AppBar(
@@ -40,12 +37,12 @@ class ProfileScreen extends StatelessWidget {
                 width: 120, height: 120,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
-                  child: Image(image: AssetImage(user),),
+                  child: const Image(image: AssetImage(user),),
                 ),
               ),
               const SizedBox(height: 10,),
-              Text("laiaferrer", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
-              Text("laiaferrer@gmail.com", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+              const Text("laiaferrer", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
+              const Text("laiaferrer@gmail.com", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
               const SizedBox(height: 20,),
               SizedBox(
                 width: 200,
@@ -53,13 +50,13 @@ class ProfileScreen extends StatelessWidget {
                   onPressed: (){
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => EditProfileScreen()),
+                      MaterialPageRoute(builder: (context) => const EditProfileScreen()),
                       );
-                  }, 
-                  child: const Text("Edit Profile"),
+                  },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: turquesa, side: BorderSide.none, shape: StadiumBorder()
-                  ),
+                    backgroundColor: turquesa, side: BorderSide.none, shape: const StadiumBorder()
+                  ), 
+                  child: const Text("Edit Profile"),
                   ),
               ),
               const SizedBox(height: 30,),
@@ -73,11 +70,11 @@ class ProfileScreen extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(100),
-                    color: altre_turquesa.withOpacity(0.1),
+                    color: altreTurquesa.withOpacity(0.1),
                   ),
-                  child: const Icon(Icons.settings, color: altre_turquesa,),
+                  child: const Icon(Icons.settings, color: altreTurquesa,),
                 ),
-                title: Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+                title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
                 trailing:  Container(
                   width: 30,
                   height: 30,
@@ -95,11 +92,11 @@ class ProfileScreen extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(100),
-                    color: altre_turquesa.withOpacity(0.1),
+                    color: altreTurquesa.withOpacity(0.1),
                   ),
-                  child: const Icon(Icons.payment, color: altre_turquesa,),
+                  child: const Icon(Icons.payment, color: altreTurquesa,),
                 ),
-                title: Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+                title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
                 trailing:  Container(
                   width: 30,
                   height: 30,
@@ -117,11 +114,11 @@ class ProfileScreen extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(100),
-                    color: altre_turquesa.withOpacity(0.1),
+                    color: altreTurquesa.withOpacity(0.1),
                   ),
-                  child: const Icon(Icons.info_sharp, color: altre_turquesa,),
+                  child: const Icon(Icons.info_sharp, color: altreTurquesa,),
                 ),
-                title: Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+                title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
                 trailing:  Container(
                   width: 30,
                   height: 30,
@@ -139,11 +136,11 @@ class ProfileScreen extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(100),
-                    color: altre_turquesa.withOpacity(0.1),
+                    color: altreTurquesa.withOpacity(0.1),
                   ),
-                  child: const Icon(Icons.chat, color: altre_turquesa,),
+                  child: const Icon(Icons.chat, color: altreTurquesa,),
                 ),
-                title: Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+                title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
                 trailing:  Container(
                   width: 30,
                   height: 30,
@@ -161,11 +158,11 @@ class ProfileScreen extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(100),
-                    color: altre_turquesa.withOpacity(0.1),
+                    color: altreTurquesa.withOpacity(0.1),
                   ),
-                  child: const Icon(Icons.logout, color: altre_turquesa,),
+                  child: const Icon(Icons.logout, color: altreTurquesa,),
                 ),
-                title: Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
+                title: const Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
                 trailing:  Container(
                   width: 30,
                   height: 30,
@@ -182,5 +179,4 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-  
 }

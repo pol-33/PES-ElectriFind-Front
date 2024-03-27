@@ -22,28 +22,32 @@ class _LoginScreenState extends State<LoginScreen> {
   _handleLogin() async {
     try {
       await _authenticationService.loginUser(
-          _emailController.text,
-          _passwordController.text);
-      Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => ProfileScreen()),
-                      );
+        _emailController.text,
+        _passwordController.text);
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const ProfileScreen()),
+        );
+      }
     } on Exception {
       //print('Error al iniciar session');
-      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: Colors.black,
-                            content: Container(
-                              padding: EdgeInsets.all(16),
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.all(Radius.circular(20))
-                              ),
-                              child: Text("ERROR EN EL LOGIN")
-                            ),
-                            )
-                        );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.black,
+            content: Container(
+              padding: const EdgeInsets.all(16),
+              height: 50,
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.all(Radius.circular(20))
+              ),
+              child: const Text("ERROR EN EL LOGIN")
+            ),
+            )
+        );
+      }
     }
   }
 
@@ -58,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
-              Image(image: AssetImage(fotoInici), height: size.height * 0.3,),
+              Image(image: const AssetImage(fotoInici), height: size.height * 0.3,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
               const Text("LOGIN",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
 
@@ -106,22 +110,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           _handleLogin();
                         },
                         style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(),
+                          shape: const RoundedRectangleBorder(),
                           foregroundColor: Colors.white,
-                          backgroundColor: altre_turquesa,
+                          backgroundColor: altreTurquesa,
                         ),  
                         child: const Text("LOGIN")),
                       
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     TextButton(
                       onPressed: (){
                         Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => SignUpScreen()),
+                      MaterialPageRoute(builder: (context) => const SignUpScreen()),
                       );
                       }, 
-                      child: Text("Encara no tens compte? Signup!")),
+                      child: const Text("Encara no tens compte? Signup!")),
                   ],
                 ),
 

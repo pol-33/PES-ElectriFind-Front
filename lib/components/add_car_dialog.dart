@@ -3,7 +3,7 @@ import 'package:electrifind/services/car_services.dart';
 
 class AddCarDialog extends StatefulWidget {
   final String userEmail;
-  const AddCarDialog({Key? key, required this.userEmail}) : super(key: key);
+  const AddCarDialog({super.key, required this.userEmail});
   @override
   AddCarDialogState createState() => AddCarDialogState();
 }
@@ -37,85 +37,87 @@ class AddCarDialogState extends State<AddCarDialog> {
         //selectedBrand = null;
       });
     } catch (e) {
-      print('Error fetching brands: $e');
+      throw Exception('Error fetching brands: $e');
     }
   }
 
   Future<void> _fetchModels(String brand) async {
-  try {
-    setState(() {
-      modelList.clear(); // Limpiar la lista de modelos antes de cargar los nuevos modelos
-    });
-    Set<String> models = await CarService().getBrandModels(brand);
-    setState(() {
-      modelList.addAll(models.toList()); // Agregar los nuevos modelos
-    });
-  } catch (e) {
-    print('Error fetching models: $e');
+    try {
+      setState(() {
+        modelList.clear(); // Limpiar la lista de modelos antes de cargar los nuevos modelos
+      });
+      Set<String> models = await CarService().getBrandModels(brand);
+      setState(() {
+        modelList.addAll(models.toList()); // Agregar los nuevos modelos
+      });
+    } catch (e) {
+      throw Exception('Error fetching models: $e');
+    }
   }
-}
-
-
 
 
   Future<void> _saveCar() async {
-  try {
-    carName = _nameController.text;
-    carDescription = _descriptionController.text;
+    try {
+      carName = _nameController.text;
+      carDescription = _descriptionController.text;
 
-    if (carName.isNotEmpty && carDescription.isNotEmpty && selectedBrand != null && selectedModel != null) {
-      carBrand = selectedBrand!; 
-      carModel = selectedModel!;
-      await CarService().saveCar(
-        widget.userEmail, carBrand,
-        carModel,
-        carName,
-        carDescription
-      );
-      Navigator.pop(context);
-    }
-
-    else {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('Error'),
-            content: const Text('Si us plau, completa tots els camps'),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('OK'),
-              ),
-            ],
-          );
-        },
-      );
-    }
-  } catch (e) {
-    print('Error adding car: $e');
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Error'),
-          content: const Text(
-              'Hi ha hagut un error per afegir el cotxe.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('OK'),
-            ),
-          ],
+      if (carName.isNotEmpty && carDescription.isNotEmpty && selectedBrand != null && selectedModel != null) {
+        carBrand = selectedBrand!; 
+        carModel = selectedModel!;
+        await CarService().saveCar(
+          widget.userEmail, carBrand,
+          carModel,
+          carName,
+          carDescription
         );
-      },
-    );
+        if (mounted) {
+          Navigator.pop(context); 
+        }
+      }
+
+      else {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('Error'),
+              content: const Text('Si us plau, completa tots els camps'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text('OK'),
+                ),
+              ],
+            );
+          },
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('Error'),
+              content: const Text(
+                  'Hi ha hagut un error per afegir el cotxe.'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text('OK'),
+                ),
+              ],
+            );
+          },
+        );
+      }
+      throw Exception('Error adding car: $e');
+    }
   }
-}
 
 
   @override

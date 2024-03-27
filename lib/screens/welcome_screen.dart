@@ -1,9 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/login_screen.dart';
-import 'package:electrifind/main.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../../../constants/image_strings.dart';
 
 /*Future main() async {
@@ -21,12 +19,12 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Container(
-        padding: EdgeInsets.all(30.0),
+        padding: const EdgeInsets.all(30.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Image(image: AssetImage(fotoInici), height:h*0.3),
-            SizedBox(height: 20),
+            Image(image: const AssetImage(fotoInici), height:h*0.3),
+            const SizedBox(height: 20),
             const Text("Benvinguts a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
             Row(
               children: [
@@ -35,39 +33,41 @@ class WelcomeScreen extends StatelessWidget {
                     onPressed: (){
                       Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => LoginScreen()),
+                      MaterialPageRoute(builder: (context) => const LoginScreen()),
                       );
                     },
                     style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(),
+                      shape: const RoundedRectangleBorder(),
                       foregroundColor: Colors.white,
                       //side: BorderSide(color: turquesa),
                       backgroundColor: turquesa,
                 
                     ),
-                    child: const Text("LOGIN"))),
-                SizedBox(width: 10),
+                    child: const Text("LOGIN")
+                  )
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child:OutlinedButton(
                     onPressed: (){
                       Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => SignUpScreen()),
+                      MaterialPageRoute(builder: (context) => const SignUpScreen()),
                       );
                     }, 
                     style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(),
+                      shape: const RoundedRectangleBorder(),
                       foregroundColor: Colors.white,
                       //side: BorderSide(color: turquesa),
-                      backgroundColor: altre_turquesa,
-                
+                      backgroundColor: altreTurquesa,
                     ),
-                    child: const Text("SIGNUP"))),
-                
+                    child: const Text("SIGNUP")
+                  )
+                ),
               ],
             )
           ],
-          ),
+        ),
       )
     );
   }

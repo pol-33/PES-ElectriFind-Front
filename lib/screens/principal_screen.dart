@@ -67,12 +67,12 @@ class HomePage extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(title),
         leading: IconButton(
-          icon: Icon(Icons.person),
+          icon: const Icon(Icons.person),
           onPressed: () {
             Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => ProfileScreen()),
-                      );
+              context,
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
+              );
           },
           ),
       ),
@@ -89,26 +89,26 @@ class HomePage extends StatelessWidget {
                 onTap: (){
                   Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => CarMainPage()),
+                      MaterialPageRoute(builder: (context) => const CarMainPage()),
                       );
                 },
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Ink.image(
-                      image: AssetImage(routes),
+                      image: const AssetImage(routes),
                       height: 200,
                       width: 200,
                       fit: BoxFit.cover,
                     ),
-                    SizedBox(height: 6,),
-                    Text("Trobar rutes"),
-                    SizedBox(height: 20,),
+                    const SizedBox(height: 6,),
+                    const Text("Trobar rutes"),
+                    const SizedBox(height: 20,),
                   ],
                 ),
               ),
             ),
-            SizedBox(height: 20,),
+            const SizedBox(height: 20,),
             Material(
               borderRadius: BorderRadius.circular(28),
               child: InkWell (
@@ -120,27 +120,19 @@ class HomePage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Ink.image(
-                      image: AssetImage(bikes),
+                      image: const AssetImage(bikes),
                       height: 200,
                       width: 200,
                       fit: BoxFit.cover,
                     ),
-                    SizedBox(height: 6,),
-                    Text("Trobar bicis"),
-                    SizedBox(height: 20,),
+                    const SizedBox(height: 6,),
+                    const Text("Trobar bicis"),
+                    const SizedBox(height: 20,),
                   ],
                 ),
               ),
             ),
           ],
-
-
-
-          
-          
-            
-          
-          
         ),
           ),
           /*child: InkWell (
@@ -159,13 +151,6 @@ class HomePage extends StatelessWidget {
               SizedBox(height: 6,),
               Text("Trobar bicis", )
             ],*/
-          
-        
-
-            
-      
-      
-
       /*
       body: const Center(
         child: Column(
@@ -197,10 +182,10 @@ class MainPageButton extends StatelessWidget {
       ),
       child: TextButton( 
         onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) {
-                  return widget;
-                }));
-              },
+          Navigator.push(context, MaterialPageRoute(builder: (context) {
+            return widget;
+          }));
+        },
         child: Column(
           children: [ Image(image: AssetImage(imgSrc), width: 200,), 
           Text(text, style: const TextStyle(color: Colors.white),)],

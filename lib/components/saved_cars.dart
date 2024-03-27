@@ -1,12 +1,11 @@
 import 'package:electrifind/components/edit_car_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import '../models/saved_car.dart';
 import '../models/car.dart';
 import 'package:electrifind/services/car_services.dart';
 
 class SavedCars extends StatefulWidget {
-  const SavedCars({Key? key}) : super(key: key);
+  const SavedCars({super.key});
 
   @override
   State<SavedCars> createState() => _SavedCarsState();
@@ -46,7 +45,7 @@ class _SavedCarsState extends State<SavedCars> {
         savedCars = fetchedSavedCars;
       });
     } catch (e) {
-      print('Error fetching saved cars: $e');
+      throw Exception('Error fetching saved cars: $e');
     }
   }
 
@@ -187,7 +186,7 @@ class _SavedCarsState extends State<SavedCars> {
             padding: const EdgeInsets.all(8),
             margin: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: Color.fromARGB(255, 33, 33, 33), 
+              color: const Color.fromARGB(255, 33, 33, 33), 
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.white60),
             ),

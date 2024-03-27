@@ -8,8 +8,7 @@ class EditCarDialog extends StatelessWidget {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
 
-  EditCarDialog({ required this.savedCarId, required this.currentName, required this.currentDescription})
-      : super();
+  EditCarDialog({super.key,  required this.savedCarId, required this.currentName, required this.currentDescription});
 
   @override
   Widget build(BuildContext context) {
@@ -72,8 +71,8 @@ class EditCarDialog extends StatelessWidget {
           onPressed: () async {
             String newName = nameController.text.isNotEmpty ? nameController.text : currentName;
             String newDescription = descriptionController.text.isNotEmpty ? descriptionController.text : currentDescription;
-            await CarService().updateSavedCar(savedCarId, newName, newDescription);
             Navigator.of(context).pop(); 
+            await CarService().updateSavedCar(savedCarId, newName, newDescription);
           },
           style: buttonStyle,
           child: const Text(

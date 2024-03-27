@@ -5,8 +5,7 @@ import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
 
 class EditProfileScreen extends StatelessWidget {
-  const EditProfileScreen({Key? key}) : super(key: key);
-
+  const EditProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,12 +16,12 @@ class EditProfileScreen extends StatelessWidget {
         leading: IconButton(
           onPressed: (){
             Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => ProfileScreen()),
-                      );
+              context,
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
+            );
           }, 
           icon: const Icon(Icons.arrow_back, color: Colors.grey,),),
-        title: Text("Edit Profile", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+        title: const Text("Edit Profile", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
         centerTitle: true,
       ),
 
@@ -38,7 +37,7 @@ class EditProfileScreen extends StatelessWidget {
                 width: 120, height: 120,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
-                  child: Image(image: AssetImage(user),),
+                  child: const Image(image: AssetImage(user),),
                 ),
               ),
               Positioned(
@@ -54,41 +53,41 @@ class EditProfileScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10,),
-              Text("laiaferrer", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
-              Text("laiaferrer@gmail.com", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+              const Text("laiaferrer", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
+              const Text("laiaferrer@gmail.com", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
               const SizedBox(height: 20,),
               const SizedBox(height: 10,),
               const Divider(color: Colors.black,),
               const SizedBox(height: 10,),
 
               TextFormField(
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.mail),
-                        labelText: "E-Mail",
-                        hintText: "E-Mail",
-                        border: OutlineInputBorder(),
-                      ),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.mail),
+                  labelText: "E-Mail",
+                  hintText: "E-Mail",
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: 15),
               TextFormField(
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.person_outline_outlined),
-                        labelText: "Usuari",
-                        hintText: "Usuari",
-                        border: OutlineInputBorder(),
-                      ),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.person_outline_outlined),
+                  labelText: "Usuari",
+                  hintText: "Usuari",
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: 15),
               TextButton(
-                      onPressed: (){
-                        Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => SignUpScreen()),
-                      );
-                      }, 
-                      child: Text("Vols canviar la teva contrassenya?"))
+                onPressed: (){
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SignUpScreen()),
+                  );
+                }, 
+                child: const Text("Vols canviar la teva contrassenya?"),
+              )
             ],
-            
           ),
         ),
       ),
