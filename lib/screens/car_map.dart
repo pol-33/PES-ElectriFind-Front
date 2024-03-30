@@ -98,6 +98,7 @@ class CarMapPageState extends State<CarMapPage> {
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
+          id: chargingPoint.id,
           isFavorite: _esChargeFavorit(chargingPoint.id),
           isVisible: true, 
           direction: chargingPoint.direction, 

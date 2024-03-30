@@ -29,22 +29,9 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
   _fetchFavouriteChargingPoints() async {
     try {
       BaseService baseService = BaseService();
-      //http.Response response = await baseService.get('/charging_points/fav_all/');
-      http.Response response = await baseService.get('/charging_points/all/');
+      http.Response response = await baseService.get('/charging_points/fav_all/');
       String jsonResponsePre = jsonDecode(response.body);
       List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
-
-      // For testing purposes
-      chargingPoints.removeRange(0, 995);
-      chargingPoints.add(
-        ChargingPoint(
-          id: 0,
-          adress: 'charger adress (testing purposes)',
-          speed: 'speed Molt ràpid',
-          connection: 'Tipus 2',
-          isVisible: true, stars: 4, chargerType: '', price: 10.0, latitud: 41.38809501359741, longitud: 2.1125133711407837, direction: '', kw: 10, provinence: '', municipi: '', muncode: '',
-        ),
-      );
       _createFavouritesList(chargingPoints);
     } on Exception catch (e) {
       throw Exception('Error fetching favourite charging points: $e');
@@ -55,6 +42,7 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
     try {
       BaseService baseService = BaseService();
       http.Response response = await baseService.post('/charging_points/fav_delete/', {'id': id.toString()});
+      //http.Response response = await baseService.get('/charging_points/fav_delete/$id');
       if (response.statusCode == 200) {
         setState(() {
           _favouriteChargingPoints.removeWhere((element) => element.id == id);
