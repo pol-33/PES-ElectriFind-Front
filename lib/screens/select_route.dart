@@ -19,6 +19,9 @@ class SearchScreenState extends State<SearchScreen> {
   late String keyApi;  
   double sliderValue = 20;
 
+  final TextEditingController origenController = TextEditingController();
+  final TextEditingController destinoController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -30,9 +33,14 @@ class SearchScreenState extends State<SearchScreen> {
   }
 
   @override
+  void dispose() {
+    origenController.dispose();
+    destinoController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    String origen = ' ';
-    String destino = ' ';
 
     return Scaffold(
       appBar: AppBar(
@@ -45,10 +53,7 @@ class SearchScreenState extends State<SearchScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
-              onChanged: (value) {
-                origen = value;
-              },
-
+              controller: origenController,
               decoration: const InputDecoration(
                 labelText: 'Origen',
                 hintText: 'Introduce el origen',
@@ -57,10 +62,7 @@ class SearchScreenState extends State<SearchScreen> {
 
             const SizedBox(height: 20),
             TextField(
-                onChanged: (value) {
-                  destino = value;
-                },
-              
+              controller: destinoController,
               decoration: const InputDecoration(
                 labelText: 'Destino',
                 hintText: 'Introduce el destino',
@@ -98,6 +100,9 @@ class SearchScreenState extends State<SearchScreen> {
 
             ElevatedButton(
               onPressed: () async {
+
+                final String origen = origenController.text;
+                final String destino = destinoController.text;
                 
                 BaseService bS = BaseService();
                 

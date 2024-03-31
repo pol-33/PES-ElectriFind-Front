@@ -194,21 +194,22 @@ class CarMapPageState extends State<CarMapPage> {
       }
     }
     
-    // Crear una Polyline para representar la ruta
-    setState(() {
-      _polylines.clear();
+   Set<Polyline> updatedPolylines = Set<Polyline>.from(_polylines);
+  updatedPolylines.add(Polyline(
+    polylineId: const PolylineId('ruta'),
+    points: points,
+    color: Colors.blue,
+    width: 5,
+  ));
 
-      _polylines.add(Polyline(
-        polylineId: const PolylineId('ruta'),
-        points: points,
-        color: Colors.blue,
-        width: 5,
-        ));
-      
-      routeCreated = true;
-
-    });
-  }
+  setState(() {
+    // Asignar la nueva copia actualizada del conjunto de polilíneas
+    _polylines.clear();
+    _polylines.addAll(updatedPolylines);
+    
+    routeCreated = true;
+  });
+}
 
   @override
   void initState() {
