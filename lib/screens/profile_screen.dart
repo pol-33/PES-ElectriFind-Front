@@ -4,10 +4,19 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/edit_profile_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
+import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 String email = "", username = "";
+
+Future main() async {
+  // To load the .env file contents into dotenv.
+  await dotenv.load(fileName: ".env");
+  _handleInfo();
+  runApp(const ProfileScreen());
+}
 
 _handleInfo() async {
   try {
@@ -31,6 +40,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+    
       appBar: AppBar(
         backgroundColor: Colors.black,
         leading: IconButton(
@@ -191,7 +201,17 @@ class ProfileScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(100),
                     color: Colors.grey.withOpacity(0.1),
                   ),
-                  child: const Icon(Icons.arrow_right, color: Colors.grey,),
+                  
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+                      );
+                    },
+                    child: const Icon(Icons.arrow_right, color: Colors.grey,),
+                  ),
+                  //child: const Icon(Icons.arrow_right, color: Colors.grey,),
                 ),
               ),
             ],
