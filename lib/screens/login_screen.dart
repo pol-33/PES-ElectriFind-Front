@@ -75,11 +75,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     TextFormField(
                       controller: _emailController,
+                      style: TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
                         labelText: "E-Mail",
-                        hintText: "E-Mail/Usuari",
+                        hintText: "E-Mail",
                         border: OutlineInputBorder(),
+                        //labelStyle: TextStyle(color: Colors.white),
+                        //hintStyle: TextStyle(color: Colors.white),
                       ),
                     ),
 
@@ -87,10 +90,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     TextFormField(
                       controller: _passwordController,
+                      obscureText: true,
+                      style: TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Contrassenya",
                         hintText: "Contrassenya",
+                        //labelStyle: TextStyle(color: Colors.white),
+                        //hintStyle: TextStyle(color: Colors.white),
+                        
                         border: OutlineInputBorder(),
                         suffixIcon: IconButton(
                           onPressed: null,

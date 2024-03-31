@@ -1,8 +1,29 @@
+import 'dart:convert';
+
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/edit_profile_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+String email = "", username = "";
+
+_handleInfo() async {
+  try {
+      final response = await http.get(Uri.parse('http://api/users/info/'));
+      if (response.statusCode == 200) {
+        final userData = jsonDecode(response.body);
+        email = userData['email'];
+        username = userData['user'];
+        //print(response.body); 
+      } else {
+        print('Error al obtener la información del punto de carga: ${response.statusCode}');
+      }
+    } catch (error) {
+      print('Error al obtener la información del punto de carga: $error');
+    }
+}
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -41,8 +62,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10,),
-              const Text("laiaferrer", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
-              const Text("laiaferrer@gmail.com", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+              Text(user, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
+              Text(email, style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
               const SizedBox(height: 20,),
               SizedBox(
                 width: 200,

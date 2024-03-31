@@ -90,6 +90,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               TextFormField(
                 controller: _emailController,
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.mail),
                   labelText: "E-Mail",
@@ -97,9 +98,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _usernameController,
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.person_outline_outlined),
                   labelText: "Usuari",
@@ -107,9 +109,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _passwordController,
+                obscureText: true,
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.fingerprint),
                   labelText: "Contrassenya",
@@ -122,9 +126,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
 
-              const SizedBox(height: 5),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _repeatpasswordController,
+                obscureText: true,
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.fingerprint),
                   labelText: "Repeteix Contrassenya",
