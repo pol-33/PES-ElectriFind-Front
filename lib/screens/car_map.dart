@@ -238,6 +238,8 @@ class CarMapPageState extends State<CarMapPage> {
   
   @override
   Widget build(BuildContext context) {
+    double alt = MediaQuery.of(context).size.height;
+    double ample = MediaQuery.of(context).size.width;
     return Scaffold(
       body: Stack (
         children: [
@@ -268,9 +270,9 @@ class CarMapPageState extends State<CarMapPage> {
           ), // replace this with your actual condition     
           routeCreated 
           ? Positioned(
-              top: 730,
-              left: 120,
-              right: 110,
+            top: alt * 0.82,
+            left: ample * 0.3,
+            right: ample * 0.3,
               child: ElevatedButton(
                 style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
                 onPressed: () {
