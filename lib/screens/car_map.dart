@@ -274,7 +274,8 @@ class CarMapPageState extends State<CarMapPage> {
               child: ElevatedButton(
                 style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
                 onPressed: () {
-                  routeCreated = !routeCreated;
+                  setState((){routeCreated = !routeCreated;});
+                  _polylines.clear();
                 },
                 child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
               ),
