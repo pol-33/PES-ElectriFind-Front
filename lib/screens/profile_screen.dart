@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/edit_profile_screen.dart';
 import 'package:electrifind/screens/edit_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';

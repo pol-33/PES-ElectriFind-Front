@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/edit_profile_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
+import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
@@ -32,7 +32,7 @@ class EditScreenState extends State<EditScreen> {
           onPressed: (){
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const EditScreen()),
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
             );
           }, 
           icon: const Icon(Icons.arrow_back, color: Colors.grey,),),
