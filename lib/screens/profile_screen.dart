@@ -11,12 +11,12 @@ import 'package:http/http.dart' as http;
 
 String email = "", username = "";
 
-Future main() async {
+/*Future main() async {
   // To load the .env file contents into dotenv.
   await dotenv.load(fileName: ".env");
   _handleInfo();
   runApp(const ProfileScreen());
-}
+}*/
 
 _handleInfo() async {
   try {
