@@ -72,7 +72,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10,),
-              Text(user, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
+              _handleInfo(),
+              Text(username, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
               Text(email, style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
               const SizedBox(height: 20,),
               SizedBox(
