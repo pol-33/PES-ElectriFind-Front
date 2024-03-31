@@ -69,10 +69,8 @@ class SearchScreenState extends State<SearchScreen> {
 
             const SizedBox(height: 20),
             const Expanded(
-              child: SingleChildScrollView(
-                child: ChooseCars()
+              child:  ChooseCars()
               ), // Esto expandirá el espacio entre los TextField y el botón
-            ),
 
             Row(
           mainAxisAlignment: MainAxisAlignment.center,
