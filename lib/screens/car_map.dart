@@ -238,8 +238,6 @@ class CarMapPageState extends State<CarMapPage> {
   
   @override
   Widget build(BuildContext context) {
-    double alt = MediaQuery.of(context).size.height;
-    double ample = MediaQuery.of(context).size.width;
     return Scaffold(
       body: Stack (
         children: [
