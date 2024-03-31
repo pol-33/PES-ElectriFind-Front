@@ -12,7 +12,6 @@ import 'package:http/http.dart' as http;
 
 import '../models/user.dart';
 
-
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 

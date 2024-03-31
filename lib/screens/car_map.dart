@@ -267,18 +267,19 @@ class CarMapPageState extends State<CarMapPage> {
             ),
           ), // replace this with your actual condition     
           routeCreated 
-          ? Positioned(
-              top: 730,
-              left: 120,
-              right: 110,
-              child: ElevatedButton(
-                style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                onPressed: () {
-                  setState((){routeCreated = !routeCreated;});
-                  _polylines.clear();
-                },
-                child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
-              ),
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 32.0),
+                child: ElevatedButton(
+                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                  onPressed: () {
+                    setState((){routeCreated = !routeCreated;});
+                    _polylines.clear();
+                  },
+                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
+                ),
+              )
             )
           : Container() // render an empty container when isVisible is false
         ],
