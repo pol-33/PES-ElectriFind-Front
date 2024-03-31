@@ -8,7 +8,7 @@ import '../models/user.dart';
 
 class UserService extends BaseService {
   Future<User> getUserInfo() async {
-    final response = await super.get('user/info/');
+    final response = await super.get('/users/info/');
     if (response.statusCode == 200) {
       dynamic jsonBody = jsonDecode(response.body);
       User user = User.fromJson(jsonBody);
