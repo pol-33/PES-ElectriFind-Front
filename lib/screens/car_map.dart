@@ -268,9 +268,9 @@ class CarMapPageState extends State<CarMapPage> {
           ), // replace this with your actual condition     
           routeCreated 
           ? Positioned(
-              top: 750,
-              left: 80,
-              right: 70,
+              top: 730,
+              left: 120,
+              right: 110,
               child: ElevatedButton(
                 style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
                 onPressed: () {
