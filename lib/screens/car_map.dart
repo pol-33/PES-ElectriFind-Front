@@ -183,7 +183,7 @@ class CarMapPageState extends State<CarMapPage> {
   void _dibujarRuta(dynamic ruta) {
     // Procesar la respuesta del backend y extraer los puntos de la ruta 
     List<LatLng> points = [];
-  
+
     if (ruta is List<dynamic>) {
       for (dynamic point in ruta) {
         if (point is List<dynamic> && point.length >= 2) {
@@ -193,20 +193,19 @@ class CarMapPageState extends State<CarMapPage> {
         }
       }
     }
-    
-   if (mounted) {
+
+    routeCreated = true;
+
+    // Crear una Polyline para representar la ruta
     setState(() {
-      _polylines.clear();
       _polylines.add(Polyline(
         polylineId: const PolylineId('ruta'),
         points: points,
         color: Colors.blue,
         width: 5,
-      ));
-      routeCreated = true;
+        ));
     });
   }
-}
 
   @override
   void initState() {
@@ -251,7 +250,7 @@ class CarMapPageState extends State<CarMapPage> {
             onMapCreated: (GoogleMapController controller) {
               _controller = controller;
               _setMapLocation();
-              //_fetchChargingPointsAndCreateMarkers();
+              _fetchChargingPointsAndCreateMarkers();
             },
             myLocationEnabled: true,
             markers: _markers,
@@ -268,20 +267,19 @@ class CarMapPageState extends State<CarMapPage> {
             ),
           ), // replace this with your actual condition     
           routeCreated 
-          ? Positioned(
-              top: 200,
-              left: 120,
-              right: 110,
-              child: ElevatedButton(
-                style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                onPressed: () {
-                  setState((){
-                    routeCreated = !routeCreated;
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 32.0),
+                child: ElevatedButton(
+                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                  onPressed: () {
+                    setState((){routeCreated = !routeCreated;});
                     _polylines.clear();
-                    });
-                },
-                child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
-              ),
+                  },
+                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
+                ),
+              )
             )
           : Container() // render an empty container when isVisible is false
         ],
