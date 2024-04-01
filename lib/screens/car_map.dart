@@ -28,6 +28,8 @@ class CarMapPageState extends State<CarMapPage> {
 
   late GoogleMapController _controller;
 
+  bool routeCreated = false;
+
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
     zoom: 14.4746,
@@ -193,6 +195,8 @@ class CarMapPageState extends State<CarMapPage> {
       }
     }
 
+    routeCreated = true;
+
     // Crear una Polyline para representar la ruta
     setState(() {
       _polylines.add(Polyline(
@@ -262,7 +266,23 @@ class CarMapPageState extends State<CarMapPage> {
               },
               child: const Text('Buscar aquí'),
             ),
-          ),
+          ), // replace this with your actual condition     
+          routeCreated 
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 32.0),
+                child: ElevatedButton(
+                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                  onPressed: () {
+                    setState((){routeCreated = !routeCreated;});
+                    _polylines.clear();
+                  },
+                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
+                ),
+              )
+            )
+          : Container() // render an empty container when isVisible is false
         ],
       ),
       floatingActionButton: Padding(
