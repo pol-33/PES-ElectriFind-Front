@@ -250,7 +250,9 @@ class CarMapPageState extends State<CarMapPage> {
             onMapCreated: (GoogleMapController controller) {
               _controller = controller;
               _setMapLocation();
+              if (!routeCreated) {
               _fetchChargingPointsAndCreateMarkers();
+            }
             },
             myLocationEnabled: true,
             markers: _markers,
