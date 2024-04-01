@@ -22,6 +22,7 @@ class CarMapPage extends StatefulWidget {
 
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
+  List<ChargingPoint> _chargingPoints = [];
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
@@ -195,6 +196,7 @@ class CarMapPageState extends State<CarMapPage> {
     }
 
     routeCreated = true;
+    _markers.clear(); 
 
     // Crear una Polyline para representar la ruta
     setState(() {
@@ -224,13 +226,15 @@ class CarMapPageState extends State<CarMapPage> {
     return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
   }
 
-  _fetchChargingPointsAndCreateMarkers() async {
+  _fetchChargingPoints() async {
     try {
       BaseService baseService = BaseService();
       http.Response response = await baseService.get('/charging_points/all/');
       String jsonResponsePre = jsonDecode(response.body);
       List<ChargingPoint> chargingPoints = _parseChargingPoints(jsonResponsePre);
-      _createMarkers(chargingPoints);
+      setState(() {
+        _chargingPoints = chargingPoints;
+      });
     } on Exception catch (e) {
       debugPrint('Error fetching charging points: $e');
     }
@@ -247,12 +251,13 @@ class CarMapPageState extends State<CarMapPage> {
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
             polylines: _polylines,
-            onMapCreated: (GoogleMapController controller) {
+            onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
+              await _fetchChargingPoints();
               if (!routeCreated) {
-              _fetchChargingPointsAndCreateMarkers();
-            }
+                _createMarkers(_chargingPoints);
+              }
             },
             myLocationEnabled: true,
             markers: _markers,
@@ -276,8 +281,11 @@ class CarMapPageState extends State<CarMapPage> {
                 child: ElevatedButton(
                   style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
                   onPressed: () {
-                    setState((){routeCreated = !routeCreated;});
-                    _polylines.clear();
+                    setState((){
+                      routeCreated = !routeCreated;
+                      _createMarkers(_chargingPoints);
+                      _polylines.clear();
+                    });
                   },
                   child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
                 ),
