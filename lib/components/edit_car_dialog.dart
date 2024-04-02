@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:electrifind/services/car_services.dart';
+import 'package:electrifind/services/car_service.dart';
 
 class EditCarDialog extends StatelessWidget {
   final int savedCarId;
@@ -7,9 +7,21 @@ class EditCarDialog extends StatelessWidget {
   final String currentDescription;
   final TextEditingController nameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+  final VoidCallback updateData;
 
-  EditCarDialog({ required this.savedCarId, required this.currentName, required this.currentDescription})
-      : super();
+  EditCarDialog({
+    super.key,
+    required this.savedCarId,
+    required this.currentName,
+    required this.currentDescription,
+    required this.updateData});
+
+  void _handleEdit() async {
+    String newName = nameController.text.isNotEmpty ? nameController.text : currentName;
+    String newDescription = descriptionController.text.isNotEmpty ? descriptionController.text : currentDescription;
+    await CarService().updateSavedCar(savedCarId, newName, newDescription);
+    updateData();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +82,8 @@ class EditCarDialog extends StatelessWidget {
         ),
         ElevatedButton( 
           onPressed: () async {
-            String newName = nameController.text.isNotEmpty ? nameController.text : currentName;
-            String newDescription = descriptionController.text.isNotEmpty ? descriptionController.text : currentDescription;
-            await CarService().updateSavedCar(savedCarId, newName, newDescription);
-            Navigator.of(context).pop(); 
+            _handleEdit();
+            Navigator.of(context).pop();
           },
           style: buttonStyle,
           child: const Text(

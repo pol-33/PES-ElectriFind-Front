@@ -1,9 +1,11 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/authentication_service.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,37 +15,83 @@ class LoginScreen extends StatefulWidget {
 }
 
 
+GoogleSignIn _googleSignIn = GoogleSignIn(
+  // Optional clientId
+  // clientId: 'your-client_id.apps.googleusercontent.com',
+  scopes: scopes,
+);
+
 class _LoginScreenState extends State<LoginScreen> {
   
   final AuthenticationService _authenticationService = AuthenticationService();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  GoogleSignInAccount? _currentUser;
+  bool _isAuthorized = false; // has granted permissions?
+  String _contactText = '';
+
+  @override
+  void initState() {
+    super.initState();
+
+    _googleSignIn.onCurrentUserChanged
+        .listen((GoogleSignInAccount? account) async {
+// #docregion CanAccessScopes
+      // In mobile, being authenticated means being authorized...
+      bool isAuthorized = account != null;
+// #enddocregion CanAccessScopes
+
+      setState(() {
+        _currentUser = account;
+        _isAuthorized = isAuthorized;
+      });
+
+      // Now that we know that the user can access the required scopes, the app
+      // can call the REST API.
+      if (isAuthorized) {
+        //unawaited(_handleGetContact(account!));
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  ProfileScreen()));
+      }
+    });
+
+    // In the web, _googleSignIn.signInSilently() triggers the One Tap UX.
+    //
+    // It is recommended by Google Identity Services to render both the One Tap UX
+    // and the Google Sign In button together to "reduce friction and improve
+    // sign-in rates" ([docs](https://developers.google.com/identity/gsi/web/guides/display-button#html)).
+    _googleSignIn.signInSilently();
+  }
+
   _handleLogin() async {
     try {
       await _authenticationService.loginUser(
-          _emailController.text,
-          _passwordController.text);
-      Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => ProfileScreen()),
-                      );
+        _emailController.text,
+        _passwordController.text);
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const MyApp()),
+        );
+      }
     } on Exception {
       //print('Error al iniciar session');
-      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: Colors.black,
-                            content: Container(
-                              padding: EdgeInsets.all(16),
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.all(Radius.circular(20))
-                              ),
-                              child: Text("ERROR EN EL LOGIN")
-                            ),
-                            )
-                        );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.black,
+            content: Container(
+              padding: const EdgeInsets.all(16),
+              height: 50,
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.all(Radius.circular(20))
+              ),
+              child: const Text("ERROR EN EL LOGIN")
+            ),
+            )
+        );
+      }
     }
   }
 
@@ -58,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
-              Image(image: AssetImage(fotoInici), height: size.height * 0.3,),
+              Image(image: const AssetImage(fotoInici), height: size.height * 0.3,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
               const Text("LOGIN",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
 
@@ -71,11 +119,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     TextFormField(
                       controller: _emailController,
+                      style: TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
                         labelText: "E-Mail",
-                        hintText: "E-Mail/Usuari",
+                        hintText: "E-Mail",
                         border: OutlineInputBorder(),
+                        //labelStyle: TextStyle(color: Colors.white),
+                        //hintStyle: TextStyle(color: Colors.white),
                       ),
                     ),
 
@@ -83,10 +134,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     TextFormField(
                       controller: _passwordController,
+                      obscureText: true,
+                      style: TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Contrassenya",
                         hintText: "Contrassenya",
+                        //labelStyle: TextStyle(color: Colors.white),
+                        //hintStyle: TextStyle(color: Colors.white),
+                        
                         border: OutlineInputBorder(),
                         suffixIcon: IconButton(
                           onPressed: null,
@@ -106,22 +162,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           _handleLogin();
                         },
                         style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(),
+                          shape: const RoundedRectangleBorder(),
                           foregroundColor: Colors.white,
-                          backgroundColor: altre_turquesa,
+                          backgroundColor: altreTurquesa,
                         ),  
                         child: const Text("LOGIN")),
                       
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     TextButton(
                       onPressed: (){
                         Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => SignUpScreen()),
+                      MaterialPageRoute(builder: (context) => const SignUpScreen()),
                       );
                       }, 
-                      child: Text("Encara no tens compte? Signup!")),
+                      child: const Text("Encara no tens compte? Signup!")),
                   ],
                 ),
 
@@ -134,4 +190,5 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+  
 }

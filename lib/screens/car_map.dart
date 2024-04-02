@@ -22,11 +22,14 @@ class CarMapPage extends StatefulWidget {
 
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
+  List<ChargingPoint> _chargingPoints = [];
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
+
+  bool routeCreated = false;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -98,6 +101,7 @@ class CarMapPageState extends State<CarMapPage> {
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
+          id: chargingPoint.id,
           isFavorite: _esChargeFavorit(chargingPoint.id),
           isVisible: true, 
           direction: chargingPoint.direction, 
@@ -192,6 +196,9 @@ class CarMapPageState extends State<CarMapPage> {
       }
     }
 
+    routeCreated = true;
+    _markers.clear(); 
+
     // Crear una Polyline para representar la ruta
     setState(() {
       _polylines.add(Polyline(
@@ -220,13 +227,15 @@ class CarMapPageState extends State<CarMapPage> {
     return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
   }
 
-  _fetchChargingPointsAndCreateMarkers() async {
+  _fetchChargingPoints() async {
     try {
       BaseService baseService = BaseService();
       http.Response response = await baseService.get('/charging_points/all/');
       String jsonResponsePre = jsonDecode(response.body);
       List<ChargingPoint> chargingPoints = _parseChargingPoints(jsonResponsePre);
-      _createMarkers(chargingPoints);
+      setState(() {
+        _chargingPoints = chargingPoints;
+      });
     } on Exception catch (e) {
       debugPrint('Error fetching charging points: $e');
     }
@@ -243,10 +252,13 @@ class CarMapPageState extends State<CarMapPage> {
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
             polylines: _polylines,
-            onMapCreated: (GoogleMapController controller) {
+            onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
-              _fetchChargingPointsAndCreateMarkers();
+              await _fetchChargingPoints();
+              if (!routeCreated) {
+                _createMarkers(_chargingPoints);
+              }
             },
             myLocationEnabled: true,
             markers: _markers,
@@ -261,7 +273,26 @@ class CarMapPageState extends State<CarMapPage> {
               },
               child: const Text('Buscar aquí'),
             ),
-          ),
+          ), // replace this with your actual condition     
+          routeCreated 
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 32.0),
+                child: ElevatedButton(
+                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                  onPressed: () {
+                    setState((){
+                      routeCreated = !routeCreated;
+                      _createMarkers(_chargingPoints);
+                      _polylines.clear();
+                    });
+                  },
+                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
+                ),
+              )
+            )
+          : Container() // render an empty container when isVisible is false
         ],
       ),
       floatingActionButton: Padding(

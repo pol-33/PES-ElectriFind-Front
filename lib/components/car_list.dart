@@ -1,81 +1,32 @@
-import 'package:electrifind/components/edit_car_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+
 import '../models/saved_car.dart';
-import '../models/car.dart';
-import 'package:electrifind/services/car_services.dart';
+import '../services/car_service.dart';
+import 'edit_car_dialog.dart';
 
-class SavedCars extends StatefulWidget {
-  const SavedCars({Key? key}) : super(key: key);
+class CarList extends StatelessWidget {
+  final List<SavedCar> savedCars;
+  final VoidCallback updateData;
 
-  @override
-  State<SavedCars> createState() => _SavedCarsState();
-}
+  const CarList({super.key, required this.savedCars, required this.updateData});
 
-class _SavedCarsState extends State<SavedCars> {
-  final CarService _carService = CarService();
-
-  List<SavedCar> savedCars = [
-    SavedCar(
-      id: 1,
-      name: 'Car 1',
-      description: 'Description of saved car 1',
-      car: Car(
-        id: 1,
-        brand: 'Brand 1',
-        vehicle: 'Vehicle 1',
-        batteryKwh: 50.5,
-        accSec: 7.8,
-        topSpeedKmh: 180,
-        rangeKm: 300,
-        efficiencyWhKm: 150,
-      ),
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchSavedCars(); 
-  }
-
-  Future<void> _fetchSavedCars() async {
-    try {
-      final List<SavedCar> fetchedSavedCars = await _carService.getSavedCars();
-      setState(() {
-        savedCars = fetchedSavedCars;
-      });
-    } catch (e) {
-      print('Error fetching saved cars: $e');
-    }
+  _handleDelete(int id) async {
+    await CarService().deleteSavedCar(id);
+    updateData();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 1000,
-      child: savedCars.isEmpty
-      ? const Align(
-        alignment: Alignment.topCenter,
-        child: Text(
-          'No tens cap vehicle.', 
-          style: TextStyle(
-            fontSize: 18,
-            color: Colors.white70,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      )
-      : ListView.builder(
-        itemCount: savedCars.length,
-        itemBuilder: (context, index) {
-          return _buildSavedCarItem(savedCars[index]);
-        },
-      ),
+    return ListView.builder(
+      itemCount: savedCars.length,
+      itemBuilder: (context, index) {
+        SavedCar car = savedCars[index];
+        return _buildSavedCarItem(car, context);
+      },
     );
   }
 
-  Widget _buildSavedCarItem(SavedCar savedCar) {
+  Widget _buildSavedCarItem(SavedCar savedCar, BuildContext context) {
     return Column(
       children: [
         ListTile(
@@ -98,8 +49,9 @@ class _SavedCarsState extends State<SavedCars> {
             ),
           ),
           trailing: _buildActionButtons(
+            context,
             onDelete: () {
-              _carService.deleteSavedCar(savedCar.id);
+              _handleDelete(savedCar.id);
             },
             onEdit: () {
               showDialog(
@@ -108,13 +60,13 @@ class _SavedCarsState extends State<SavedCars> {
                   return EditCarDialog(
                     savedCarId: savedCar.id,
                     currentName: savedCar.name,
-                    currentDescription: savedCar.description,
+                    currentDescription: savedCar.description, updateData: updateData,
                   );
                 },
               );
             },
           ),
-          onTap: () => _showCarDetails(savedCar),
+          onTap: () => _showCarDetails(savedCar, context),
         ),
         const Divider(
           color: Colors.white,
@@ -124,17 +76,17 @@ class _SavedCarsState extends State<SavedCars> {
     );
   }
 
-  void _showCarDetails(SavedCar savedCar) {
+  void _showCarDetails(SavedCar savedCar, BuildContext context) {
     showModalBottomSheet(
       backgroundColor: const Color.fromARGB(255, 33, 33, 33),
       context: context,
       builder: (context) {
-        return _buildCarDetails(savedCar);
+        return _buildCarDetails(savedCar, context);
       },
     );
   }
 
-  Widget _buildCarDetails(SavedCar savedCar) {
+  Widget _buildCarDetails(SavedCar savedCar, BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,9 +102,9 @@ class _SavedCarsState extends State<SavedCars> {
               ),
             ),
             trailing: _buildActionButtons(
+              context,
               onDelete: () {
-                _carService.deleteSavedCar(savedCar.id);
-                Navigator.pop(context); 
+                _handleDelete(savedCar.id);
               },
               onEdit: () {
                 showDialog(
@@ -162,6 +114,7 @@ class _SavedCarsState extends State<SavedCars> {
                       savedCarId: savedCar.id,
                       currentName: savedCar.name,
                       currentDescription: savedCar.description,
+                      updateData: updateData,
                     );
                   },
                 );
@@ -187,7 +140,7 @@ class _SavedCarsState extends State<SavedCars> {
             padding: const EdgeInsets.all(8),
             margin: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: Color.fromARGB(255, 33, 33, 33), 
+              color: const Color.fromARGB(255, 33, 33, 33),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.white60),
             ),
@@ -274,7 +227,7 @@ class _SavedCarsState extends State<SavedCars> {
     );
   }
 
-  Widget _buildActionButtons({Function()? onDelete, Function()? onEdit}) {
+  Widget _buildActionButtons(BuildContext context, {Function()? onDelete, Function()? onEdit}) {
     final buttonStyle = ElevatedButton.styleFrom(
       backgroundColor: const Color.fromARGB(255, 60, 227, 170),
       shape: RoundedRectangleBorder(
@@ -289,44 +242,47 @@ class _SavedCarsState extends State<SavedCars> {
       children: [
         IconButton(
           onPressed: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AlertDialog(
-                backgroundColor: const Color.fromARGB(255, 33, 33, 33),
-                title: const Text(
-                  'Segur que vols eliminar aquest vehicle?',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text(
-                      'Cancel·lar',
-                      style: TextStyle(color: Colors.white),
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  backgroundColor: const Color.fromARGB(255, 33, 33, 33),
+                  title: const Text(
+                    'Segur que vols eliminar aquest vehicle?',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: onDelete,
-                    style: buttonStyle,
-                    child: const Text(
-                      'Eliminar',
-                      style: TextStyle(color: Colors.black), 
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      child: const Text(
+                        'Cancel·lar',
+                        style: TextStyle(color: Colors.white),
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
-          );
-        },
-        icon: const Icon(Icons.delete),
-        color: const Color.fromARGB(255, 60, 227, 170),
-      ),
+                    ElevatedButton(
+                      onPressed: () {
+                        onDelete!();
+                        Navigator.of(context).pop();
+                      },
+                      style: buttonStyle,
+                      child: const Text(
+                        'Eliminar',
+                        style: TextStyle(color: Colors.black),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+          icon: const Icon(Icons.delete),
+          color: const Color.fromARGB(255, 60, 227, 170),
+        ),
         IconButton(
           onPressed: onEdit,
           icon: const Icon(Icons.edit),
