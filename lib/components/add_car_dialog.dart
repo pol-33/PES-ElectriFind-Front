@@ -201,6 +201,7 @@ class AddCarDialogState extends State<AddCarDialog> {
                                 ),
                               ),
                               DropdownButton<String>(
+                                isExpanded: true,
                                 dropdownColor: const Color.fromARGB(255, 32, 32, 32),
                                 value: selectedBrand,
                                 onChanged: (String? newValue) {
