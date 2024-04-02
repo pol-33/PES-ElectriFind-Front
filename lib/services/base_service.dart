@@ -3,7 +3,8 @@ import 'package:electrifind/services/session_service.dart';
 import 'package:http/http.dart' as http;
 
 class BaseService {
-  final String _baseUrl = 'http://10.0.2.2:8000/api';
+  //final String _baseUrl = 'http://10.0.2.2:8080/api';
+  final String _baseUrl = 'http://natttech.fib.upc.edu:40440/api';
 
   Future<http.Response> post(String endpoint, Map<String, String> body) async {
     try {
