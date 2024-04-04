@@ -1,14 +1,10 @@
-import 'dart:convert';
 
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/edit_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 
 import '../models/user.dart';
 

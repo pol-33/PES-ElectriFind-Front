@@ -2,7 +2,6 @@
 import 'dart:convert';
 
 import 'package:electrifind/services/base_service.dart';
-import 'package:http/http.dart';
 
 import '../models/user.dart';
 

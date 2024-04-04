@@ -63,8 +63,8 @@ class _SignInDemoState extends State<SignInDemo> {
       // Now that we know that the user can access the required scopes, the app
       // can call the REST API.
       if (isAuthorized) {
-        unawaited(_handleGetContact(account!));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  MyApp()));
+        unawaited(_handleGetContact(account));
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
       }
     });
 
@@ -91,7 +91,7 @@ class _SignInDemoState extends State<SignInDemo> {
         _contactText = 'People API gave a ${response.statusCode} '
             'response. Check logs for details.';
       });
-      print('People API ${response.statusCode} response: ${response.body}');
+      //print('People API ${response.statusCode} response: ${response.body}');
       return;
     }
     final Map<String, dynamic> data =
@@ -135,7 +135,13 @@ class _SignInDemoState extends State<SignInDemo> {
     try {
       await _googleSignIn.signIn();
     } catch (error) {
-      print(error);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('An error occurred while signing in: $error'),
+        ),
+      );
+      }
     }
   }
   // #enddocregion SignIn
@@ -165,7 +171,7 @@ class _SignInDemoState extends State<SignInDemo> {
   Widget _buildBody() {
     final GoogleSignInAccount? user = _currentUser;
     if (user != null) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) =>  MyApp()));
+      Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
       return Column(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: <Widget>[

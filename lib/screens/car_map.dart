@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ffi';
 import '../models/charging_point_info.dart';
 import 'select_route.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +13,6 @@ import '/components/marker_icon_generator.dart';
 import '/components/charging_point_component.dart';
 import '/models/charging_point.dart';
 import '/services/base_service.dart';
-import '/services/charging_point_service.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});

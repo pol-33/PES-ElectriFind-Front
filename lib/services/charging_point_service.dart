@@ -11,7 +11,7 @@ import '../models/charging_point_info.dart';
 class ChargingPointService extends BaseService {
 
   Future<ChargingPointInfo> getChargingPointInfo(id) async {
-    Response response = await super.get('/charging_points/info/' + id);
+    Response response = await super.get('/charging_points/info/$id');
 
     if (response.statusCode == 200) {
       var jsonBody = jsonDecode(response.body);

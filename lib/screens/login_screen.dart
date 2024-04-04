@@ -29,7 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   GoogleSignInAccount? _currentUser;
   bool _isAuthorized = false; // has granted permissions?
-  String _contactText = '';
+  //String _contactText = '';
 
   @override
   void initState() {
@@ -51,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // can call the REST API.
       if (isAuthorized) {
         //unawaited(_handleGetContact(account!));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  ProfileScreen()));
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const ProfileScreen()));
       }
     });
 
@@ -119,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     TextFormField(
                       controller: _emailController,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
                         labelText: "E-Mail",
@@ -135,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: true,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Contrassenya",
