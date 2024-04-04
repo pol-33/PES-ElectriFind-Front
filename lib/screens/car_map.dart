@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:ffi';
+import '../models/charging_point_info.dart';
 import 'select_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -12,6 +14,7 @@ import '/components/marker_icon_generator.dart';
 import '/components/charging_point_component.dart';
 import '/models/charging_point.dart';
 import '/services/base_service.dart';
+import '/services/charging_point_service.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
@@ -64,13 +67,35 @@ class CarMapPageState extends State<CarMapPage> {
             markerId: MarkerId(chargingPoints[i].id.toString()),
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
-            onTap: () {
-              _showChargingPointComponent(context, chargingPoints[i]);
+            onTap: () async {
+              //ChargingPointService chargingPointService = ChargingPointService();
+              debugPrint('Charging point tapped: ${chargingPoints[i].id}');
+              //ChargingPointInfo chargingPointInfo = chargingPointService.getChargingPointInfo(chargingPoints[i].id);
+              ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(chargingPoints[i].id);
+              debugPrint('Charging point tapped 2: ${chargingPointInfo.id}');
+              if (mounted) {
+                _showChargingPointComponent(context, chargingPointInfo);
+              }
             },
           ),
         );
       }
     });
+  }
+
+  Future<ChargingPointInfo> _getChargingPointInfo(int id) async {
+    //ChargingPointService chargingPointService = ChargingPointService();
+    //return await chargingPointService.getChargingPointInfo(id);
+    BaseService baseService = BaseService();
+    http.Response response = await baseService.get('/charging_points/info/$id');
+    if (response.statusCode == 200) {
+      String jsonResponsePre = jsonDecode(response.body);
+      var jsonResponse = jsonDecode(jsonResponsePre);
+      ChargingPointInfo chargingPoints = ChargingPointInfo.fromJson(jsonResponse);
+      return chargingPoints;
+    } else {
+      throw Exception('Unable to load charging point data${response.statusCode}');
+    }
   }
 
   List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
@@ -96,18 +121,18 @@ class CarMapPageState extends State<CarMapPage> {
     return _favouriteChargingPoints.any((chargingPoint) => chargingPoint.id == id);
   }
 
-  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
+  void _showChargingPointComponent(BuildContext context, ChargingPointInfo chargingPointInfo) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
-          id: chargingPoint.id,
-          isFavorite: _esChargeFavorit(chargingPoint.id),
+          id: chargingPointInfo.id,
+          isFavorite: _esChargeFavorit(chargingPointInfo.id),
           isVisible: true, 
-          direction: chargingPoint.direction, 
-          stars: chargingPoint.stars, 
-          chargerType: chargingPoint.chargerType, 
-          price: chargingPoint.price,
+          direction: chargingPointInfo.adress, 
+          stars: chargingPointInfo.stars, 
+          chargerType: chargingPointInfo.chargerType, 
+          price: chargingPointInfo.price,
         );
       },
     );

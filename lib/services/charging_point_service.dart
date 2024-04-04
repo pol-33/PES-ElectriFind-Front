@@ -6,21 +6,23 @@ import 'package:http/http.dart';
 import 'base_service.dart';
 
 import '../models/charging_point.dart';
+import '../models/charging_point_info.dart';
 
 class ChargingPointService extends BaseService {
 
-  Future<ChargingPoint> getChargingPointInfo(id) async {
-    Response response = await super.getConditional('/charging_point/info/', 'id', id);
+  Future<ChargingPointInfo> getChargingPointInfo(id) async {
+    Response response = await super.get('/charging_points/info/' + id);
 
     if (response.statusCode == 200) {
       var jsonBody = jsonDecode(response.body);
-      return ChargingPoint.fromJson(jsonBody);
+      jsonBody = jsonDecode(jsonBody);
+      return ChargingPointInfo.fromJson(jsonBody);
     } else {
       throw Exception('Unable to load charging point data');
     }
   }
 
-  Future<ChargingPoint> getChargingPointsLocations(id) async {
+  Future<ChargingPoint> getChargingPointsLocations() async {
     Response response = await super.get('/charging_point/all/');
 
     if (response.statusCode == 200) {
