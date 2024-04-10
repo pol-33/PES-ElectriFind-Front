@@ -1,33 +1,61 @@
 
 import 'dart:convert';
 
-import 'package:http/http.dart';
-
 import 'base_service.dart';
 
 import '../models/charging_point.dart';
+import '../models/charging_point_info.dart';
 
 class ChargingPointService extends BaseService {
 
-  Future<ChargingPoint> getChargingPointInfo(id) async {
-    Response response = await super.getConditional('/charging_point/info/', 'id', id);
-
+  Future<ChargingPointInfo> getChargingPointInfo(id) async {
+    final response = await super.get('/charging_points/info/$id');
+    
     if (response.statusCode == 200) {
-      var jsonBody = jsonDecode(response.body);
-      return ChargingPoint.fromJson(jsonBody);
+      String jsonResponsePre = jsonDecode(response.body);
+      var jsonResponse = jsonDecode(jsonResponsePre);
+      ChargingPointInfo chargingPoints = ChargingPointInfo.fromJson(jsonResponse);
+      return chargingPoints;
     } else {
-      throw Exception('Unable to load charging point data');
+      throw Exception('Unable to load charging point data${response.statusCode}');
     }
   }
 
-  Future<ChargingPoint> getChargingPointsLocations(id) async {
-    Response response = await super.get('/charging_point/all/');
-
+  Future<List<ChargingPoint>> getChargingPointsLocations() async {
+    final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
-      var jsonBody = jsonDecode(response.body);
-      return ChargingPoint.fromJson(jsonBody);
+      String responseBody = jsonDecode(response.body);
+      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+      return chargingPoints;
     } else {
-      throw Exception('Unable to load charging point data');
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
+    }
+  }
+
+  Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
+    final response = await super.get('/charging_points/fav_all/');
+    if (response.statusCode != 200) {
+      String responseBody = jsonDecode(response.body);
+      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+      return chargingPoints;
+    } else {
+      throw Exception('Error fetching favourite charging points: ${response.statusCode}');
+    }
+  }
+
+  Future<void> saveFavouriteChargingPoint(int id) async {
+    final response = await super.post('/charging_points/fav_save/', {'id': id.toString()});
+    if (response.statusCode != 200) {
+      throw Exception('Error saving favourite charging point: ${response.statusCode}');
+    }
+  }
+
+  Future<void> deleteFavouriteChargingPoint(int id) async {
+    final response = await super.post('/charging_points/fav_delete/', {'id': id.toString()});
+    if (response.statusCode != 200) {
+      throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
   }
 }

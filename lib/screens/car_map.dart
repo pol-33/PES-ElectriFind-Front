@@ -1,17 +1,16 @@
 import 'dart:async';
-import 'select_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 import '/components/marker_icon_generator.dart';
 import '/components/charging_point_component.dart';
 import '/models/charging_point.dart';
-import '/services/base_service.dart';
+import '/models/charging_point_info.dart';
+import '/services/charging_point_service.dart';
+import 'select_route.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
@@ -64,8 +63,15 @@ class CarMapPageState extends State<CarMapPage> {
             markerId: MarkerId(chargingPoints[i].id.toString()),
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
-            onTap: () {
-              _showChargingPointComponent(context, chargingPoints[i]);
+            onTap: () async {
+              //ChargingPointService chargingPointService = ChargingPointService();
+              debugPrint('Charging point tapped: ${chargingPoints[i].id}');
+              //ChargingPointInfo chargingPointInfo = chargingPointService.getChargingPointInfo(chargingPoints[i].id);
+              ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(chargingPoints[i].id);
+              debugPrint('Charging point tapped 2: ${chargingPointInfo.id}');
+              if (mounted) {
+                _showChargingPointComponent(context, chargingPointInfo);
+              }
             },
           ),
         );
@@ -73,41 +79,30 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
-    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
-    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+  Future<ChargingPointInfo> _getChargingPointInfo(int id) async {
+    return await ChargingPointService().getChargingPointInfo(id);
   }
 
   _fetchFavouriteChargingPoints() async {
-    try {
-      BaseService baseService = BaseService();
-      http.Response response = await baseService.get('/charging_points/fav_all/');
-      String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
-      setState(() {
-        _favouriteChargingPoints = chargingPoints;
-      });
-    } on Exception catch (e) {
-      debugPrint('Error fetching favourite charging points: $e');
-    }
+    return await ChargingPointService().getFavouriteChargingPoints();
   }
 
   bool _esChargeFavorit(int id) {
     return _favouriteChargingPoints.any((chargingPoint) => chargingPoint.id == id);
   }
 
-  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
+  void _showChargingPointComponent(BuildContext context, ChargingPointInfo chargingPointInfo) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
-          id: chargingPoint.id,
-          isFavorite: _esChargeFavorit(chargingPoint.id),
+          id: chargingPointInfo.id,
+          isFavorite: _esChargeFavorit(chargingPointInfo.id),
           isVisible: true, 
-          direction: chargingPoint.direction, 
-          stars: chargingPoint.stars, 
-          chargerType: chargingPoint.chargerType, 
-          price: chargingPoint.price,
+          direction: chargingPointInfo.adress, 
+          stars: chargingPointInfo.stars, 
+          chargerType: chargingPointInfo.chargerType, 
+          price: chargingPointInfo.price,
         );
       },
     ).then((_) async {
@@ -224,23 +219,11 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  List<ChargingPoint> _parseChargingPoints(String responseBody) {
-    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
-    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
-  }
-
   _fetchChargingPoints() async {
-    try {
-      BaseService baseService = BaseService();
-      http.Response response = await baseService.get('/charging_points/all/');
-      String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = _parseChargingPoints(jsonResponsePre);
-      setState(() {
-        _chargingPoints = chargingPoints;
-      });
-    } on Exception catch (e) {
-      debugPrint('Error fetching charging points: $e');
-    }
+    List<ChargingPoint> chargingPoints = await ChargingPointService().getChargingPointsLocations();
+    setState(() {
+      _chargingPoints = chargingPoints;
+    });
   }
   
   @override
