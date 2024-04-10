@@ -84,7 +84,7 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   _fetchFavouriteChargingPoints() async {
-    return await ChargingPointService().getFavouriteChargingPoints();
+    _favouriteChargingPoints = await ChargingPointService().getFavouriteChargingPoints();
   }
 
   bool _esChargeFavorit(int id) {
