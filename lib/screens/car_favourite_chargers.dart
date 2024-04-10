@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 import '/models/charging_point.dart';
-import '/services/base_service.dart';
+import '/services/charging_point_service.dart';
 
 class CarFavouriteChargers extends StatefulWidget {
   const CarFavouriteChargers({super.key});
@@ -21,36 +19,14 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
     });
   }
 
-  List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
-    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
-    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
-  }
-
   _fetchFavouriteChargingPoints() async {
-    try {
-      BaseService baseService = BaseService();
-      http.Response response = await baseService.get('/charging_points/fav_all/');
-      String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
-      _createFavouritesList(chargingPoints);
-    } on Exception catch (e) {
-      throw Exception('Error fetching favourite charging points: $e');
-    }
+    List<ChargingPoint> chargingPoints = await ChargingPointService().getFavouriteChargingPoints();
+    _createFavouritesList(chargingPoints);
   }
 
   _deleteFavouriteChargingPoint(int id) async {
-    try {
-      BaseService baseService = BaseService();
-      http.Response response = await baseService.post('/charging_points/fav_delete/', {'id': id.toString()});
-      //http.Response response = await baseService.get('/charging_points/fav_delete/$id');
-      if (response.statusCode == 200) {
-        setState(() {
-          _favouriteChargingPoints.removeWhere((element) => element.id == id);
-        });
-      }
-    } on Exception catch (e) {
-      debugPrint('Error deleting favourite charging point: $e');
-    }
+    await ChargingPointService().deleteFavouriteChargingPoint(id);
+    _favouriteChargingPoints.removeWhere((element) => element.id == id);
   }
 
   @override
