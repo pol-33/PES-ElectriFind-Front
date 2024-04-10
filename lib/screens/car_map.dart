@@ -110,7 +110,9 @@ class CarMapPageState extends State<CarMapPage> {
           price: chargingPoint.price,
         );
       },
-    );
+    ).then((_) async {
+      _fetchFavouriteChargingPoints();
+    });
   }
 
   Future<void> _askForLocationPermission() async {
