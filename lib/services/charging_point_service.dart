@@ -47,15 +47,15 @@ class ChargingPointService extends BaseService {
 
   Future<void> saveFavouriteChargingPoint(int id) async {
     final response = await super.post('/charging_points/fav_save/', {'id': id.toString()});
-    if (response.statusCode != 200) {
+    if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_delete/', {'id': id.toString()});
-    if (response.statusCode != 200) {
-      throw Exception('Error deleting favourite charging point: ${response.statusCode}');
+    final response = await super.delete('/cars/saved-cars/$id/delete/');
+    if (response.statusCode != 204) {
+      throw Exception('Failed to delete saved car: ${response.statusCode}');
     }
   }
 }
