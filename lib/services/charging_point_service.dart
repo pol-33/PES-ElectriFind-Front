@@ -44,4 +44,18 @@ class ChargingPointService extends BaseService {
       throw Exception('Error fetching favourite charging points: ${response.statusCode}');
     }
   }
+
+  Future<void> saveFavouriteChargingPoint(int id) async {
+    final response = await super.post('/charging_points/fav_save/', {'id': id.toString()});
+    if (response.statusCode != 200) {
+      throw Exception('Error saving favourite charging point: ${response.statusCode}');
+    }
+  }
+
+  Future<void> deleteFavouriteChargingPoint(int id) async {
+    final response = await super.post('/charging_points/fav_delete/', {'id': id.toString()});
+    if (response.statusCode != 200) {
+      throw Exception('Error deleting favourite charging point: ${response.statusCode}');
+    }
+  }
 }
