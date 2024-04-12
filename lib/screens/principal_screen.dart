@@ -1,6 +1,6 @@
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/main_bike.dart';
-import 'package:electrifind/screens/main_car.dart';
+import 'package:electrifind/screens/bikes/main_bike.dart';
+import 'package:electrifind/screens/cars/main_car.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

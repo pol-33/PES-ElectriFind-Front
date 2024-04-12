@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:electrifind/screens/bike_map.dart';
-import 'package:electrifind/screens/bike_favourite_chargers.dart';
+import 'package:electrifind/screens/bikes/bike_map.dart';
+import 'package:electrifind/screens/bikes/bike_favourite_chargers.dart';
 
 class BikeMainPage extends StatefulWidget {
   const BikeMainPage({super.key});

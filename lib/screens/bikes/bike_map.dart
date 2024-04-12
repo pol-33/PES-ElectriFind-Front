@@ -6,20 +6,20 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
-import '/components/charging_point_component.dart';
+import '../../components/cars/charging_point_component.dart';
 import '/models/charging_point.dart';
 import '/models/charging_point_info.dart';
 import '/services/charging_point_service.dart';
-import 'select_route.dart';
+import '../cars/select_route.dart';
 
-class CarMapPage extends StatefulWidget {
-  const CarMapPage({super.key});
+class BikeMapPage extends StatefulWidget {
+  const BikeMapPage({super.key});
 
   @override
-  State<CarMapPage> createState() => CarMapPageState();
+  State<BikeMapPage> createState() => BikeMapPageState();
 }
 
-class CarMapPageState extends State<CarMapPage> {
+class BikeMapPageState extends State<BikeMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
   final Set<Marker> _markers = {};
@@ -48,7 +48,7 @@ class CarMapPageState extends State<CarMapPage> {
 
     // Generate the BitmapDescriptor for the marker icon
     final icon = await markerGenerator.createBitmapDescriptorFromIconData(
-      Icons.electric_car,  // Replace with your icon
+      Icons.electric_bike,  // Replace with your icon
       Colors.white,  // Replace with your icon color
       const Color(0xFFFDFF00),  // Replace with your circle color
       const Color(0xFF006493),  // Replace with your background color
