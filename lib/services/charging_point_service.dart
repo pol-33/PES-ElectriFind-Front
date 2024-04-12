@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'base_service.dart';
 
-import '../models/charging_point.dart';
-import '../models/charging_point_info.dart';
+import '../models/cars/charging_point.dart';
+import '../models/cars/charging_point_info.dart';
 
 class ChargingPointService extends BaseService {
 

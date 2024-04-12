@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '/models/charging_point.dart';
+import '../../models/cars/charging_point.dart';
 import '/services/charging_point_service.dart';
 
 class BikeFavouriteChargers extends StatefulWidget {

@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'base_service.dart';
 
-import '../models/bike_station.dart';
-import '../models/bike_station_info.dart';
+import '../models/bikes/bike_station.dart';
+import '../models/bikes/bike_station_info.dart';
 
 class BikeStationService extends BaseService {
 

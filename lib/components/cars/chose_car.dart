@@ -1,7 +1,7 @@
 import 'package:electrifind/services/car_service.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/saved_car.dart';
+import '../../models/cars/saved_car.dart';
 
 
 class ChooseCars extends StatefulWidget{

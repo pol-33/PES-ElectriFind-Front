@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/components/cars/add_car_dialog.dart';
 
 import '../../components/cars/car_list.dart';
-import '../../models/saved_car.dart';
+import '../../models/cars/saved_car.dart';
 import '../../services/car_service.dart';
 
 class CarsScreen extends StatefulWidget {
