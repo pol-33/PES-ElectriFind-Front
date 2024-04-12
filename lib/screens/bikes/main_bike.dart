@@ -65,7 +65,7 @@ class BikeMainPageState extends State<BikeMainPage> {
           ),
           NavigationDestination(
             icon: Icon(Icons.star),
-            label: 'Favourite Chargers',
+            label: 'Favourite Stations',
           ),
         ],
       ),
