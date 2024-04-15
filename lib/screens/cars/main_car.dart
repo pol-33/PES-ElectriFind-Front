@@ -1,10 +1,10 @@
 
-import 'package:electrifind/screens/cars/cars_screen.dart';
-
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/cars/car_map.dart';
 import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
+import 'package:electrifind/screens/cars/cars_screen.dart';
+import 'package:electrifind/screens/cars/botiga.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});
@@ -19,7 +19,7 @@ class CarMainPageState extends State<CarMainPage> {
     CarMapPage(),
     CarFavouriteChargers(),
     CarsScreen(),
-
+    BotigaScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -38,8 +38,6 @@ class CarMainPageState extends State<CarMainPage> {
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
           Positioned(
-
-        
             top: 50,
             left: 20,
             child: CircleAvatar(
@@ -69,11 +67,15 @@ class CarMainPageState extends State<CarMainPage> {
           ),
           NavigationDestination(
             icon: Icon(Icons.star),
-            label: 'Favourite Chargers',
+            label: 'Fav Chargers',
           ),
-          NavigationDestination( // Nuevo destino para CarsScreen()
+          NavigationDestination(    // Nuevo destino para CarsScreen()
             icon: Icon(Icons.directions_car),
             label: 'Cars',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.store), 
+            label: 'Store',
           ),
         ],
       ),
