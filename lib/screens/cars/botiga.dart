@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class BotigaScreen extends StatefulWidget {
-  const BotigaScreen({Key? key}) : super(key: key);
+  const BotigaScreen({super.key});
 
   @override
   State<BotigaScreen> createState() => _BotigaScreenState();
