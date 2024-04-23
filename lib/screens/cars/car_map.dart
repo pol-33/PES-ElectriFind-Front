@@ -6,9 +6,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
-import '/components/charging_point_component.dart';
-import '/models/charging_point.dart';
-import '/models/charging_point_info.dart';
+import '../../components/cars/charging_point_component.dart';
+import '../../models/cars/charging_point.dart';
+import '../../models/cars/charging_point_info.dart';
 import '/services/charging_point_service.dart';
 import 'select_route.dart';
 

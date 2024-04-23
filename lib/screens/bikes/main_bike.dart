@@ -1,25 +1,21 @@
 
-import 'package:electrifind/screens/cars_screen.dart';
-
 import 'package:flutter/material.dart';
 
-import 'package:electrifind/screens/car_map.dart';
-import 'package:electrifind/screens/car_favourite_chargers.dart';
+import 'package:electrifind/screens/bikes/bike_map.dart';
+import 'package:electrifind/screens/bikes/bike_favourite_chargers.dart';
 
-class CarMainPage extends StatefulWidget {
-  const CarMainPage({super.key});
+class BikeMainPage extends StatefulWidget {
+  const BikeMainPage({super.key});
 
   @override
-  State<CarMainPage> createState() => CarMainPageState();
+  State<BikeMainPage> createState() => BikeMainPageState();
 }
 
-class CarMainPageState extends State<CarMainPage> {
+class BikeMainPageState extends State<BikeMainPage> {
   int _selectedIndex = 0;
   static const List<Widget> _widgetOptions = <Widget>[
-    CarMapPage(),
-    CarFavouriteChargers(),
-    CarsScreen(),
-
+    BikeMapPage(),
+    BikeFavouriteChargers(),
   ];
 
   void _onItemTapped(int index) {
@@ -65,15 +61,11 @@ class CarMainPageState extends State<CarMainPage> {
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.map),
-            label: 'Car Map',
+            label: 'Bike Map',
           ),
           NavigationDestination(
             icon: Icon(Icons.star),
-            label: 'Favourite Chargers',
-          ),
-          NavigationDestination( // Nuevo destino para CarsScreen()
-            icon: Icon(Icons.directions_car),
-            label: 'Cars',
+            label: 'Favourite Stations',
           ),
         ],
       ),

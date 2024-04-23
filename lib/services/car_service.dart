@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:electrifind/services/base_service.dart';
-import 'package:electrifind/models/saved_car.dart';
+import 'package:electrifind/models/cars/saved_car.dart';
 
 class CarService extends BaseService {
   Future<List<SavedCar>> getSavedCars() async {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/saved_car.dart';
-import '../services/car_service.dart';
+import '../../models/cars/saved_car.dart';
+import '../../services/car_service.dart';
 import 'edit_car_dialog.dart';
 
 class CarList extends StatelessWidget {

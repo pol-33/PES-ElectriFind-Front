@@ -5,7 +5,7 @@ import 'package:electrifind/screens/signup_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 
-import '../models/user.dart';
+import '../../models/user.dart';
 
 class EditScreen extends StatefulWidget {
   const EditScreen({super.key});
