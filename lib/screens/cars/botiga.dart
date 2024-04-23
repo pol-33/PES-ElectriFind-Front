@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class BotigaScreen extends StatefulWidget {
-  const BotigaScreen({super.key});
+  const BotigaScreen({Key? key});
 
   @override
   State<BotigaScreen> createState() => _BotigaScreenState();
@@ -9,7 +11,25 @@ class BotigaScreen extends StatefulWidget {
 
 class _BotigaScreenState extends State<BotigaScreen> {
   int userPoints = 100; // por ahora num fijo, luego vendrá de los que tenga el usuario en su perfil
-  int carCost = 10;
+  List<Map<String, dynamic>> cars = []; // Lista de coches
+
+  @override
+  void initState() {
+    super.initState();
+    getCarsFromBackend(); // Llamar a la función para obtener los coches al iniciar el widget
+  }
+
+  Future<void> getCarsFromBackend() async {
+    final response = await http.get(Uri.parse('http://10.0.2.2:8080/api/shop/cars_shop/')); 
+    if (response.statusCode == 200) {
+      setState(() {
+        cars = List<Map<String, dynamic>>.from(jsonDecode(response.body));
+      });
+      print(cars);
+    } else {
+      throw Exception('Error al cargar los coches');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +65,9 @@ class _BotigaScreenState extends State<BotigaScreen> {
                 ),
               ),
               SizedBox(height: 20),
+
+              Text("PRUEBAAAAAAAAAAAA"),
+              
               Expanded(
                 child: GridView.builder(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -52,7 +75,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                     crossAxisSpacing: 10.0,
                     mainAxisSpacing: 10.0,
                   ),
-                  itemCount: 5,   // 5 por ahora, se tiene que modificar segun el numero de coches que tengamos
+                  itemCount: cars.length,
                   itemBuilder: (BuildContext context, int index) {
                     return Card(
                       child: Padding(
@@ -73,15 +96,14 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                   ),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4.0), // Agrega un pequeño espacio arriba del precio
+                                  padding: const EdgeInsets.only(top: 4.0),
                                   child: RichText(
                                     text: TextSpan(
                                       text: 'Precio: ',
                                       style: DefaultTextStyle.of(context).style,
                                       children: <TextSpan>[
                                         TextSpan(
-                                          text: '${carCost}',
-                                          // Elimina fontWeight para mostrar el precio en la fuente predeterminada
+                                          text: '${cars[index]['price']}',
                                         ),
                                       ],
                                     ),
@@ -92,9 +114,9 @@ class _BotigaScreenState extends State<BotigaScreen> {
                             SizedBox(height: 5),
                             TextButton(
                               onPressed: () {
-                                if (userPoints >= carCost) {
+                                if (userPoints >= cars[index]['price']) {
                                   setState(() {
-                                    userPoints -= carCost;
+                                    userPoints -= 10;
                                   });
                                 } else {
                                   showDialog(
@@ -119,6 +141,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                               child: Text('Comprar'),
                               style: TextButton.styleFrom(
                                 backgroundColor: Color(0xFF3CE3AA), // Color tuquesa
+                                // foregroundColor: Colors.black,
                               ),
                             ),
                           ],
