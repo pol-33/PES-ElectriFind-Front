@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/screens/cars/car_map.dart';
 import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
 import 'package:electrifind/screens/cars/cars_screen.dart';
-import 'package:electrifind/screens/cars/botiga.dart';
+import 'package:electrifind/screens/cars/shop.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});

@@ -1,0 +1,165 @@
+import 'package:flutter/material.dart';
+import 'package:electrifind/services/shop_service.dart';
+
+class BotigaScreen extends StatefulWidget {
+  const BotigaScreen({Key? key});
+
+  @override
+  State<BotigaScreen> createState() => _BotigaScreenState();
+}
+
+class _BotigaScreenState extends State<BotigaScreen> {
+  int userPoints = 100; // por ahora num fijo, luego vendrá de los que tenga el usuario en su perfil
+  
+  late Future<List<Map<String, dynamic>>> carsFuture; 
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchShopCars();
+  }
+
+  void _fetchShopCars() {
+    setState(() {
+      carsFuture =  ShopService().getShopCars();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 65.0),
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Tienda',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 20,
+                      child: Row(
+                        children: [
+                          Icon(Icons.attach_money), // icono provisional
+                          Text(userPoints.toString()),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 20),
+              
+              Expanded(
+                child: FutureBuilder(
+                  future: carsFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    } else if (snapshot.hasData) {
+                      List<Map<String, dynamic>> cars = snapshot.data as List<Map<String, dynamic>>; // Obtén los coches del snapshot
+                      return GridView.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 10.0,
+                          mainAxisSpacing: 10.0,
+                        ),
+                        itemCount: cars.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          return Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(Icons.directions_car, size: 50),
+                                  SizedBox(height: 10),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        cars[index]['name'],
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 4.0),
+                                        child: RichText(
+                                          text: TextSpan(
+                                            text: 'Precio: ',
+                                            style: DefaultTextStyle.of(context).style,
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text: '${cars[index]['price']}',
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 5),
+                                  TextButton(
+                                    onPressed: () {
+                                      int carPrice = cars[index]['price']; 
+                                      if (userPoints >= carPrice) { 
+                                        setState(() {
+                                          userPoints -= carPrice; 
+                                        });
+                                      } else {
+                                        showDialog(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return AlertDialog(
+                                              title: Text('Error'),
+                                              content: Text('¡No hay suficientes puntos!'),
+                                              actions: [
+                                                TextButton(
+                                                  child: Text('OK'),
+                                                  onPressed: () {
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                      }
+                                    },
+                                    child: Text('Comprar'),
+                                    style: TextButton.styleFrom(
+                                      backgroundColor: Color(0xFF3CE3AA), // Color tuquesa
+                                      // foregroundColor: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    } else {
+                      return Center(child: Text('No se encontraron coches'));
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
