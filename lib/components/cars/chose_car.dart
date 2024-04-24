@@ -5,13 +5,15 @@ import '../../models/cars/saved_car.dart';
 
 
 class ChooseCars extends StatefulWidget{
-  const ChooseCars({super.key});
+  final void Function(int) onSelect;
+
+  const ChooseCars({super.key, required this.onSelect});
 
   @override
-  State<ChooseCars> createState() => _SavedCarsState();
+  State<ChooseCars> createState() => _ChooseCarsState();
 }
 
-class _SavedCarsState extends State<ChooseCars> {
+class _ChooseCarsState extends State<ChooseCars> {
   final Future<List<SavedCar>> _savedCarFuture = CarService().getSavedCars();
 
  @override
@@ -28,9 +30,9 @@ class _SavedCarsState extends State<ChooseCars> {
             return buildList(savedCars);
           } else {
             return const Center( child: Text(
-                  'No saved cars',
-                  style: TextStyle(color: Colors.white70),)
-                );
+              'No saved cars',
+              style: TextStyle(color: Colors.white70),)
+            );
           }
         }
     );
@@ -71,7 +73,7 @@ class _SavedCarsState extends State<ChooseCars> {
                       Padding(padding: const EdgeInsets.only(right: 12.0), 
                         child:TextButton(
                         onPressed: () {
-                          
+                          widget.onSelect(savedCar.id);
                         }, 
                         style: const ButtonStyle(
                           backgroundColor: MaterialStatePropertyAll<Color>(Color.fromARGB(255, 62, 227, 172)),
