@@ -64,11 +64,7 @@ class CarMapPageState extends State<CarMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
             onTap: () async {
-              //ChargingPointService chargingPointService = ChargingPointService();
-              debugPrint('Charging point tapped: ${chargingPoints[i].id}');
-              //ChargingPointInfo chargingPointInfo = chargingPointService.getChargingPointInfo(chargingPoints[i].id);
               ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(chargingPoints[i].id);
-              debugPrint('Charging point tapped 2: ${chargingPointInfo.id}');
               if (mounted) {
                 _showChargingPointComponent(context, chargingPointInfo);
               }
