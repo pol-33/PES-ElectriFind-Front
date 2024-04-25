@@ -10,7 +10,7 @@ class BotigaScreen extends StatefulWidget {
 
 class _BotigaScreenState extends State<BotigaScreen> {
   int userPoints = 100; // por ahora num fijo, luego vendrá de los que tenga el usuario en su perfil
-  
+
   late Future<List<Map<String, dynamic>>> carsFuture; 
 
   @override
@@ -36,7 +36,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                 padding: const EdgeInsets.only(top: 65.0),
                 child: Stack(
                   children: [
-                    Align(
+                    const Align(
                       alignment: Alignment.center,
                       child: Text(
                         'Tienda',
@@ -50,7 +50,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                       right: 20,
                       child: Row(
                         children: [
-                          Icon(Icons.attach_money), // icono provisional
+                          const Icon(Icons.attach_money),   // icono provisional
                           Text(userPoints.toString()),
                         ],
                       ),
@@ -58,22 +58,24 @@ class _BotigaScreenState extends State<BotigaScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
               
               Expanded(
                 child: FutureBuilder(
                   future: carsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: CircularProgressIndicator());
+                      return Center(child: const CircularProgressIndicator());
                     } else if (snapshot.hasData) {
                       List<Map<String, dynamic>> cars = snapshot.data as List<Map<String, dynamic>>; // Obtén los coches del snapshot
+                      
                       return GridView.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 10.0,
                           mainAxisSpacing: 10.0,
-                        ),
+                        ),   
+
                         itemCount: cars.length,
                         itemBuilder: (BuildContext context, int index) {
                           return Card(
