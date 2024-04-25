@@ -37,7 +37,7 @@ class ChargingPoint {
   int get getId => id;
 
   static ChargingPoint fromJson(dynamic json) {
-    int id = json['id'] ?? 0;
+    int id = json['id'] is String ? int.tryParse(json['id']) ?? 0 : json['id'];
     String adress = json['adreca'] ?? '';
     String speed = json['tipus_velocitat'] ?? '';
     String connection = json['connexio'] ?? '';

@@ -13,7 +13,6 @@ class ChargingPointService extends BaseService {
     
     if (response.statusCode == 200) {
       String jsonResponsePre = jsonDecode(response.body);
-      print("hola1 ${jsonResponsePre}");
       var jsonResponse = jsonDecode(jsonResponsePre);
       ChargingPointInfo chargingPoints = ChargingPointInfo.fromJson(jsonResponse);
       return chargingPoints;
@@ -38,7 +37,6 @@ class ChargingPointService extends BaseService {
     final response = await super.get('/charging_points/fav_all/');
     if (response.statusCode == 200) {
       String responseBody = jsonDecode(response.body);
-      print("hola2 ${responseBody}");
       final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
