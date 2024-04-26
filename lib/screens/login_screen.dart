@@ -74,7 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(builder: (context) => const MyApp()),
         );
       }
-    } on Exception {
+    } on Exception { 
       //print('Error al iniciar session');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -106,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
-              Image(image: const AssetImage(fotoInici), height: size.height * 0.3,),
+              Image(image: const AssetImage(fotoInici), height: size.height * 0.15,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
               const Text("LOGIN",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
 

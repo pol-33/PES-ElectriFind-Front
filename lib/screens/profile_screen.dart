@@ -22,6 +22,8 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final Future<User> _user = UserService().getUserInfo();
 
+  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,13 +38,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           },
         ),
+        actions: [
+          /*Text(
+            user.punts.toString(),
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 19),
+          ),*/
+          IconButton(
+            icon: const Icon(Icons.monetization_on),
+            color: Colors.yellow,
+            onPressed: () {
+              // Agrega la lógica para manejar la acción del icono aquí
+            },
+          ),
+        ],
+        
       ),
 
       backgroundColor: Colors.black,
-      /*appBar: AppBar(
-        //posar la AppBar que ha fet el Pol
-        //en el video de profile expliquen com fer lu del night mode
-      ),*/
+      
       body: SingleChildScrollView(
         child: FutureBuilder(
           future: _user,
@@ -53,6 +66,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             } else if (snapshot.hasData) {
               User user = snapshot.data!;
+              /*[
+                Text('${user.punts}', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 19,)),
+                IconButton(
+                  icon: const Icon(Icons.monetization_on), // Puedes cambiar este icono por el que desees
+                  color: Colors.yellow,
+                  onPressed: () {
+                    // Agrega la lógica para manejar la acción del icono aquí
+                  },
+                ),
+              ];*/
               return buildUserInfo(user);
             } else {
               return const Text(
@@ -68,6 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget buildUserInfo(User user) {
     return Container(
+      
       padding: const EdgeInsets.all(30),
       child: Column(
         children: [
