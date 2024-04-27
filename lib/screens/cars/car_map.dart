@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
@@ -180,22 +181,22 @@ class CarMapPageState extends State<CarMapPage> {
 
   void _dibujarRuta(dynamic routeData) {
     routeCreated = true;
-
     setState(() {
       _markers.clear();
+
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
         String duration = stop['duration'];
         _markers.addLabelMarker(
             LabelMarker(
-                label: duration,
-                markerId: MarkerId(lat.toString() + lng.toString()),
-                position: LatLng(lat, lng),
-                backgroundColor: Colors.red,
-                textStyle: const TextStyle(fontSize: 38)
+              label: duration,
+              markerId: MarkerId(lat.toString() + lng.toString()),
+              position: LatLng(lat, lng),
+              backgroundColor: Colors.red,
+              textStyle: const TextStyle(fontSize: 40)
             )
-        );
+        ).then((value) => setState(() {}));
       }
     });
 
@@ -217,6 +218,19 @@ class CarMapPageState extends State<CarMapPage> {
         )
       );
     });
+
+    LatLng southwest = LatLng(
+        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
+    );
+
+    LatLng northeast = LatLng(
+        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
+    );
+
+    LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
+    _controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
   }
 
   @override
