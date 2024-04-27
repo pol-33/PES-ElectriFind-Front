@@ -12,4 +12,17 @@ class ShopService extends BaseService {
       throw Exception('Error al cargar los coches de la tienda');
     }
   }
+
+  Future<void> purchaseCar(int carId) async {
+    try {
+      final response = await post('/shop/purchase_car/', {'car_id': carId.toString()});
+      if (response.statusCode == 201) {
+        return;
+      } else {
+        throw Exception('Error al realizar la compra');
+      }
+    } catch (e) {
+      throw Exception('Network Error: $e');
+    }
+  }
 }

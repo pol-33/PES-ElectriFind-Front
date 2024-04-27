@@ -115,8 +115,14 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                   SizedBox(height: 5),
                                   TextButton(
                                     onPressed: () {
-                                      int carPrice = cars[index]['price']; 
+                                      // print('Cars: $cars');
+                                      int carPrice = cars[index]['price'];                                      
+                                      int carId = cars[index]['id'];
+                                      
+                                      // print('Car id: $carId');
+
                                       if (userPoints >= carPrice) { 
+                                        ShopService().purchaseCar(carId);
                                         setState(() {
                                           userPoints -= carPrice; 
                                         });
