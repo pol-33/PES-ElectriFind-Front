@@ -169,7 +169,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   void _showSearchScreen(BuildContext context) async {
     final ruta = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const SearchScreen()),
+      MaterialPageRoute(builder: (context) => const SearchScreen(destino: 'Girona')),
     );
 
     if (ruta != null) {
