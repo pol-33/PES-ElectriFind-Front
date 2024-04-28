@@ -115,18 +115,53 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                   SizedBox(height: 5),
                                   TextButton(
                                     onPressed: () {
-                                      // print('Cars: $cars');
                                       int carPrice = cars[index]['price'];                                      
                                       int carId = cars[index]['id'];
                                       
-                                      // print('Car id: $carId');
-
                                       if (userPoints >= carPrice) { 
-                                        ShopService().purchaseCar(carId);
-                                        setState(() {
-                                          userPoints -= carPrice; 
+                                        ShopService().purchaseCar(carId).then((_) {
+                                            _fetchShopCars();
+                                            setState(() {
+                                                userPoints -= carPrice; 
+                                            });
+                                            showDialog(
+                                                context: context,
+                                                builder: (BuildContext context) {
+                                                    return AlertDialog(
+                                                        title: Text('Compra realizada exitosamente!'),
+                                                        content: Text('Puntos restantes: $userPoints'),
+                                                        actions: [
+                                                            TextButton(
+                                                                child: Text('OK'),
+                                                                onPressed: () {
+                                                                    Navigator.of(context).pop();
+                                                                },
+                                                            ),
+                                                        ],
+                                                    );
+                                                },
+                                            );
+                                        }).catchError((error) {
+                                            // Manejar errores en la compra
+                                            showDialog(
+                                                context: context,
+                                                builder: (BuildContext context) {
+                                                    return AlertDialog(
+                                                        title: Text('Error'),
+                                                        content: Text('Error al realizar la compra: $error'),
+                                                        actions: [
+                                                            TextButton(
+                                                                child: Text('OK'),
+                                                                onPressed: () {
+                                                                    Navigator.of(context).pop();
+                                                                },
+                                                            ),
+                                                        ],
+                                                    );
+                                                },
+                                            );
                                         });
-                                      } else {
+                                    } else {
                                         showDialog(
                                           context: context,
                                           builder: (BuildContext context) {
