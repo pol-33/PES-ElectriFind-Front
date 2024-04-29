@@ -13,6 +13,18 @@ class _BotigaScreenState extends State<BotigaScreen> {
 
   late Future<List<Map<String, dynamic>>> carsFuture; 
 
+  Map<String, Color> colorMap = {
+    'rojo': Colors.red,
+    'azul': Colors.blue,
+    'verde': Colors.green,
+    'amarillo': Colors.yellow,
+    'naranja': Colors.orange,
+    'rosa': const Color.fromARGB(255, 227, 125, 159),
+    'lila': const Color.fromARGB(255, 155, 31, 176),
+    'plateado': const Color.fromARGB(255, 191, 190, 190),
+    'dorado':  Color.fromARGB(255, 243, 202, 66),
+  };
+
   @override
   void initState() {
     super.initState();
@@ -78,19 +90,24 @@ class _BotigaScreenState extends State<BotigaScreen> {
 
                         itemCount: cars.length,
                         itemBuilder: (BuildContext context, int index) {
+                          String carName = cars[index]['name'];
+                          String colorName = carName.split(' ')[1];
+
+                          Color carColor = colorMap[colorName] ?? Colors.white;
+                          
                           return Card(
                             child: Padding(
                               padding: EdgeInsets.all(8.0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(Icons.directions_car, size: 50),
+                                  Icon(Icons.directions_car, size: 50, color:carColor),
                                   SizedBox(height: 10),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        cars[index]['name'],
+                                        carName,
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16,
