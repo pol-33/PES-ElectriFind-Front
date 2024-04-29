@@ -198,12 +198,12 @@ class CarMapPageState extends State<CarMapPage> {
       context,
       MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
     );
-    setState((){
-      destinationSelected = false;
-    });
 
     if (routeData != null) {
         _dibujarRuta(routeData);
+        setState((){
+          destinationSelected = false;
+        });
     }
   }
 
