@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../models/cars/charging_point.dart';
 import '/services/charging_point_service.dart';
-import '/models/cars/charging_point_info.dart';
+import '/models/cars/charging_point.dart';
 import '/components/cars/charging_point_component.dart';
 
 class CarFavouriteChargers extends StatefulWidget {
@@ -39,22 +38,22 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
     _fetchFavouriteChargingPoints();
   }
 
-  Future<ChargingPointInfo> _getChargingPointInfo(int id) async {
-    return await ChargingPointService().getChargingPointInfo(id);
+  Future<ChargingPoint> _getChargingPoint(int id) async {
+    return await ChargingPointService().getChargingPoint(id);
   }
 
-  void _showChargingPointComponent(BuildContext context, ChargingPointInfo chargingPointInfo) {
+  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
-          id: chargingPointInfo.id,
+          id: chargingPoint.id,
           isFavorite: true,
           isVisible: true, 
-          direction: chargingPointInfo.adress, 
-          stars: chargingPointInfo.stars, 
-          chargerType: chargingPointInfo.chargerType, 
-          price: chargingPointInfo.price,
+          direction: chargingPoint.address, 
+          stars: chargingPoint.stars, 
+          chargerType: chargingPoint.chargerType, 
+          price: chargingPoint.price,
         );
       },
     ).then((_) async {
@@ -84,13 +83,13 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
               itemBuilder: (context, index) {
                 return InkWell(
                   onTap: () async {
-                    ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(_favouriteChargingPoints[index].id);
+                    ChargingPoint chargingPoint = await _getChargingPoint(_favouriteChargingPoints[index].id);
                     if (context.mounted) {
-                      _showChargingPointComponent(context, chargingPointInfo);
+                      _showChargingPointComponent(context, chargingPoint);
                     }
                   },
                   child: ListTile(
-                    title: Text(_favouriteChargingPoints[index].adress),
+                    title: Text(_favouriteChargingPoints[index].address),
                     subtitle: Text("${_favouriteChargingPoints[index].speed} - ${_favouriteChargingPoints[index].connection}"),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete),
@@ -126,7 +125,7 @@ class FavouritesTestingScreen extends StatelessWidget {
   final List<ChargingPoint> _favouriteChargingPoints = [
     ChargingPoint(
       id: 11423952,
-      adress: 'Fake Charging Point Sant Andreu',
+      address: 'Fake Charging Point Sant Andreu',
       speed: 'Slow',
       connection: 'Type 1',
       isVisible: true,
@@ -143,7 +142,7 @@ class FavouritesTestingScreen extends StatelessWidget {
     ),
     ChargingPoint(
       id: 44186154,
-      adress: 'Fake Charging Point Sagrada Familia',
+      address: 'Fake Charging Point Sagrada Familia',
       speed: 'Fast',
       connection: 'Type 2',
       isVisible: true,
@@ -162,22 +161,22 @@ class FavouritesTestingScreen extends StatelessWidget {
 
   FavouritesTestingScreen({super.key});
 
-  Future<ChargingPointInfo> _getChargingPointInfo(int id) async {
-    return await ChargingPointService().getChargingPointInfo(id);
+  Future<ChargingPoint> _getChargingPoint(int id) async {
+    return await ChargingPointService().getChargingPoint(id);
   }
 
-  void _showChargingPointComponent(BuildContext context, ChargingPointInfo chargingPointInfo) {
+  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
-          id: chargingPointInfo.id,
+          id: chargingPoint.id,
           isFavorite: true,
           isVisible: true, 
-          direction: chargingPointInfo.adress, 
-          stars: chargingPointInfo.stars, 
-          chargerType: chargingPointInfo.chargerType, 
-          price: chargingPointInfo.price,
+          direction: chargingPoint.address, 
+          stars: chargingPoint.stars, 
+          chargerType: chargingPoint.chargerType, 
+          price: chargingPoint.price,
         );
       },
     );
@@ -208,13 +207,13 @@ class FavouritesTestingScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 return InkWell(
                   onTap: () async {
-                    ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(_favouriteChargingPoints[index].id);
+                    ChargingPoint chargingPoint = await _getChargingPoint(_favouriteChargingPoints[index].id);
                     if (context.mounted) {
-                      _showChargingPointComponent(context, chargingPointInfo);
+                      _showChargingPointComponent(context, chargingPoint);
                     }
                   },
                   child: ListTile(
-                    title: Text(_favouriteChargingPoints[index].adress),
+                    title: Text(_favouriteChargingPoints[index].address),
                     subtitle: Text("${_favouriteChargingPoints[index].speed} - ${_favouriteChargingPoints[index].connection}"),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete),

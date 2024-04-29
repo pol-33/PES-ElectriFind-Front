@@ -56,7 +56,7 @@ class BikeFavouriteChargersState extends State<BikeFavouriteChargers> {
               itemCount: _favouriteChargingPoints.length,
               itemBuilder: (context, index) {
                 return ListTile(
-                  title: Text(_favouriteChargingPoints[index].adress),
+                  title: Text(_favouriteChargingPoints[index].address),
                   subtitle: Text("${_favouriteChargingPoints[index].speed} - ${_favouriteChargingPoints[index].connection}"),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete),

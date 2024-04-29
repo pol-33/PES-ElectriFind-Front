@@ -4,17 +4,16 @@ import 'dart:convert';
 import 'base_service.dart';
 
 import '../models/cars/charging_point.dart';
-import '../models/cars/charging_point_info.dart';
 
 class ChargingPointService extends BaseService {
 
-  Future<ChargingPointInfo> getChargingPointInfo(id) async {
+  Future<ChargingPoint> getChargingPoint(id) async {
     final response = await super.get('/charging_points/info/$id');
     
     if (response.statusCode == 200) {
       String jsonResponsePre = jsonDecode(response.body);
       var jsonResponse = jsonDecode(jsonResponsePre);
-      ChargingPointInfo chargingPoints = ChargingPointInfo.fromJson(jsonResponse);
+      ChargingPoint chargingPoints = ChargingPoint.fromJson(jsonResponse);
       return chargingPoints;
     } else {
       throw Exception('Unable to load charging point data${response.statusCode}');

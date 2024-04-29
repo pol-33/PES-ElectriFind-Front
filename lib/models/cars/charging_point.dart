@@ -10,7 +10,7 @@ class ChargingPoint {
   String connection;
   double latitud;
   double longitud;
-  String adress;
+  String address;
   int kw;
   String provinence;
   String municipi;
@@ -27,7 +27,7 @@ class ChargingPoint {
     required this.connection,
     required this.latitud,
     required this.longitud,
-    required this.adress,
+    required this.address,
     required this.kw,
     required this.provinence,
     required this.municipi,
@@ -38,7 +38,7 @@ class ChargingPoint {
 
   static ChargingPoint fromJson(dynamic json) {
     int id = json['id'] is String ? int.tryParse(json['id']) ?? 0 : json['id'];
-    String adress = json['adreca'] ?? '';
+    String address = json['adreca'] ?? '';
     String speed = json['tipus_velocitat'] ?? '';
     String connection = json['connexio'] ?? '';
     double latitud = json['latitud']?.toDouble() ?? 0.0;
@@ -51,14 +51,14 @@ class ChargingPoint {
       id: id,
       isVisible: true,
       direction: '',
-      stars: 0,
+      stars: 4,
       chargerType: '',
-      price: 0.0,
+      price: 30.5,
       speed: speed,
       connection: connection,
       latitud: latitud,
       longitud: longitud,
-      adress: adress,
+      address: address,
       kw: kw,
       provinence: provinence,
       municipi: municipi,

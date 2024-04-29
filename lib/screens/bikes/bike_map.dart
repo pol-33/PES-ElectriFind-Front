@@ -8,7 +8,6 @@ import 'package:permission_handler/permission_handler.dart';
 import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
 import '../../models/cars/charging_point.dart';
-import '../../models/cars/charging_point_info.dart';
 import '/services/charging_point_service.dart';
 import '../cars/select_route.dart';
 
@@ -64,13 +63,11 @@ class BikeMapPageState extends State<BikeMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
             onTap: () async {
-              //ChargingPointService chargingPointService = ChargingPointService();
               debugPrint('Charging point tapped: ${chargingPoints[i].id}');
-              //ChargingPointInfo chargingPointInfo = chargingPointService.getChargingPointInfo(chargingPoints[i].id);
-              ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(chargingPoints[i].id);
-              debugPrint('Charging point tapped 2: ${chargingPointInfo.id}');
+              ChargingPoint chargingPoint = await _getChargingPoint(chargingPoints[i].id);
+              debugPrint('Charging point tapped 2: ${chargingPoint.id}');
               if (mounted) {
-                _showChargingPointComponent(context, chargingPointInfo);
+                _showChargingPointComponent(context, chargingPoint);
               }
             },
           ),
@@ -79,8 +76,8 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
-  Future<ChargingPointInfo> _getChargingPointInfo(int id) async {
-    return await ChargingPointService().getChargingPointInfo(id);
+  Future<ChargingPoint> _getChargingPoint(int id) async {
+    return await ChargingPointService().getChargingPoint(id);
   }
 
   _fetchFavouriteChargingPoints() async {
@@ -91,18 +88,18 @@ class BikeMapPageState extends State<BikeMapPage> {
     return _favouriteChargingPoints.any((chargingPoint) => chargingPoint.id == id);
   }
 
-  void _showChargingPointComponent(BuildContext context, ChargingPointInfo chargingPointInfo) {
+  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
         return ChargingPointComponent(
-          id: chargingPointInfo.id,
-          isFavorite: _esChargeFavorit(chargingPointInfo.id),
+          id: chargingPoint.id,
+          isFavorite: _esChargeFavorit(chargingPoint.id),
           isVisible: true, 
-          direction: chargingPointInfo.adress, 
-          stars: chargingPointInfo.stars, 
-          chargerType: chargingPointInfo.chargerType, 
-          price: chargingPointInfo.price,
+          direction: chargingPoint.address, 
+          stars: chargingPoint.stars, 
+          chargerType: chargingPoint.chargerType, 
+          price: chargingPoint.price,
         );
       },
     ).then((_) async {
