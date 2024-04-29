@@ -19,7 +19,6 @@ class CarMainPageState extends State<CarMainPage> {
     CarMapPage(),
     CarFavouriteChargers(),
     CarsScreen(),
-
   ];
 
   void _onItemTapped(int index) {
