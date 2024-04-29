@@ -33,6 +33,18 @@ class ChargingPointService extends BaseService {
     }
   }
 
+  Future<List<ChargingPoint>> getChargingPointsByLocation(double lat, double lang) async {
+    final response = await super.get('/charging_points/all/$lat/$lang/');
+    if (response.statusCode == 200) {
+      String responseBody = jsonDecode(response.body);
+      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+      return chargingPoints;
+    } else {
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
+    }
+  }
+
   Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
     final response = await super.get('/charging_points/fav_all/');
     if (response.statusCode == 200) {

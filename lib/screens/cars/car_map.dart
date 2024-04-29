@@ -187,8 +187,11 @@ class CarMapPageState extends State<CarMapPage> {
       _controller.animateCamera(
         CameraUpdate.newCameraPosition(cameraPosition),
       );
+
+      List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
       setState(() {
         _markers.clear();
+        _createMarkers(puntsPropers);
       });
     }
   }
