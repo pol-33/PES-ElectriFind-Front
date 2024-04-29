@@ -1,10 +1,9 @@
-
-import 'package:electrifind/screens/cars/cars_screen.dart';
-
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/cars/car_map.dart';
 import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
+import 'package:electrifind/screens/cars/cars_screen.dart';
+import 'package:electrifind/screens/cars/shop.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});
@@ -19,7 +18,7 @@ class CarMainPageState extends State<CarMainPage> {
     CarMapPage(),
     CarFavouriteChargers(),
     CarsScreen(),
-
+    BotigaScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -37,23 +36,22 @@ class CarMainPageState extends State<CarMainPage> {
           Positioned.fill(
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
-          Positioned(
-
-        
-            top: 50,
-            left: 20,
-            child: CircleAvatar(
-              radius: 25,
-              backgroundColor: Colors.grey[900],
-              child: IconButton(
-                color: Colors.white,
-                icon: const Icon(Icons.home, size: 25),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+          if (_selectedIndex == 0)
+            Positioned(
+              top: 100,
+              left: 10,
+              child: CircleAvatar(
+                radius: 25,
+                backgroundColor: Colors.greenAccent[800],
+                child: IconButton(
+                  color: Colors.black,
+                  icon: const Icon(Icons.home, size: 25),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
               ),
             ),
-          ),
         ],
       ),
 
@@ -69,14 +67,19 @@ class CarMainPageState extends State<CarMainPage> {
           ),
           NavigationDestination(
             icon: Icon(Icons.star),
-            label: 'Favourite Chargers',
+            label: 'Fav Chargers',
           ),
-          NavigationDestination( // Nuevo destino para CarsScreen()
+          NavigationDestination(    // Nuevo destino para CarsScreen()
             icon: Icon(Icons.directions_car),
             label: 'Cars',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.store), 
+            label: 'Store',
           ),
         ],
       ),
     );
   }
 }
+

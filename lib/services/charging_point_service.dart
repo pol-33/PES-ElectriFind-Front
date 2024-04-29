@@ -1,9 +1,12 @@
 
 import 'dart:convert';
 
+import 'package:electrifind/models/cars/rating.dart';
+
 import 'base_service.dart';
 
 import '../models/cars/charging_point.dart';
+import '../models/cars/rating.dart';
 
 class ChargingPointService extends BaseService {
 
@@ -57,4 +60,31 @@ class ChargingPointService extends BaseService {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
   }
+
+
+    Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
+
+    print("Sending POST request...");
+    // Convert all non-string and nullable fields to string before sending
+    Map<String, String> body = {
+      'charging_point_id': evaluation.chargingPointId.toString(),
+      'rating': evaluation.rating.toString(),
+      'comment': evaluation.comment ?? '',
+      'picture_path': evaluation.picturePath ?? ''
+    };
+    final response = await super.post(
+      '/charging_points/evaluation/${evaluation.chargingPointId}/',
+      body
+    );
+
+    print("POST request completed with status: ${response.statusCode}");
+
+    if (response.statusCode == 201) {
+      // Rating successfully posted
+
+    } else {
+      throw Exception('Error posting charging point evaluation: ${response.statusCode}');
+    }
+  } 
 }
+
