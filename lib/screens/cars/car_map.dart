@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -32,6 +33,7 @@ class CarMapPageState extends State<CarMapPage> {
 
   bool routeCreated = false;
   bool destinationSelected = false;
+  String destination = '';
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -173,6 +175,7 @@ class CarMapPageState extends State<CarMapPage> {
     );
 
     if (locationData != null) {
+      destination = locationData['end_address'];
       destinationSelected = true;
       final Map<String, dynamic> location = locationData['end_location'];
 
@@ -193,8 +196,11 @@ class CarMapPageState extends State<CarMapPage> {
   void showRouteScreen(BuildContext context) async {
     final routeData = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const SelectDestination(vehicleType: 'Car',)),
+      MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
     );
+    setState((){
+      destinationSelected = false;
+    });
 
     if (routeData != null) {
         _dibujarRuta(routeData);
@@ -202,7 +208,6 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _dibujarRuta(dynamic routeData) {
-    destinationSelected = false;
     routeCreated = true;
     setState(() {
       _markers.clear();
@@ -286,6 +291,7 @@ class CarMapPageState extends State<CarMapPage> {
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
             polylines: _polylines,
+            scrollGesturesEnabled: !destinationSelected,
             onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
@@ -340,22 +346,48 @@ class CarMapPageState extends State<CarMapPage> {
           destinationSelected 
           ? Align(
               alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 32.0),
-                child: ElevatedButton(
-                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                  onPressed: () {
-                    setState((){
-                      destinationSelected = !destinationSelected;
-                      _createMarkers(_chargingPoints);
-                      _polylines.clear();
-                    });
-                  },
-                  child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+              child: Container(
+                width: 260,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10), // set the border radius
                 ),
-              )
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 32.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(destination, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.blue)),
+                            onPressed: () {
+                              showRouteScreen(context);
+                            },
+                            child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                          ),
+                          const SizedBox(width: 10), 
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                            onPressed: () {
+                              setState(() {
+                                destinationSelected = !destinationSelected;
+                                _createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            },
+                            child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             )
-          : Container()
+          : Container(),
         ],
       ),
       floatingActionButton: Padding(
