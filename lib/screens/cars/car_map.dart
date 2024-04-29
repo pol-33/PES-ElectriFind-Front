@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:label_marker/label_marker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
@@ -22,7 +24,7 @@ class CarMapPage extends StatefulWidget {
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
-  final Set<Marker> _markers = {};
+  Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
 
@@ -64,11 +66,7 @@ class CarMapPageState extends State<CarMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
             onTap: () async {
-              //ChargingPointService chargingPointService = ChargingPointService();
-              debugPrint('Charging point tapped: ${chargingPoints[i].id}');
-              //ChargingPointInfo chargingPointInfo = chargingPointService.getChargingPointInfo(chargingPoints[i].id);
               ChargingPointInfo chargingPointInfo = await _getChargingPointInfo(chargingPoints[i].id);
-              debugPrint('Charging point tapped 2: ${chargingPointInfo.id}');
               if (mounted) {
                 _showChargingPointComponent(context, chargingPointInfo);
               }
@@ -167,34 +165,44 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _showSearchScreen(BuildContext context) async {
-    final ruta = await Navigator.push(
+    final routeData = await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const SearchScreen()),
     );
 
-    if (ruta != null) {
-        setState(() {
-          _dibujarRuta(ruta);
-        });
+    if (routeData != null) {
+        _dibujarRuta(routeData);
     }
   }
 
-  void _dibujarRuta(dynamic ruta) {
-    // Procesar la respuesta del backend y extraer los puntos de la ruta 
+  void _dibujarRuta(dynamic routeData) {
+    routeCreated = true;
+    setState(() {
+      _markers.clear();
+
+      for (dynamic stop in routeData['stops']) {
+        double lat = stop['location']['lat'];
+        double lng = stop['location']['lng'];
+        String duration = stop['duration'];
+        _markers.addLabelMarker(
+            LabelMarker(
+              label: duration,
+              markerId: MarkerId(lat.toString() + lng.toString()),
+              position: LatLng(lat, lng),
+              backgroundColor: Colors.red,
+              textStyle: const TextStyle(fontSize: 40)
+            )
+        ).then((value) => setState(() {}));
+      }
+    });
+
     List<LatLng> points = [];
 
-    if (ruta is List<dynamic>) {
-      for (dynamic point in ruta) {
-        if (point is List<dynamic> && point.length >= 2) {
-          double lat = point[0].toDouble();
-          double lng = point[1].toDouble();
-          points.add(LatLng(lat, lng));
-        }
-      }
+    for (dynamic point in routeData['points']) {
+      double lat = point[0].toDouble();
+      double lng = point[1].toDouble();
+      points.add(LatLng(lat, lng));
     }
-
-    routeCreated = true;
-    _markers.clear(); 
 
     // Crear una Polyline para representar la ruta
     setState(() {
@@ -203,8 +211,22 @@ class CarMapPageState extends State<CarMapPage> {
         points: points,
         color: Colors.blue,
         width: 5,
-        ));
+        )
+      );
     });
+
+    LatLng southwest = LatLng(
+        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
+    );
+
+    LatLng northeast = LatLng(
+        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
+    );
+
+    LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
+    _controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
   }
 
   @override
@@ -249,14 +271,24 @@ class CarMapPageState extends State<CarMapPage> {
             markers: _markers,
           ),
           Positioned(
-            top: 50,
-            left: 100,
+            top: 30,
+            left: 10,
             right: 10,
             child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(400, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
               onPressed: () {
                 _showSearchScreen(context);
               },
-              child: const Text('Buscar aquí'),
+              child: const Row(
+                children: [
+                  Icon(Icons.search, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Buscar aquí', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
             ),
           ), // replace this with your actual condition     
           routeCreated 

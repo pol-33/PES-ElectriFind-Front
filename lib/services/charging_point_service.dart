@@ -1,10 +1,13 @@
 
 import 'dart:convert';
 
+import 'package:electrifind/models/cars/rating.dart';
+
 import 'base_service.dart';
 
 import '../models/cars/charging_point.dart';
 import '../models/cars/charging_point_info.dart';
+import '../models/cars/rating.dart';
 
 class ChargingPointService extends BaseService {
 
@@ -35,7 +38,7 @@ class ChargingPointService extends BaseService {
 
   Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
     final response = await super.get('/charging_points/fav_all/');
-    if (response.statusCode != 200) {
+    if (response.statusCode == 200) {
       String responseBody = jsonDecode(response.body);
       final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
@@ -46,16 +49,43 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> saveFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_save/', {'id': id.toString()});
+    final response = await super.post('/charging_points/fav_save/', {'chargingPoint_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.delete('/cars/saved-cars/$id/delete/');
+    final response = await super.post('/charging_points/fav_delete/', {'chargingPoint_id': id.toString()});
     if (response.statusCode != 204) {
-      throw Exception('Failed to delete saved car: ${response.statusCode}');
+      throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
   }
+
+
+    Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
+
+    print("Sending POST request...");
+    // Convert all non-string and nullable fields to string before sending
+    Map<String, String> body = {
+      'charging_point_id': evaluation.chargingPointId.toString(),
+      'rating': evaluation.rating.toString(),
+      'comment': evaluation.comment ?? '',
+      'picture_path': evaluation.picturePath ?? ''
+    };
+    final response = await super.post(
+      '/charging_points/evaluation/${evaluation.chargingPointId}/',
+      body
+    );
+
+    print("POST request completed with status: ${response.statusCode}");
+
+    if (response.statusCode == 201) {
+      // Rating successfully posted
+
+    } else {
+      throw Exception('Error posting charging point evaluation: ${response.statusCode}');
+    }
+  } 
 }
+

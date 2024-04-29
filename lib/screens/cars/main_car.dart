@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/cars/car_map.dart';
@@ -82,3 +81,4 @@ class CarMainPageState extends State<CarMainPage> {
     );
   }
 }
+
