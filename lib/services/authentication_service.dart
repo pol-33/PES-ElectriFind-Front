@@ -78,10 +78,12 @@ class AuthenticationService extends BaseService {
       'name': name,
       'extra': ' '
     };
+    
     Response response = await super.post('/users/editProfile/', registrationData);
 
     if (response.statusCode == 204) {
       //aqui ns que hauria de posar
+      
       print('object');
       return true;
     } else {
