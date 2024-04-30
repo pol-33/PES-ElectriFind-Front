@@ -6,6 +6,7 @@ class BikeStation {
   final String address;
   final String postalCode;
   final int capacity;
+  final int stars;
 
   BikeStation({
     required this.stationId,
@@ -15,6 +16,7 @@ class BikeStation {
     required this.address,
     required this.postalCode,
     required this.capacity,
+    required this.stars,
   });
 
   static BikeStation fromJson(dynamic json) {
@@ -34,6 +36,7 @@ class BikeStation {
       address: address,
       postalCode: postalCode,
       capacity: capacity,
+      stars: 4,
     );
   }
 }

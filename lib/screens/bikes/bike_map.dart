@@ -62,13 +62,11 @@ class BikeMapPageState extends State<BikeMapPage> {
       for (var i = 0; i < bikeStations.length; i++) {
         _markers.add(
           Marker(
-            markerId: MarkerId(bikeStations[i].id.toString()),
+            markerId: MarkerId(bikeStations[i].stationId.toString()),
             position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
             icon: icon,
             onTap: () async {
-              debugPrint('Charging point tapped: ${bikeStations[i].id}');
-              BikeStation bikeStation = await _getBikeStation(bikeStations[i].id);
-              debugPrint('Charging point tapped 2: ${bikeStation.id}');
+              BikeStation bikeStation = await _getBikeStation(bikeStations[i].stationId);
               if (mounted) {
                 _showBikeStationComponent(context, bikeStation);
               }
@@ -87,8 +85,8 @@ class BikeMapPageState extends State<BikeMapPage> {
     _favouriteBikeStations = await BikeStationService().getFavouriteBikeStations();
   }
 
-  bool _esChargeFavorit(int id) {
-    return _favouriteBikeStations.any((bikeStation) => bikeStation.id == id);
+  bool _esChargeFavorit(int stationId) {
+    return _favouriteBikeStations.any((bikeStation) => bikeStation.stationId == stationId);
   }
 
   void _showBikeStationComponent(BuildContext context, BikeStation bikeStation) {
@@ -96,13 +94,12 @@ class BikeMapPageState extends State<BikeMapPage> {
       context: context,
       builder: (BuildContext context) {
         return BikeStationComponent(
-          id: bikeStation.id,
-          isFavorite: _esChargeFavorit(bikeStation.id),
+          id: bikeStation.stationId,
+          isFavorite: _esChargeFavorit(bikeStation.stationId),
           isVisible: true, 
           direction: bikeStation.address, 
           stars: bikeStation.stars, 
-          chargerType: bikeStation.chargerType, 
-          price: bikeStation.price,
+          capacity: bikeStation.capacity,
         );
       },
     ).then((_) async {

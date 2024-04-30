@@ -10,8 +10,7 @@ class BikeStationComponent extends StatefulWidget {
     required this.isFavorite,
     required this.direction,
     required this.stars,
-    required this.chargerType,
-    required this.price,
+    required this.capacity,
   });
 
   final int id;
@@ -19,8 +18,7 @@ class BikeStationComponent extends StatefulWidget {
   final bool isFavorite;
   final String direction;
   final int stars;
-  final String chargerType;
-  final double price;
+  final int capacity;
 
   @override
   State<BikeStationComponent> createState() => _BikeStationComponentState();
@@ -154,7 +152,7 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                       children: [
                         const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
                         Text(
-                          "${widget.price} €/kWh",
+                          "${widget.capacity} bicis disponibles",
                           style: const TextStyle(color: Colors.white),
                         ),
                         IconButton(
