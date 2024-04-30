@@ -25,8 +25,8 @@ class BikeStation {
     double longitud = json['longitud']?.toDouble() ?? 0.0;
     double altitud = json['altitud']?.toDouble() ?? 0.0;
     String address = json['adreca'] ?? '';
-    String postalCode = json['codi_postal'] ?? '';
-    int capacity = json['capacitat'] is String ? int.tryParse(json['capacitat']) ?? 0 : json['capacitat'];
+    String postalCode = json['codi_postal'] is String ? json['codi_postal'] : json['codi_postal'].toString();
+    int capacity = json['capacitat'] is int ? json['capacitat'] : 0;
     
     return BikeStation(
       stationId: stationId,
