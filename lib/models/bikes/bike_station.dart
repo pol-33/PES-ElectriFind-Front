@@ -1,68 +1,39 @@
 class BikeStation {
-  final int id;
-  final bool isVisible;
-  final String direction;
-  final int stars;
-  final String chargerType;
-  final double price;
-  
-  String speed;
-  String connection;
-  double latitud;
-  double longitud;
-  String address;
-  int kw;
-  String provinence;
-  String municipi;
-  String muncode;
+  final int stationId;
+  final double latitud;
+  final double longitud;
+  final double altitud;
+  final String address;
+  final String postalCode;
+  final int capacity;
 
   BikeStation({
-    required this.id,
-    required this.isVisible,
-    required this.direction,
-    required this.stars,
-    required this.chargerType,
-    required this.price,
-    required this.speed,
-    required this.connection,
+    required this.stationId,
     required this.latitud,
     required this.longitud,
+    required this.altitud,
     required this.address,
-    required this.kw,
-    required this.provinence,
-    required this.municipi,
-    required this.muncode,
+    required this.postalCode,
+    required this.capacity,
   });
 
-  int get getId => id;
-
   static BikeStation fromJson(dynamic json) {
-    int id = json['chargintPoint_id'] is String ? int.tryParse(json['bikeStation_id']) ?? 0 : json['bikeStation_id'];
-    String address = json['adreca'] ?? '';
-    String speed = json['tipus_velocitat'] ?? '';
-    String connection = json['connexio'] ?? '';
+    int stationId = json['station_id'] is String ? int.tryParse(json['station_id']) ?? 0 : json['station_id'];
     double latitud = json['latitud']?.toDouble() ?? 0.0;
     double longitud = json['longitud']?.toDouble() ?? 0.0;
-    int kw = json['kw'] is int ? json['kw'] : 0;
-    String provinence = json['provinence'] ?? '';
-    String municipi = json['municipi'] ?? '';
-    String muncode = json['muncode'] ?? '';
+    double altitud = json['altitud']?.toDouble() ?? 0.0;
+    String address = json['adreca'] ?? '';
+    String postalCode = json['codi_postal'] ?? '';
+    int capacity = json['capacitat'] is String ? int.tryParse(json['capacitat']) ?? 0 : json['capacitat'];
+    
     return BikeStation(
-      id: id,
-      isVisible: true,
-      direction: '',
-      stars: 4,
-      chargerType: '',
-      price: 30.5,
-      speed: speed,
-      connection: connection,
+      stationId: stationId,
       latitud: latitud,
       longitud: longitud,
+      altitud: altitud,
       address: address,
-      kw: kw,
-      provinence: provinence,
-      municipi: municipi,
-      muncode: muncode,
+      postalCode: postalCode,
+      capacity: capacity,
     );
   }
 }

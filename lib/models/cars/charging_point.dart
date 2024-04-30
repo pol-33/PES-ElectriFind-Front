@@ -5,16 +5,15 @@ class ChargingPoint {
   final int stars;
   final String chargerType;
   final double price;
-  
-  String speed;
-  String connection;
-  double latitud;
-  double longitud;
-  String address;
-  int kw;
-  String provinence;
-  String municipi;
-  String muncode;
+  final String speed;
+  final String connection;
+  final double latitud;
+  final double longitud;
+  final String address;
+  final int kw;
+  final String provinence;
+  final String municipi;
+  final String muncode;
 
   ChargingPoint({
     required this.id,
