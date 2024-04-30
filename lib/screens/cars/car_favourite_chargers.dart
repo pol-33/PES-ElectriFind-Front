@@ -82,11 +82,8 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
               itemCount: _favouriteChargingPoints.length,
               itemBuilder: (context, index) {
                 return InkWell(
-                  onTap: () async {
-                    ChargingPoint chargingPoint = await _getChargingPoint(_favouriteChargingPoints[index].id);
-                    if (context.mounted) {
-                      _showChargingPointComponent(context, chargingPoint);
-                    }
+                  onTap: () {
+                    _showChargingPointComponent(context, _favouriteChargingPoints[index]);
                   },
                   child: ListTile(
                     title: Text(_favouriteChargingPoints[index].address),

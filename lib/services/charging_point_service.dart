@@ -1,8 +1,6 @@
 
 import 'dart:convert';
 
-import 'package:electrifind/models/cars/rating.dart';
-
 import 'base_service.dart';
 
 import '../models/cars/charging_point.dart';
@@ -14,9 +12,8 @@ class ChargingPointService extends BaseService {
     final response = await super.get('/charging_points/info/$id');
     
     if (response.statusCode == 200) {
-      String jsonResponsePre = jsonDecode(response.body);
-      var jsonResponse = jsonDecode(jsonResponsePre);
-      ChargingPoint chargingPoints = ChargingPoint.fromJson(jsonResponse);
+      final responseBody = jsonDecode(response.body);
+      ChargingPoint chargingPoints = ChargingPoint.fromJson(responseBody);
       return chargingPoints;
     } else {
       throw Exception('Unable to load charging point data${response.statusCode}');
@@ -26,8 +23,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
     final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
-      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
     } else {
@@ -50,8 +47,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
     final response = await super.get('/charging_points/fav_all/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
-      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
     } else {
@@ -76,7 +73,6 @@ class ChargingPointService extends BaseService {
 
     Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
 
-    print("Sending POST request...");
     // Convert all non-string and nullable fields to string before sending
     Map<String, String> body = {
       'charging_point_id': evaluation.chargingPointId.toString(),
@@ -89,7 +85,7 @@ class ChargingPointService extends BaseService {
       body
     );
 
-    print("POST request completed with status: ${response.statusCode}");
+    //print("POST request completed with status: ${response.statusCode}");
 
     if (response.statusCode == 201) {
       // Rating successfully posted
