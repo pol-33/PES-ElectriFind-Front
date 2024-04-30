@@ -4,58 +4,69 @@ import 'dart:convert';
 import 'base_service.dart';
 
 import '../models/bikes/bike_station.dart';
-import '../models/bikes/bike_station_info.dart';
 
 class BikeStationService extends BaseService {
 
-  Future<BikeStationInfo> getBikeStationInfo(id) async {
-    final response = await super.get('/bike_stations/info/$id');
+  Future<BikeStation> getBikeStation(id) async {
+    final response = await super.get('/charging_points/info/$id');
     
     if (response.statusCode == 200) {
-      String jsonResponsePre = jsonDecode(response.body);
-      var jsonResponse = jsonDecode(jsonResponsePre);
-      BikeStationInfo bikeStations = BikeStationInfo.fromJson(jsonResponse);
+      final responseBody = jsonDecode(response.body);
+      BikeStation bikeStations = BikeStation.fromJson(responseBody);
       return bikeStations;
     } else {
-      throw Exception('Unable to load bike station data${response.statusCode}');
+      throw Exception('Unable to load charging point data${response.statusCode}');
     }
   }
 
   Future<List<BikeStation>> getBikeStationsLocations() async {
-    final response = await super.get('/bike_stations/all/');
+    final response = await super.get('/charging_points/all/');
+    if (response.statusCode == 200) {
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
+      List<BikeStation> bikeStations = parsed.map<BikeStation>((json) => BikeStation.fromJson(json)).toList();
+      return bikeStations;
+    } else {
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
+    }
+  }
+
+  Future<List<BikeStation>> getBikeStationsByLocation(double lat, double lang) async {
+    final response = await super.get('/charging_points/all/$lat/$lang/');
     if (response.statusCode == 200) {
       String responseBody = jsonDecode(response.body);
       final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
       List<BikeStation> bikeStations = parsed.map<BikeStation>((json) => BikeStation.fromJson(json)).toList();
       return bikeStations;
     } else {
-      throw Exception('Error fetching bike stations locations: ${response.statusCode}');
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
     }
   }
 
   Future<List<BikeStation>> getFavouriteBikeStations() async {
-    final response = await super.get('/bike_stations/fav_all/');
-    if (response.statusCode != 200) {
-      String responseBody = jsonDecode(response.body);
-      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+    final response = await super.get('/charging_points/fav_all/');
+    if (response.statusCode == 200) {
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<BikeStation> bikeStations = parsed.map<BikeStation>((json) => BikeStation.fromJson(json)).toList();
       return bikeStations;
     } else {
-      throw Exception('Error fetching favourite bike stations: ${response.statusCode}');
+      throw Exception('Error fetching favourite charging points: ${response.statusCode}');
     }
   }
 
   Future<void> saveFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_save/', {'id': id.toString()});
+    final response = await super.post('/charging_points/fav_save/', {'bikeStation_id': id.toString()});
     if (response.statusCode != 201) {
-      throw Exception('Error saving favourite bike station: ${response.statusCode}');
+      throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteBikeStation(int id) async {
-    final response = await super.delete('/cars/saved-cars/$id/delete/');
+    final response = await super.post('/charging_points/fav_delete/', {'bikeStation_id': id.toString()});
     if (response.statusCode != 204) {
-      throw Exception('Failed to delete saved car: ${response.statusCode}');
+      throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
   }
 }
+
