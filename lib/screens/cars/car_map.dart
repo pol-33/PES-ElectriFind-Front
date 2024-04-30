@@ -23,7 +23,7 @@ class CarMapPage extends StatefulWidget {
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
-  Set<Marker> _markers = {};
+  final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
 
@@ -64,20 +64,13 @@ class CarMapPageState extends State<CarMapPage> {
             markerId: MarkerId(chargingPoints[i].id.toString()),
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
-            onTap: () async {
-              ChargingPoint chargingPoint = await _getChargingPoint(chargingPoints[i].id);
-              if (mounted) {
-                _showChargingPointComponent(context, chargingPoint);
+            onTap: () {
+                _showChargingPointComponent(context, chargingPoints[i]);
               }
-            },
           ),
         );
       }
     });
-  }
-
-  Future<ChargingPoint> _getChargingPoint(int id) async {
-    return await ChargingPointService().getChargingPoint(id);
   }
 
   _fetchFavouriteChargingPoints() async {

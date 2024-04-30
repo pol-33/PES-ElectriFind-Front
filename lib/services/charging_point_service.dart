@@ -12,8 +12,6 @@ class ChargingPointService extends BaseService {
 
   Future<ChargingPoint> getChargingPoint(id) async {
     final response = await super.get('/charging_points/info/$id');
-    print("hola 1:"+response.body);
-    print("hola 1 type:"+response.body.runtimeType.toString());
     
     if (response.statusCode == 200) {
       final responseBody = jsonDecode(response.body);
@@ -65,7 +63,6 @@ class ChargingPointService extends BaseService {
 
     Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
 
-    print("Sending POST request...");
     // Convert all non-string and nullable fields to string before sending
     Map<String, String> body = {
       'charging_point_id': evaluation.chargingPointId.toString(),
