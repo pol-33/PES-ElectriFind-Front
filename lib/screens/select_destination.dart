@@ -53,7 +53,7 @@ class _SelectDestinationState extends State<SelectDestination> {
                 
                 BaseService bS = BaseService();
                 
-                http.Response response = await bS.get('/routes/get-route/?origin=Girona&destination=$destino&carId=5&batteryPercentage=30&apiKey=$keyApi');
+                http.Response response = await bS.get('/routes/get-info/?address=$destino&apiKey=$keyApi');
 
                 if (response.statusCode == 200) {
                   final Map<String, dynamic> locationData = jsonDecode(response.body);
