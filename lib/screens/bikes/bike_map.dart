@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:electrifind/screens/bikes/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -11,7 +12,6 @@ import '../../components/cars/charging_point_component.dart';
 import '../../models/cars/charging_point.dart';
 import '../../models/cars/charging_point_info.dart';
 import '/services/charging_point_service.dart';
-import '../cars/select_route.dart';
 
 class BikeMapPage extends StatefulWidget {
   const BikeMapPage({super.key});
@@ -173,7 +173,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     
     final locationData = await Navigator.push(
     context,
-    MaterialPageRoute(builder: (context) => const SelectDestination(vehicleType: 'Bike',)),
+    MaterialPageRoute(builder: (context) => const SelectDestination()),
     );
 
     if (locationData != null) {

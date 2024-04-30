@@ -6,8 +6,7 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SelectDestination extends StatefulWidget {
-  final String vehicleType;
-  const SelectDestination({super.key, required this.vehicleType});
+  const SelectDestination({super.key});
 
   @override
   _SelectDestinationState createState() => _SelectDestinationState();

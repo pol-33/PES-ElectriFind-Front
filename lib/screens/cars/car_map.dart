@@ -171,7 +171,7 @@ class CarMapPageState extends State<CarMapPage> {
     
     final locationData = await Navigator.push(
     context,
-    MaterialPageRoute(builder: (context) => const SelectDestination(vehicleType: 'Car',)),
+    MaterialPageRoute(builder: (context) => const SelectDestination()),
     );
 
     if (locationData != null) {
