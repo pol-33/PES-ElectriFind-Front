@@ -174,9 +174,9 @@ class CarMapPageState extends State<CarMapPage> {
     );
 
     if (locationData != null) {
-      destination = locationData['end_address'];
+      destination = locationData['name'];
       destinationSelected = true;
-      final Map<String, dynamic> location = locationData['end_location'];
+      final Map<String, dynamic> location = locationData['location'];
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
