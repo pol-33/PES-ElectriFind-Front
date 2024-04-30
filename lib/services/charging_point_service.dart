@@ -12,6 +12,8 @@ class ChargingPointService extends BaseService {
 
   Future<ChargingPoint> getChargingPoint(id) async {
     final response = await super.get('/charging_points/info/$id');
+    //print("hola 1:"+response.body);
+    print("hola 1 type:"+response.body.runtimeType.toString());
     
     if (response.statusCode == 200) {
       String jsonResponsePre = jsonDecode(response.body);
@@ -26,8 +28,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
     final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
-      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
     } else {
@@ -38,8 +40,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
     final response = await super.get('/charging_points/fav_all/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
-      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
     } else {
