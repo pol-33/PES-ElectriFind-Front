@@ -12,13 +12,12 @@ class ChargingPointService extends BaseService {
 
   Future<ChargingPoint> getChargingPoint(id) async {
     final response = await super.get('/charging_points/info/$id');
-    //print("hola 1:"+response.body);
+    print("hola 1:"+response.body);
     print("hola 1 type:"+response.body.runtimeType.toString());
     
     if (response.statusCode == 200) {
-      String jsonResponsePre = jsonDecode(response.body);
-      var jsonResponse = jsonDecode(jsonResponsePre);
-      ChargingPoint chargingPoints = ChargingPoint.fromJson(jsonResponse);
+      final responseBody = jsonDecode(response.body);
+      ChargingPoint chargingPoints = ChargingPoint.fromJson(responseBody);
       return chargingPoints;
     } else {
       throw Exception('Unable to load charging point data${response.statusCode}');
