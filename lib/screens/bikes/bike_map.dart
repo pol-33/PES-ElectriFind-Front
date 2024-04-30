@@ -8,9 +8,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
-import '../../components/cars/charging_point_component.dart';
-import '../../models/cars/charging_point.dart';
-import '/services/charging_point_service.dart';
+import '/components/bikes/bike_station_component.dart';
+import '/models/bikes/bike_station.dart';
+import '/services/bike_station_service.dart';
 
 class BikeMapPage extends StatefulWidget {
   const BikeMapPage({super.key});
@@ -21,10 +21,10 @@ class BikeMapPage extends StatefulWidget {
 
 class BikeMapPageState extends State<BikeMapPage> {
   String _mapStyleString = '';
-  List<ChargingPoint> _chargingPoints = [];
+  List<BikeStation> _bikeStations = [];
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
-  List<ChargingPoint> _favouriteChargingPoints = [];
+  List<BikeStation> _favouriteBikeStations = [];
 
   late GoogleMapController _controller;
 
@@ -43,7 +43,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     return LatLng(position.latitude, position.longitude);
   }
 
-  Future<void> _createMarkers(List<ChargingPoint> chargingPoints) async {
+  Future<void> _createMarkers(List<BikeStation> bikeStations) async {
 
     // Create a MarkerGenerator
     final markerGenerator = MarkerGenerator(90);
@@ -59,18 +59,18 @@ class BikeMapPageState extends State<BikeMapPage> {
     setState(() {
       _markers.clear();      
 
-      for (var i = 0; i < chargingPoints.length; i++) {
+      for (var i = 0; i < bikeStations.length; i++) {
         _markers.add(
           Marker(
-            markerId: MarkerId(chargingPoints[i].id.toString()),
-            position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
+            markerId: MarkerId(bikeStations[i].id.toString()),
+            position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
             icon: icon,
             onTap: () async {
-              debugPrint('Charging point tapped: ${chargingPoints[i].id}');
-              ChargingPoint chargingPoint = await _getChargingPoint(chargingPoints[i].id);
-              debugPrint('Charging point tapped 2: ${chargingPoint.id}');
+              debugPrint('Charging point tapped: ${bikeStations[i].id}');
+              BikeStation bikeStation = await _getBikeStation(bikeStations[i].id);
+              debugPrint('Charging point tapped 2: ${bikeStation.id}');
               if (mounted) {
-                _showChargingPointComponent(context, chargingPoint);
+                _showBikeStationComponent(context, bikeStation);
               }
             },
           ),
@@ -79,34 +79,34 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
-  Future<ChargingPoint> _getChargingPoint(int id) async {
-    return await ChargingPointService().getChargingPoint(id);
+  Future<BikeStation> _getBikeStation(int id) async {
+    return await BikeStationService().getBikeStation(id);
   }
 
-  _fetchFavouriteChargingPoints() async {
-    _favouriteChargingPoints = await ChargingPointService().getFavouriteChargingPoints();
+  _fetchFavouriteBikeStations() async {
+    _favouriteBikeStations = await BikeStationService().getFavouriteBikeStations();
   }
 
   bool _esChargeFavorit(int id) {
-    return _favouriteChargingPoints.any((chargingPoint) => chargingPoint.id == id);
+    return _favouriteBikeStations.any((bikeStation) => bikeStation.id == id);
   }
 
-  void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
+  void _showBikeStationComponent(BuildContext context, BikeStation bikeStation) {
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) {
-        return ChargingPointComponent(
-          id: chargingPoint.id,
-          isFavorite: _esChargeFavorit(chargingPoint.id),
+        return BikeStationComponent(
+          id: bikeStation.id,
+          isFavorite: _esChargeFavorit(bikeStation.id),
           isVisible: true, 
-          direction: chargingPoint.address, 
-          stars: chargingPoint.stars, 
-          chargerType: chargingPoint.chargerType, 
-          price: chargingPoint.price,
+          direction: bikeStation.address, 
+          stars: bikeStation.stars, 
+          chargerType: bikeStation.chargerType, 
+          price: bikeStation.price,
         );
       },
     ).then((_) async {
-      _fetchFavouriteChargingPoints();
+      _fetchFavouriteBikeStations();
     });
   }
 
@@ -237,7 +237,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   void initState() {
     super.initState();
     _askForLocationPermission();
-    _fetchFavouriteChargingPoints();
+    _fetchFavouriteBikeStations();
     rootBundle.loadString('assets/map_style.json').then((string) {
       setState(() {
         _mapStyleString = string;
@@ -245,10 +245,10 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
-  _fetchChargingPoints() async {
-    List<ChargingPoint> chargingPoints = await ChargingPointService().getChargingPointsLocations();
+  _fetchBikeStations() async {
+    List<BikeStation> bikeStations = await BikeStationService().getBikeStationsLocations();
     setState(() {
-      _chargingPoints = chargingPoints;
+      _bikeStations = bikeStations;
     });
   }
   
@@ -266,9 +266,9 @@ class BikeMapPageState extends State<BikeMapPage> {
             onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
-              await _fetchChargingPoints();
+              await _fetchBikeStations();
               if (!routeCreated) {
-                _createMarkers(_chargingPoints);
+                _createMarkers(_bikeStations);
               }
             },
             myLocationEnabled: true,
@@ -295,7 +295,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                   onPressed: () {
                     setState((){
                       routeCreated = !routeCreated;
-                      _createMarkers(_chargingPoints);
+                      _createMarkers(_bikeStations);
                       _polylines.clear();
                     });
                   },
@@ -335,7 +335,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                             onPressed: () {
                               setState(() {
                                 destinationSelected = !destinationSelected;
-                                _createMarkers(_chargingPoints);
+                                _createMarkers(_bikeStations);
                                 _polylines.clear();
                               });
                             },

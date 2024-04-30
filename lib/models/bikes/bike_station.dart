@@ -10,7 +10,7 @@ class BikeStation {
   String connection;
   double latitud;
   double longitud;
-  String adress;
+  String address;
   int kw;
   String provinence;
   String municipi;
@@ -27,7 +27,7 @@ class BikeStation {
     required this.connection,
     required this.latitud,
     required this.longitud,
-    required this.adress,
+    required this.address,
     required this.kw,
     required this.provinence,
     required this.municipi,
@@ -37,13 +37,13 @@ class BikeStation {
   int get getId => id;
 
   static BikeStation fromJson(dynamic json) {
-    int id = json['id'] ?? 0;
-    String adress = json['adreca'] ?? '';
+    int id = json['chargintPoint_id'] is String ? int.tryParse(json['bikeStation_id']) ?? 0 : json['bikeStation_id'];
+    String address = json['adreca'] ?? '';
     String speed = json['tipus_velocitat'] ?? '';
     String connection = json['connexio'] ?? '';
     double latitud = json['latitud']?.toDouble() ?? 0.0;
     double longitud = json['longitud']?.toDouble() ?? 0.0;
-    int kw = json['kw'] ?? 0;
+    int kw = json['kw'] is int ? json['kw'] : 0;
     String provinence = json['provinence'] ?? '';
     String municipi = json['municipi'] ?? '';
     String muncode = json['muncode'] ?? '';
@@ -51,14 +51,14 @@ class BikeStation {
       id: id,
       isVisible: true,
       direction: '',
-      stars: 0,
+      stars: 4,
       chargerType: '',
-      price: 0.0,
+      price: 30.5,
       speed: speed,
       connection: connection,
       latitud: latitud,
       longitud: longitud,
-      adress: adress,
+      address: address,
       kw: kw,
       provinence: provinence,
       municipi: municipi,
