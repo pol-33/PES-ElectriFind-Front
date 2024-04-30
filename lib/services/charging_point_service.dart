@@ -1,8 +1,6 @@
 
 import 'dart:convert';
 
-import 'package:electrifind/models/cars/rating.dart';
-
 import 'base_service.dart';
 
 import '../models/cars/charging_point.dart';
@@ -75,7 +73,7 @@ class ChargingPointService extends BaseService {
       body
     );
 
-    print("POST request completed with status: ${response.statusCode}");
+    //print("POST request completed with status: ${response.statusCode}");
 
     if (response.statusCode == 201) {
       // Rating successfully posted
