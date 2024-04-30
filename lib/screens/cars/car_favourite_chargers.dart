@@ -38,10 +38,6 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
     _fetchFavouriteChargingPoints();
   }
 
-  Future<ChargingPoint> _getChargingPoint(int id) async {
-    return await ChargingPointService().getChargingPoint(id);
-  }
-
   void _showChargingPointComponent(BuildContext context, ChargingPoint chargingPoint) {
     showModalBottomSheet<void>(
       context: context,
