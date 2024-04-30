@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:electrifind/screens/cars/select_route.dart';
+import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +13,6 @@ import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
 import '../../models/cars/charging_point.dart';
 import '/services/charging_point_service.dart';
-import 'select_route.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
@@ -30,6 +31,8 @@ class CarMapPageState extends State<CarMapPage> {
   late GoogleMapController _controller;
 
   bool routeCreated = false;
+  bool destinationSelected = false;
+  String destination = '';
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -164,13 +167,45 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _showSearchScreen(BuildContext context) async {
+    
+    final locationData = await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => const SelectDestination()),
+    );
+
+    if (locationData != null) {
+      destination = locationData['end_address'];
+      destinationSelected = true;
+      final Map<String, dynamic> location = locationData['end_location'];
+
+      final CameraPosition cameraPosition = CameraPosition(
+        target: LatLng(location['lat'], location['lng']),
+        zoom: 14.0,
+      );
+
+      _controller.animateCamera(
+        CameraUpdate.newCameraPosition(cameraPosition),
+      );
+
+      List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
+      setState(() {
+        _markers.clear();
+        _createMarkers(puntsPropers);
+      });
+    }
+  }
+
+  void showRouteScreen(BuildContext context) async {
     final routeData = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const SearchScreen()),
+      MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
     );
 
     if (routeData != null) {
         _dibujarRuta(routeData);
+        setState((){
+          destinationSelected = false;
+        });
     }
   }
 
@@ -258,6 +293,7 @@ class CarMapPageState extends State<CarMapPage> {
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
             polylines: _polylines,
+            scrollGesturesEnabled: !destinationSelected,
             onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
@@ -289,7 +325,7 @@ class CarMapPageState extends State<CarMapPage> {
                 ],
               ),
             ),
-          ), // replace this with your actual condition     
+          ),
           routeCreated 
           ? Align(
               alignment: Alignment.bottomCenter,
@@ -308,7 +344,52 @@ class CarMapPageState extends State<CarMapPage> {
                 ),
               )
             )
-          : Container() // render an empty container when isVisible is false
+          : Container(),
+          destinationSelected 
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: 260,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10), // set the border radius
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 32.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(destination, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.blue)),
+                            onPressed: () {
+                              showRouteScreen(context);
+                            },
+                            child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                          ),
+                          const SizedBox(width: 10), 
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                            onPressed: () {
+                              setState(() {
+                                destinationSelected = !destinationSelected;
+                                _createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            },
+                            child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : Container(),
         ],
       ),
       floatingActionButton: Padding(

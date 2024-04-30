@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:electrifind/screens/bikes/select_route.dart';
+import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +11,6 @@ import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
 import '../../models/cars/charging_point.dart';
 import '/services/charging_point_service.dart';
-import '../cars/select_route.dart';
 
 class BikeMapPage extends StatefulWidget {
   const BikeMapPage({super.key});
@@ -28,6 +29,8 @@ class BikeMapPageState extends State<BikeMapPage> {
   late GoogleMapController _controller;
 
   bool routeCreated = false;
+  bool destinationSelected = false;
+  String destination = '';
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -164,14 +167,40 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
 
   void _showSearchScreen(BuildContext context) async {
-    final ruta = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const SearchScreen()),
+    
+    final locationData = await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => const SelectDestination()),
     );
 
-    if (ruta != null) {
-        setState(() {
-          _dibujarRuta(ruta);
+    if (locationData != null) {
+      destination = locationData['end_address'];
+      destinationSelected = true;
+      final Map<String, dynamic> location = locationData['end_location'];
+
+      final CameraPosition cameraPosition = CameraPosition(
+        target: LatLng(location['lat'], location['lng']),
+        zoom: 14.0,
+      );
+
+      _controller.animateCamera(
+        CameraUpdate.newCameraPosition(cameraPosition),
+      );
+      setState(() {
+        _markers.clear();
+      });
+    }
+  }
+
+  void showRouteScreen(BuildContext context) async {
+    final routeData = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
+    );
+    if (routeData != null) {
+        _dibujarRuta(routeData);
+        setState((){
+          destinationSelected = false;
         });
     }
   }
@@ -274,7 +303,52 @@ class BikeMapPageState extends State<BikeMapPage> {
                 ),
               )
             )
-          : Container() // render an empty container when isVisible is false
+          : Container(),
+          destinationSelected 
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: 260,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10), // set the border radius
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 32.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(destination, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.blue)),
+                            onPressed: () {
+                              showRouteScreen(context);
+                            },
+                            child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                          ),
+                          const SizedBox(width: 10), 
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                            onPressed: () {
+                              setState(() {
+                                destinationSelected = !destinationSelected;
+                                _createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            },
+                            child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : Container(),
         ],
       ),
       floatingActionButton: Padding(

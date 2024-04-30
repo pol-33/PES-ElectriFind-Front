@@ -8,7 +8,8 @@ import 'package:electrifind/components/cars/chose_car.dart';
 import 'package:numberpicker/numberpicker.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final String destino;
+  const SearchScreen({super.key, required this.destino});
 
   @override
   SearchScreenState createState() => SearchScreenState();
@@ -67,15 +68,6 @@ class SearchScreenState extends State<SearchScreen> {
             ),
 
             const SizedBox(height: 20),
-            TextField(
-              controller: destinoController,
-              decoration: const InputDecoration(
-                labelText: 'Destino',
-                hintText: 'Introduce el destino',
-              ),
-            ),
-
-            const SizedBox(height: 20),
             Expanded(
               child:  ChooseCars(onSelect: selectCar)
             ), // Esto expandirá el espacio entre los TextField y el botón
@@ -108,7 +100,7 @@ class SearchScreenState extends State<SearchScreen> {
               onPressed: () async {
 
                 final String origen = origenController.text;
-                final String destino = destinoController.text;
+                final String destino = widget.destino;
                 
                 BaseService bS = BaseService();
                 

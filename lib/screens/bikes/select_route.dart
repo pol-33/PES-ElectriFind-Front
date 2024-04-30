@@ -1,0 +1,123 @@
+import 'package:electrifind/services/base_service.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import 'package:electrifind/components/cars/chose_car.dart';
+import 'package:numberpicker/numberpicker.dart';
+
+class SearchScreen extends StatefulWidget {
+  final String destino;
+  const SearchScreen({super.key, required this.destino});
+
+  @override
+  SearchScreenState createState() => SearchScreenState();
+}
+
+class SearchScreenState extends State<SearchScreen> {
+
+  late String keyApi;  
+  double sliderValue = 10;
+  int selectedCar = 0;
+  final TextEditingController origenController = TextEditingController();
+  final TextEditingController destinoController = TextEditingController();
+
+  void selectCar(int carId) {
+    setState(() {
+      selectedCar = carId;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    dotenv.load().then((value) {
+      setState(() {
+        keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    origenController.dispose();
+    destinoController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Crear ruta'),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: origenController,
+              decoration: const InputDecoration(
+                labelText: 'Origen',
+                hintText: 'Introduce el origen',
+              ),
+            ),
+
+            const SizedBox(height: 20),
+            // Esto expandirá el espacio entre los TextField y el botón
+
+            ElevatedButton(
+              onPressed: () async {
+
+                final String origen = origenController.text;
+                final String destino = widget.destino;
+                
+                BaseService bS = BaseService();
+                
+                http.Response response = await bS.get('/routes/get-route/?origin=$origen&destination=$destino&carId=$selectedCar&batteryPercentage=${sliderValue.toInt()}&apiKey=$keyApi');
+
+                if (response.statusCode == 200) {
+                  final Map<String, dynamic> routeData = jsonDecode(response.body);
+                  setState(() {
+                    Navigator.pop(context, routeData);
+                  });
+                } else {
+                  if (mounted) {
+                    setState(() {
+                      mostrarPopup(context, 'Error al calcular la ruta');
+                    });
+                  }
+                }
+              },
+              child: const Text('Crear Ruta'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void mostrarPopup(BuildContext context, String mensaje) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Cuidado!'),
+          content: Text(mensaje),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
