@@ -60,25 +60,18 @@ class BikeMapPageState extends State<BikeMapPage> {
       _markers.clear();      
 
       for (var i = 0; i < bikeStations.length; i++) {
-          _markers.add(
-            Marker(
-              markerId: MarkerId(bikeStations[i].stationId.toString()),
-              position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
-              icon: icon,
-              onTap: () async {
-                BikeStation bikeStation = await _getBikeStation(bikeStations[i].stationId);
-                if (mounted) {
-                  _showBikeStationComponent(context, bikeStation);
-                }
-              },
-            ),
-          );
+        _markers.add(
+          Marker(
+            markerId: MarkerId(bikeStations[i].stationId.toString()),
+            position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
+            icon: icon,
+            onTap: () {
+              _showBikeStationComponent(context, bikeStations[i]);
+            },
+          ),
+        );
       }
     });
-  }
-
-  Future<BikeStation> _getBikeStation(int id) async {
-    return await BikeStationService().getBikeStation(id);
   }
 
   _fetchFavouriteBikeStations() async {
