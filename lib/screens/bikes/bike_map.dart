@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:electrifind/screens/bikes/select_route.dart';
+import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -60,19 +60,19 @@ class BikeMapPageState extends State<BikeMapPage> {
       _markers.clear();      
 
       for (var i = 0; i < bikeStations.length; i++) {
-        _markers.add(
-          Marker(
-            markerId: MarkerId(bikeStations[i].stationId.toString()),
-            position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
-            icon: icon,
-            onTap: () async {
-              BikeStation bikeStation = await _getBikeStation(bikeStations[i].stationId);
-              if (mounted) {
-                _showBikeStationComponent(context, bikeStation);
-              }
-            },
-          ),
-        );
+          _markers.add(
+            Marker(
+              markerId: MarkerId(bikeStations[i].stationId.toString()),
+              position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
+              icon: icon,
+              onTap: () async {
+                BikeStation bikeStation = await _getBikeStation(bikeStations[i].stationId);
+                if (mounted) {
+                  _showBikeStationComponent(context, bikeStation);
+                }
+              },
+            ),
+          );
       }
     });
   }
@@ -191,42 +191,60 @@ class BikeMapPageState extends State<BikeMapPage> {
   void showRouteScreen(BuildContext context) async {
     final routeData = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
+      MaterialPageRoute(builder: (context) => const SearchScreenBikes()),
     );
     if (routeData != null) {
-        _dibujarRuta(routeData);
         setState((){
           destinationSelected = false;
+           _processRoutesData(routeData);
         });
     }
   }
 
-  void _dibujarRuta(dynamic ruta) {
-    // Procesar la respuesta del backend y extraer los puntos de la ruta 
-    List<LatLng> points = [];
+   void _processRoutesData(Map<String, dynamic> routesData) {
+    List<String> keys = ['route_to_origin_station', 'route_between_stations', 'route_from_destination_station'];
 
-    if (ruta is List<dynamic>) {
-      for (dynamic point in ruta) {
-        if (point is List<dynamic> && point.length >= 2) {
-          double lat = point[0].toDouble();
-          double lng = point[1].toDouble();
-          points.add(LatLng(lat, lng));
-        }
+    for (String key in keys) {
+      if (routesData.containsKey(key)) {
+        String mode = routesData[key]['mode'];
+        Color c = mode == 'walking' ? Colors.red : Colors.blue;
+        List<dynamic> route = routesData[key]['points'];
+        _drawRoute(route, c);
       }
     }
 
-    routeCreated = true;
-    _markers.clear(); 
+    if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
+        // estaria guay pintar las estaciones de origen y destino
+        setState(() {
+          routeCreated = true;
+        });
+    }
+  }
 
-    // Crear una Polyline para representar la ruta
+  void _drawRoute(List route, Color c) {
+    List<LatLng> points = _extractPointsFromRoute(route);
+
     setState(() {
       _polylines.add(Polyline(
-        polylineId: const PolylineId('ruta'),
+        polylineId: PolylineId('ruta_${route.hashCode}'),
         points: points,
-        color: Colors.blue,
+        color: c,
         width: 5,
-        ));
+      ));
     });
+  }
+
+  List<LatLng> _extractPointsFromRoute(List<dynamic> route) {
+    List<LatLng> points = [];
+
+    for (dynamic point in route) {
+      if (point is List<dynamic> && point.length >= 2) {
+        double lat = point[0].toDouble();
+        double lng = point[1].toDouble();
+        points.add(LatLng(lat, lng));
+      }
+    }
+    return points;
   }
 
   @override
