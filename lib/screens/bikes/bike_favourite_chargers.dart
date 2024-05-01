@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../models/cars/charging_point.dart';
-import '/services/charging_point_service.dart';
+import '/services/bike_station_service.dart';
+import '/models/bikes/bike_station.dart';
+import '/components/bikes/bike_station_component.dart';
 
 class BikeFavouriteChargers extends StatefulWidget {
   const BikeFavouriteChargers({super.key});
@@ -11,28 +12,48 @@ class BikeFavouriteChargers extends StatefulWidget {
 }
 
 class BikeFavouriteChargersState extends State<BikeFavouriteChargers> {
-  List<ChargingPoint> _favouriteChargingPoints = [];
+  List<BikeStation> _favouriteBikeStations = [];
 
-  void _createFavouritesList(List<ChargingPoint> chargingPoints) {
+  void _createFavouritesList(List<BikeStation> bikeStations) {
     setState(() {
-      _favouriteChargingPoints = chargingPoints;
+      _favouriteBikeStations = bikeStations;
     });
   }
 
-  _fetchFavouriteChargingPoints() async {
-    List<ChargingPoint> chargingPoints = await ChargingPointService().getFavouriteChargingPoints();
-    _createFavouritesList(chargingPoints);
+  _fetchFavouriteBikeStations() async {
+    List<BikeStation> bikeStations = await BikeStationService().getFavouriteBikeStations();
+    _createFavouritesList(bikeStations);
   }
 
-  _deleteFavouriteChargingPoint(int id) async {
-    await ChargingPointService().deleteFavouriteChargingPoint(id);
-    _favouriteChargingPoints.removeWhere((element) => element.id == id);
+  _deleteFavouriteBikeStation(int id) async {
+    await BikeStationService().deleteFavouriteBikeStation(id);
+    setState(() {
+      _favouriteBikeStations.removeWhere((element) => element.stationId == id);
+    });
   }
 
   @override
   void initState() {
     super.initState();
-    _fetchFavouriteChargingPoints();
+    _fetchFavouriteBikeStations();
+  }
+
+  void _showBikeStationComponent(BuildContext context, BikeStation bikeStation) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return BikeStationComponent(
+          id: bikeStation.stationId,
+          isFavorite: true,
+          isVisible: true, 
+          direction: bikeStation.address, 
+          stars: bikeStation.stars, 
+          capacity: bikeStation.capacity,
+        );
+      },
+    ).then((_) async {
+      _fetchFavouriteBikeStations();
+    });
   }
 
   @override
@@ -53,16 +74,21 @@ class BikeFavouriteChargersState extends State<BikeFavouriteChargers> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 20.0),
-              itemCount: _favouriteChargingPoints.length,
+              itemCount: _favouriteBikeStations.length,
               itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(_favouriteChargingPoints[index].address),
-                  subtitle: Text("${_favouriteChargingPoints[index].speed} - ${_favouriteChargingPoints[index].connection}"),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () {
-                      _deleteFavouriteChargingPoint(_favouriteChargingPoints[index].id);
-                    },
+                return InkWell(
+                  onTap: () {
+                    _showBikeStationComponent(context, _favouriteBikeStations[index]);
+                  },
+                  child: ListTile(
+                    title: Text(_favouriteBikeStations[index].address),
+                    subtitle: Text("Capacitat: ${_favouriteBikeStations[index].capacity} - Codi postal: ${_favouriteBikeStations[index].postalCode}"),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete),
+                      onPressed: () {
+                        _deleteFavouriteBikeStation(_favouriteBikeStations[index].stationId);
+                      },
+                    ),
                   ),
                 );
               },
