@@ -47,48 +47,4 @@ class AuthenticationService extends BaseService {
       throw Exception('Invalid credentials');
     }
   }
-
-  Future<bool> changePassword(
-      //String username,
-      String password,
-      String newPassword)
-  async {
-    Map<String, String> registrationData = {
-      //'name': username,
-      'password': password,
-      'newPassword': newPassword,
-    };
-    //canviar el path de register
-    Response response = await super.post('/users/changePassword/', registrationData);
-
-    if (response.statusCode == 204) {
-      //aqui ns que hauria de posar
-      return true;
-    } else {
-      throw Exception('Invalid credentials');
-    }
-  }
-
-  Future<bool> changeName(
-      //String username,
-      String name)
-  async {
-    print(name);
-    Map<String, String> registrationData = {
-      'name': name,
-      'extra': ' '
-    };
-    
-    Response response = await super.post('/users/editProfile/', registrationData);
-
-    if (response.statusCode == 204) {
-      //aqui ns que hauria de posar
-      
-      print('object');
-      return true;
-    } else {
-      
-      throw Exception('Invalid credentials');
-    }
-  }
 }

@@ -13,13 +13,3 @@ const String user = "assets/images/user.jpg";
 //pagina principal
 const String bikes = "assets/images/find_bikes.png";
 const String routes = "assets/images/find_routes.png";
-
-//editar contrassenya
-const String cotxeCarregant = "assets/images/cotxe_carregant.png";
-
-//ruta bici
-const String puntBici = "assets/images/punt_bici.png";
-const String caminar = "assets/images/caminar.png";
-
-//ruta cotxe
-const String cargador = "assets/images/carregador.png";

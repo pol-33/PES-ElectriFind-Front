@@ -63,8 +63,8 @@ class _SignInDemoState extends State<SignInDemo> {
       // Now that we know that the user can access the required scopes, the app
       // can call the REST API.
       if (isAuthorized) {
-        unawaited(_handleGetContact(account));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+        unawaited(_handleGetContact(account!));
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  MyApp()));
       }
     });
 
@@ -165,7 +165,7 @@ class _SignInDemoState extends State<SignInDemo> {
   Widget _buildBody() {
     final GoogleSignInAccount? user = _currentUser;
     if (user != null) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+      Navigator.push(context, MaterialPageRoute(builder: (context) =>  MyApp()));
       return Column(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: <Widget>[
