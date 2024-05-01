@@ -4,30 +4,21 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import 'package:electrifind/components/cars/chose_car.dart';
-import 'package:numberpicker/numberpicker.dart';
 
-class SearchScreen extends StatefulWidget {
-  final String destino;
-  const SearchScreen({super.key, required this.destino});
+class SearchScreenBikes extends StatefulWidget {
+  const SearchScreenBikes({super.key});
 
   @override
-  SearchScreenState createState() => SearchScreenState();
+  SearchScreenBikesState createState() => SearchScreenBikesState();
 }
 
-class SearchScreenState extends State<SearchScreen> {
+class SearchScreenBikesState extends State<SearchScreenBikes> {
 
   late String keyApi;  
-  double sliderValue = 10;
-  int selectedCar = 0;
+  double sliderValue = 20;
+
   final TextEditingController origenController = TextEditingController();
   final TextEditingController destinoController = TextEditingController();
-
-  void selectCar(int carId) {
-    setState(() {
-      selectedCar = carId;
-    });
-  }
 
   @override
   void initState() {
@@ -51,7 +42,7 @@ class SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crear ruta'),
+        title: const Text('Crea tu ruta!'),
       ),
 
       body: Padding(
@@ -67,33 +58,66 @@ class SearchScreenState extends State<SearchScreen> {
               ),
             ),
 
-            const SizedBox(height: 20),
-            // Esto expandirá el espacio entre los TextField y el botón
+            const SizedBox(height: 40),
+            TextField(
+              controller: destinoController,
+              decoration: const InputDecoration(
+                labelText: 'Destino',
+                hintText: 'Introduce el destino',
+              ),
+            ),
+
+            SizedBox(height: 40),
 
             ElevatedButton(
               onPressed: () async {
 
                 final String origen = origenController.text;
-                final String destino = widget.destino;
+                final String destino = destinoController.text;
                 
                 BaseService bS = BaseService();
                 
-                http.Response response = await bS.get('/routes/get-route/?origin=$origen&destination=$destino&carId=$selectedCar&batteryPercentage=${sliderValue.toInt()}&apiKey=$keyApi');
+                http.Response response = await bS.get('/routesBikes/get_route_bikes/?origin=$origen&destination=$destino&apiKey=$keyApi');
 
                 if (response.statusCode == 200) {
-                  final Map<String, dynamic> routeData = jsonDecode(response.body);
-                  setState(() {
-                    Navigator.pop(context, routeData);
-                  });
+                  final Map<String, dynamic> responseData = jsonDecode(response.body);
+                  
+                  List<String> keys = [
+                    'origin_station',
+                    'destination_station',
+                    'route_to_origin_station',
+                    'route_between_stations',
+                    'route_from_destination_station',
+                  ];
+
+                  Map<String, dynamic> routesData = {};
+
+                  if (keys.every((key) => responseData.containsKey(key))) {
+                    for (String key in keys) {
+                      routesData[key] = responseData[key];
+                    }
+
+                    if (mounted) {
+                      setState(() {
+                        Navigator.pop(context, routesData);
+                      });
+                    }
+                  } else {
+                    if (mounted) {
+                      setState(() {
+                        mostrarPopup(context, 'No se ha podido obtener la ruta');
+                      });
+                    }
+                  }
                 } else {
                   if (mounted) {
                     setState(() {
-                      mostrarPopup(context, 'Error al calcular la ruta');
+                      mostrarPopup(context, 'Error al conectar con el servidor');
                     });
                   }
                 }
               },
-              child: const Text('Crear Ruta'),
+              child: const Text('Buscar Ruta'),
             ),
           ],
         ),
