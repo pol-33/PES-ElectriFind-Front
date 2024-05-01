@@ -11,9 +11,13 @@ class UserService extends BaseService {
     if (response.statusCode == 200) {
       dynamic jsonBody = jsonDecode(response.body);
       User user = User.fromJson(jsonBody);
+      print(user.email);
+      print(user.punts);
       return user;
     } else {
       throw Exception('Unable to load user info');
     }
   }
+
+  
 }

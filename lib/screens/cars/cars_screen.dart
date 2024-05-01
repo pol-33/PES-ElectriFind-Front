@@ -1,3 +1,6 @@
+import 'package:electrifind/components/cars/car_list.dart';
+import 'package:electrifind/components/ruta_bici.dart';
+import 'package:electrifind/components/ruta_cotxe.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/components/cars/add_car_dialog.dart';
 
@@ -56,6 +59,7 @@ class _CarsScreenState extends State<CarsScreen> {
                 );
               } else if (snapshot.hasData) {
                 final List<SavedCar> savedCars = snapshot.data!;
+                //TORNAR A POSAR LU DELS COTXES
                 return CarList(savedCars: savedCars, updateData: _fetchSavedCars);
               } else {
                 return const Text(

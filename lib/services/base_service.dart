@@ -18,6 +18,7 @@ class BaseService {
         },
         body: jsonEncode(body)
       );
+    // ignore: unused_catch_clause
     } on Exception catch (e) {
       throw Exception('Network Error: $e');
 
@@ -35,6 +36,7 @@ class BaseService {
           'Authorization': 'Bearer $token',
         },
       );
+    // ignore: unused_catch_clause
     } on Exception catch (e) {
       throw Exception('Network Error: $e');
     }
