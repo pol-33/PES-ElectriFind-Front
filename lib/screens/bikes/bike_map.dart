@@ -171,9 +171,9 @@ class BikeMapPageState extends State<BikeMapPage> {
     );
 
     if (locationData != null) {
-      destination = locationData['end_address'];
+      destination = locationData['name'];
       destinationSelected = true;
-      final Map<String, dynamic> location = locationData['end_location'];
+      final Map<String, dynamic> location = locationData['location'];
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
@@ -184,7 +184,6 @@ class BikeMapPageState extends State<BikeMapPage> {
         CameraUpdate.newCameraPosition(cameraPosition),
       );
       setState(() {
-        _markers.clear();
       });
     }
   }
@@ -260,6 +259,7 @@ class BikeMapPageState extends State<BikeMapPage> {
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
             polylines: _polylines,
+            scrollGesturesEnabled: !destinationSelected,
             onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
