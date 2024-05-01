@@ -1,11 +1,5 @@
-<<<<<<< HEAD
-import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/screens/edit_screen.dart';
-=======
-
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
->>>>>>> 42ac6eba5896f11f450e586e07102a9cacf60fc3
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
