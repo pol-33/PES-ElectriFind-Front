@@ -1,6 +1,7 @@
+import 'package:electrifind/components/cars/new_rating.dart';
 import 'package:flutter/material.dart';
 
-import '/services/base_service.dart';
+import '/services/charging_point_service.dart';
 
 class ChargingPointComponent extends StatefulWidget {
   const ChargingPointComponent({
@@ -42,12 +43,10 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
       isFavorite = !isFavorite;
     });
 
-    try {
-      BaseService baseService = BaseService();
-      String endpoint = isFavorite ? '/charging_points/fav_save/' : '/charging_points/fav_delete/';
-      await baseService.post(endpoint, {'id': id.toString()});
-    } on Exception catch (e) {
-      debugPrint('Error fetching favourite charging points: $e');
+    if (isFavorite) {
+      await ChargingPointService().saveFavouriteChargingPoint(id);
+    } else {
+      await ChargingPointService().deleteFavouriteChargingPoint(id);
     }
   }
 
@@ -113,6 +112,29 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                   "Book the charger",
                                   style: TextStyle(color: Colors.black),
                                 ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+                                        content:  SingleChildScrollView(
+                                          child: NewRating(chargerId: widget.id),
+                                          ),
+                                      );
+                                    },
+                                  );
+                                },
+                                style: ButtonStyle(
+                                  backgroundColor: MaterialStateProperty.all(Color(0xFF2B7259)),
+                                ),
+                                child: const Text(
+                                  "Rate",
+                                  style: TextStyle(color: Colors.black),
+                                )
                               ),
                               IconButton(
                                 onPressed: () {

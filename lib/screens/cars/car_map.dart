@@ -1,17 +1,18 @@
 import 'dart:async';
-import 'select_route.dart';
+import 'dart:math';
+import 'package:electrifind/screens/cars/select_route.dart';
+import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:label_marker/label_marker.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 import '/components/marker_icon_generator.dart';
-import '/components/charging_point_component.dart';
-import '/models/charging_point.dart';
-import '/services/base_service.dart';
+import '../../components/cars/charging_point_component.dart';
+import '../../models/cars/charging_point.dart';
+import '/services/charging_point_service.dart';
 
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
@@ -30,6 +31,8 @@ class CarMapPageState extends State<CarMapPage> {
   late GoogleMapController _controller;
 
   bool routeCreated = false;
+  bool destinationSelected = false;
+  String destination = '';
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -65,31 +68,16 @@ class CarMapPageState extends State<CarMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: icon,
             onTap: () {
-              _showChargingPointComponent(context, chargingPoints[i]);
-            },
+                _showChargingPointComponent(context, chargingPoints[i]);
+              }
           ),
         );
       }
     });
   }
 
-  List<ChargingPoint> _parseFavouriteChargingPoints(String responseBody) {
-    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
-    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
-  }
-
   _fetchFavouriteChargingPoints() async {
-    try {
-      BaseService baseService = BaseService();
-      http.Response response = await baseService.get('/charging_points/fav_all/');
-      String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = _parseFavouriteChargingPoints(jsonResponsePre);
-      setState(() {
-        _favouriteChargingPoints = chargingPoints;
-      });
-    } on Exception catch (e) {
-      debugPrint('Error fetching favourite charging points: $e');
-    }
+    _favouriteChargingPoints = await ChargingPointService().getFavouriteChargingPoints();
   }
 
   bool _esChargeFavorit(int id) {
@@ -104,13 +92,15 @@ class CarMapPageState extends State<CarMapPage> {
           id: chargingPoint.id,
           isFavorite: _esChargeFavorit(chargingPoint.id),
           isVisible: true, 
-          direction: chargingPoint.direction, 
+          direction: chargingPoint.address, 
           stars: chargingPoint.stars, 
           chargerType: chargingPoint.chargerType, 
           price: chargingPoint.price,
         );
       },
-    );
+    ).then((_) async {
+      _fetchFavouriteChargingPoints();
+    });
   }
 
   Future<void> _askForLocationPermission() async {
@@ -170,34 +160,76 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _showSearchScreen(BuildContext context) async {
-    final ruta = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const SearchScreen()),
+    
+    final locationData = await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => const SelectDestination()),
     );
 
-    if (ruta != null) {
-        setState(() {
-          _dibujarRuta(ruta);
+    if (locationData != null) {
+      destination = locationData['name'];
+      destinationSelected = true;
+      final Map<String, dynamic> location = locationData['location'];
+
+      final CameraPosition cameraPosition = CameraPosition(
+        target: LatLng(location['lat'], location['lng']),
+        zoom: 14.0,
+      );
+
+      _controller.animateCamera(
+        CameraUpdate.newCameraPosition(cameraPosition),
+      );
+
+      List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
+      setState(() {
+        _markers.clear();
+        _createMarkers(puntsPropers);
+      });
+    }
+  }
+
+  void showRouteScreen(BuildContext context) async {
+    final routeData = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
+    );
+
+    if (routeData != null) {
+        _dibujarRuta(routeData);
+        setState((){
+          destinationSelected = false;
         });
     }
   }
 
-  void _dibujarRuta(dynamic ruta) {
-    // Procesar la respuesta del backend y extraer los puntos de la ruta 
+  void _dibujarRuta(dynamic routeData) {
+    routeCreated = true;
+    setState(() {
+      _markers.clear();
+
+      for (dynamic stop in routeData['stops']) {
+        double lat = stop['location']['lat'];
+        double lng = stop['location']['lng'];
+        String duration = stop['duration'];
+        _markers.addLabelMarker(
+            LabelMarker(
+              label: duration,
+              markerId: MarkerId(lat.toString() + lng.toString()),
+              position: LatLng(lat, lng),
+              backgroundColor: Colors.red,
+              textStyle: const TextStyle(fontSize: 40)
+            )
+        ).then((value) => setState(() {}));
+      }
+    });
+
     List<LatLng> points = [];
 
-    if (ruta is List<dynamic>) {
-      for (dynamic point in ruta) {
-        if (point is List<dynamic> && point.length >= 2) {
-          double lat = point[0].toDouble();
-          double lng = point[1].toDouble();
-          points.add(LatLng(lat, lng));
-        }
-      }
+    for (dynamic point in routeData['points']) {
+      double lat = point[0].toDouble();
+      double lng = point[1].toDouble();
+      points.add(LatLng(lat, lng));
     }
-
-    routeCreated = true;
-    _markers.clear(); 
 
     // Crear una Polyline para representar la ruta
     setState(() {
@@ -206,8 +238,22 @@ class CarMapPageState extends State<CarMapPage> {
         points: points,
         color: Colors.blue,
         width: 5,
-        ));
+        )
+      );
     });
+
+    LatLng southwest = LatLng(
+        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
+    );
+
+    LatLng northeast = LatLng(
+        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
+    );
+
+    LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
+    _controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
   }
 
   @override
@@ -222,23 +268,11 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  List<ChargingPoint> _parseChargingPoints(String responseBody) {
-    final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
-    return parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
-  }
-
   _fetchChargingPoints() async {
-    try {
-      BaseService baseService = BaseService();
-      http.Response response = await baseService.get('/charging_points/all/');
-      String jsonResponsePre = jsonDecode(response.body);
-      List<ChargingPoint> chargingPoints = _parseChargingPoints(jsonResponsePre);
-      setState(() {
-        _chargingPoints = chargingPoints;
-      });
-    } on Exception catch (e) {
-      debugPrint('Error fetching charging points: $e');
-    }
+    List<ChargingPoint> chargingPoints = await ChargingPointService().getChargingPointsLocations();
+    setState(() {
+      _chargingPoints = chargingPoints;
+    });
   }
   
   @override
@@ -252,6 +286,7 @@ class CarMapPageState extends State<CarMapPage> {
             mapToolbarEnabled: false,
             myLocationButtonEnabled: false,
             polylines: _polylines,
+            scrollGesturesEnabled: !destinationSelected,
             onMapCreated: (GoogleMapController controller) async {
               _controller = controller;
               _setMapLocation();
@@ -264,16 +299,26 @@ class CarMapPageState extends State<CarMapPage> {
             markers: _markers,
           ),
           Positioned(
-            top: 50,
-            left: 100,
+            top: 30,
+            left: 10,
             right: 10,
             child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(400, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
               onPressed: () {
                 _showSearchScreen(context);
               },
-              child: const Text('Buscar aquí'),
+              child: const Row(
+                children: [
+                  Icon(Icons.search, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Buscar aquí', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
             ),
-          ), // replace this with your actual condition     
+          ),
           routeCreated 
           ? Align(
               alignment: Alignment.bottomCenter,
@@ -292,7 +337,52 @@ class CarMapPageState extends State<CarMapPage> {
                 ),
               )
             )
-          : Container() // render an empty container when isVisible is false
+          : Container(),
+          destinationSelected 
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: 260,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10), // set the border radius
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 32.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(destination, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.blue)),
+                            onPressed: () {
+                              showRouteScreen(context);
+                            },
+                            child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                          ),
+                          const SizedBox(width: 10), 
+                          ElevatedButton(
+                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                            onPressed: () {
+                              setState(() {
+                                destinationSelected = !destinationSelected;
+                                _createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            },
+                            child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : Container(),
         ],
       ),
       floatingActionButton: Padding(

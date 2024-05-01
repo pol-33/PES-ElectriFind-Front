@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import 'package:electrifind/screens/cars/car_map.dart';
+import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
+import 'package:electrifind/screens/cars/cars_screen.dart';
+import 'package:electrifind/screens/cars/shop.dart';
+
+class CarMainPage extends StatefulWidget {
+  const CarMainPage({super.key});
+
+  @override
+  State<CarMainPage> createState() => CarMainPageState();
+}
+
+class CarMainPageState extends State<CarMainPage> {
+  int _selectedIndex = 0;
+  static const List<Widget> _widgetOptions = <Widget>[
+    CarMapPage(),
+    CarFavouriteChargers(),
+    CarsScreen(),
+    BotigaScreen(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // Stack showing an arrow back button
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _widgetOptions.elementAt(_selectedIndex),
+          ),
+          if (_selectedIndex == 0)
+            Positioned(
+              top: 100,
+              left: 10,
+              child: CircleAvatar(
+                radius: 25,
+                backgroundColor: Colors.greenAccent[800],
+                child: IconButton(
+                  color: Colors.black,
+                  icon: const Icon(Icons.home, size: 25),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
+
+      // Navigation bar
+      //body: _widgetOptions.elementAt(_selectedIndex),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.map),
+            label: 'Car Map',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.star),
+            label: 'Fav Chargers',
+          ),
+          NavigationDestination(    // Nuevo destino para CarsScreen()
+            icon: Icon(Icons.directions_car),
+            label: 'Cars',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.store), 
+            label: 'Store',
+          ),
+        ],
+      ),
+    );
+  }
+}
+

@@ -4,11 +4,12 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import 'package:electrifind/components/chose_car.dart';
+import 'package:electrifind/components/cars/chose_car.dart';
 import 'package:numberpicker/numberpicker.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final String destino;
+  const SearchScreen({super.key, required this.destino});
 
   @override
   SearchScreenState createState() => SearchScreenState();
@@ -17,10 +18,16 @@ class SearchScreen extends StatefulWidget {
 class SearchScreenState extends State<SearchScreen> {
 
   late String keyApi;  
-  double sliderValue = 20;
-
+  double sliderValue = 10;
+  int selectedCar = 0;
   final TextEditingController origenController = TextEditingController();
   final TextEditingController destinoController = TextEditingController();
+
+  void selectCar(int carId) {
+    setState(() {
+      selectedCar = carId;
+    });
+  }
 
   @override
   void initState() {
@@ -44,7 +51,7 @@ class SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crea tu ruta!'),
+        title: const Text('Crear ruta'),
       ),
 
       body: Padding(
@@ -61,79 +68,58 @@ class SearchScreenState extends State<SearchScreen> {
             ),
 
             const SizedBox(height: 20),
-            TextField(
-              controller: destinoController,
-              decoration: const InputDecoration(
-                labelText: 'Destino',
-                hintText: 'Introduce el destino',
-              ),
-            ),
-
-            const SizedBox(height: 20),
-            const Expanded(
-              child:  ChooseCars()
-              ), // Esto expandirá el espacio entre los TextField y el botón
+            Expanded(
+              child:  ChooseCars(onSelect: selectCar)
+            ), // Esto expandirá el espacio entre los TextField y el botón
 
             Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Slider(
-              value: sliderValue,
-              max: 100,
-              min: 20,
-              divisions: 100,
-              
-              onChanged: (double value) {
-                  setState((){sliderValue = value;});
-              }
-
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Slider(
+                  value: sliderValue,
+                  max: 100,
+                  min: 10,
+                  divisions: 100,
+                  onChanged: (double value) {
+                      setState((){
+                        sliderValue = value;
+                      });
+                  }
+                ),
+                NumberPicker(
+                  value: sliderValue.toInt(),
+                  minValue: 10,
+                  maxValue: 100,
+                  onChanged: (value) => setState(() => sliderValue = value.toDouble()),
+                ),
+                const Text("%", style: TextStyle(color: Colors.greenAccent, fontSize: 30)),
+              ],
             ),
-            NumberPicker(
-              value: sliderValue.toInt(),
-              minValue: 20,
-              maxValue: 100,
-              onChanged: (value) => setState(() => sliderValue = value.toDouble()),
-            ),
-            const Text("%", style: TextStyle(color: Colors.greenAccent, fontSize: 30)),
-          ],
-        ),
 
             ElevatedButton(
               onPressed: () async {
 
                 final String origen = origenController.text;
-                final String destino = destinoController.text;
+                final String destino = widget.destino;
                 
                 BaseService bS = BaseService();
                 
-                http.Response response = await bS.get('/routes/get-route/?origin=$origen&destination=$destino&apiKey=$keyApi');
+                http.Response response = await bS.get('/routes/get-route/?origin=$origen&destination=$destino&carId=$selectedCar&batteryPercentage=${sliderValue.toInt()}&apiKey=$keyApi');
 
                 if (response.statusCode == 200) {
-                  final Map<String, dynamic> responseData = jsonDecode(response.body);
-                  
-                  if (responseData.containsKey('distance')) {
-                    final ruta = responseData['points'];
-                    if (mounted) {
-                      setState(() {
-                        Navigator.pop(context, ruta);
-                      });
-                    }
-                  } else {
-                    if (mounted) {
-                      setState(() {
-                        mostrarPopup(context, 'No se ha podido obtener la ruta');
-                      });
-                    }
-                  }
+                  final Map<String, dynamic> routeData = jsonDecode(response.body);
+                  setState(() {
+                    Navigator.pop(context, routeData);
+                  });
                 } else {
                   if (mounted) {
                     setState(() {
-                      mostrarPopup(context, 'Error al conectar con el servidor');
+                      mostrarPopup(context, 'Error al calcular la ruta');
                     });
                   }
                 }
               },
-              child: const Text('Buscar Ruta'),
+              child: const Text('Crear Ruta'),
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:electrifind/models/car.dart';
+import 'package:electrifind/models/cars/car.dart';
 
 class SavedCar {
   int id;

@@ -1,5 +1,6 @@
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/main_car.dart';
+import 'package:electrifind/screens/bikes/main_bike.dart';
+import 'package:electrifind/screens/cars/main_car.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -92,9 +93,9 @@ class HomePage extends StatelessWidget {
                 splashColor: Colors.black26,
                 onTap: (){
                   Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const CarMainPage()),
-                      );
+                    context,
+                    MaterialPageRoute(builder: (context) => const CarMainPage()),
+                    );
                 },
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -118,7 +119,10 @@ class HomePage extends StatelessWidget {
               child: InkWell (
                 splashColor: Colors.black26,
                 onTap: (){
-                  
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const BikeMainPage()),
+                    );
                 },
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

@@ -30,7 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   GoogleSignInAccount? _currentUser;
   bool _isAuthorized = false; // has granted permissions?
-  final String _contactText = '';
+  //String _contactText = '';
 
   @override
   void initState() {

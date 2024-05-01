@@ -34,7 +34,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   GoogleSignInAccount? _currentUser;
   bool _isAuthorized = false; // has granted permissions?
-  final String _contactText = '';
+  //String _contactText = '';
 
   @override
   void initState() {
@@ -263,7 +263,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
     try {
       await _googleSignIn.signIn();
     } catch (error) {
-      print(error);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('An error occurred while signing in: $error'),
+          ),
+        );
+      }
     }
   }
 }

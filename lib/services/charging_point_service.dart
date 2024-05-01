@@ -1,33 +1,98 @@
 
 import 'dart:convert';
 
-import 'package:http/http.dart';
-
 import 'base_service.dart';
 
-import '../models/charging_point.dart';
+import '../models/cars/charging_point.dart';
+import '../models/cars/rating.dart';
 
 class ChargingPointService extends BaseService {
 
-  Future<ChargingPoint> getChargingPointInfo(id) async {
-    Response response = await super.getConditional('/charging_point/info/', 'id', id);
-
+  Future<ChargingPoint> getChargingPoint(id) async {
+    final response = await super.get('/charging_points/info/$id');
+    
     if (response.statusCode == 200) {
-      var jsonBody = jsonDecode(response.body);
-      return ChargingPoint.fromJson(jsonBody);
+      final responseBody = jsonDecode(response.body);
+      ChargingPoint chargingPoints = ChargingPoint.fromJson(responseBody);
+      return chargingPoints;
     } else {
-      throw Exception('Unable to load charging point data');
+      throw Exception('Unable to load charging point data${response.statusCode}');
     }
   }
 
-  Future<ChargingPoint> getChargingPointsLocations(id) async {
-    Response response = await super.get('/charging_point/all/');
-
+  Future<List<ChargingPoint>> getChargingPointsLocations() async {
+    final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
-      var jsonBody = jsonDecode(response.body);
-      return ChargingPoint.fromJson(jsonBody);
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
+      List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+      return chargingPoints;
     } else {
-      throw Exception('Unable to load charging point data');
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
     }
   }
+
+  Future<List<ChargingPoint>> getChargingPointsByLocation(double lat, double lang) async {
+    final response = await super.get('/charging_points/all/$lat/$lang/');
+    if (response.statusCode == 200) {
+      String responseBody = jsonDecode(response.body);
+      final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
+      List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+      return chargingPoints;
+    } else {
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
+    }
+  }
+
+  Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
+    final response = await super.get('/charging_points/fav_all/');
+    if (response.statusCode == 200) {
+      final responseBody = jsonDecode(response.body);
+      final parsed = (responseBody as List).cast<Map<String, dynamic>>();
+      List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
+      return chargingPoints;
+    } else {
+      throw Exception('Error fetching favourite charging points: ${response.statusCode}');
+    }
+  }
+
+  Future<void> saveFavouriteChargingPoint(int id) async {
+    final response = await super.post('/charging_points/fav_save/', {'chargingPoint_id': id.toString()});
+    if (response.statusCode != 201) {
+      throw Exception('Error saving favourite charging point: ${response.statusCode}');
+    }
+  }
+
+  Future<void> deleteFavouriteChargingPoint(int id) async {
+    final response = await super.post('/charging_points/fav_delete/', {'chargingPoint_id': id.toString()});
+    if (response.statusCode != 204) {
+      throw Exception('Error deleting favourite charging point: ${response.statusCode}');
+    }
+  }
+
+
+    Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
+
+    // Convert all non-string and nullable fields to string before sending
+    Map<String, String> body = {
+      'charging_point_id': evaluation.chargingPointId.toString(),
+      'rating': evaluation.rating.toString(),
+      'comment': evaluation.comment ?? '',
+      'picture_path': evaluation.picturePath ?? ''
+    };
+    final response = await super.post(
+      '/charging_points/evaluation/${evaluation.chargingPointId}/',
+      body
+    );
+
+    //print("POST request completed with status: ${response.statusCode}");
+
+    if (response.statusCode == 201) {
+      // Rating successfully posted
+
+    } else {
+      throw Exception('Error posting charging point evaluation: ${response.statusCode}');
+    }
+  } 
 }
+

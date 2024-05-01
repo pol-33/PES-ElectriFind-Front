@@ -91,7 +91,7 @@ class _SignInDemoState extends State<SignInDemo> {
         _contactText = 'People API gave a ${response.statusCode} '
             'response. Check logs for details.';
       });
-      print('People API ${response.statusCode} response: ${response.body}');
+      //print('People API ${response.statusCode} response: ${response.body}');
       return;
     }
     final Map<String, dynamic> data =
@@ -135,7 +135,13 @@ class _SignInDemoState extends State<SignInDemo> {
     try {
       await _googleSignIn.signIn();
     } catch (error) {
-      print(error);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('An error occurred while signing in: $error'),
+        ),
+      );
+      }
     }
   }
   // #enddocregion SignIn

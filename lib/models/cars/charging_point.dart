@@ -5,16 +5,15 @@ class ChargingPoint {
   final int stars;
   final String chargerType;
   final double price;
-  
-  String speed;
-  String connection;
-  double latitud;
-  double longitud;
-  String adress;
-  int kw;
-  String provinence;
-  String municipi;
-  String muncode;
+  final String speed;
+  final String connection;
+  final double latitud;
+  final double longitud;
+  final String address;
+  final int kw;
+  final String provinence;
+  final String municipi;
+  final String muncode;
 
   ChargingPoint({
     required this.id,
@@ -27,7 +26,7 @@ class ChargingPoint {
     required this.connection,
     required this.latitud,
     required this.longitud,
-    required this.adress,
+    required this.address,
     required this.kw,
     required this.provinence,
     required this.municipi,
@@ -37,13 +36,13 @@ class ChargingPoint {
   int get getId => id;
 
   static ChargingPoint fromJson(dynamic json) {
-    int id = json['id'] ?? 0;
-    String adress = json['adreca'] ?? '';
+    int id = json['chargintPoint_id'] is String ? int.tryParse(json['chargingPoint_id']) ?? 0 : json['chargingPoint_id'];
+    String address = json['adreca'] ?? '';
     String speed = json['tipus_velocitat'] ?? '';
     String connection = json['connexio'] ?? '';
     double latitud = json['latitud']?.toDouble() ?? 0.0;
     double longitud = json['longitud']?.toDouble() ?? 0.0;
-    int kw = json['kw'] ?? 0;
+    int kw = json['kw'] is int ? json['kw'] : 0;
     String provinence = json['provinence'] ?? '';
     String municipi = json['municipi'] ?? '';
     String muncode = json['muncode'] ?? '';
@@ -51,14 +50,14 @@ class ChargingPoint {
       id: id,
       isVisible: true,
       direction: '',
-      stars: 0,
+      stars: 4,
       chargerType: '',
-      price: 0.0,
+      price: 30.5,
       speed: speed,
       connection: connection,
       latitud: latitud,
       longitud: longitud,
-      adress: adress,
+      address: address,
       kw: kw,
       provinence: provinence,
       municipi: municipi,
