@@ -61,8 +61,6 @@ class MyApp extends StatelessWidget {
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.title});
   final String title;
-  
-  get userObject => null;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +73,7 @@ class HomePage extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => ProfileScreen(),),
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
               );
           },
           ),

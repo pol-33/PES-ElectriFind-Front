@@ -34,7 +34,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   GoogleSignInAccount? _currentUser;
   bool _isAuthorized = false; // has granted permissions?
-  final String _contactText = '';
+  String _contactText = '';
 
   @override
   void initState() {
@@ -56,7 +56,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // can call the REST API.
       if (isAuthorized) {
         //unawaited(_handleGetContact(account!));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  MyApp()));
       }
     });
 
@@ -138,7 +138,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               TextFormField(
                 controller: _emailController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.mail),
                   labelText: "E-Mail",
@@ -149,7 +149,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 10),
               TextFormField(
                 controller: _usernameController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.person_outline_outlined),
                   labelText: "Usuari",
@@ -161,7 +161,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               TextFormField(
                 controller: _passwordController,
                 obscureText: true,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.fingerprint),
                   labelText: "Contrassenya",
@@ -178,7 +178,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               TextFormField(
                 controller: _repeatpasswordController,
                 obscureText: true,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.fingerprint),
                   labelText: "Repeteix Contrassenya",
