@@ -65,20 +65,13 @@ class BikeMapPageState extends State<BikeMapPage> {
             markerId: MarkerId(bikeStations[i].stationId.toString()),
             position: LatLng(bikeStations[i].latitud, bikeStations[i].longitud),
             icon: icon,
-            onTap: () async {
-              BikeStation bikeStation = await _getBikeStation(bikeStations[i].stationId);
-              if (mounted) {
-                _showBikeStationComponent(context, bikeStation);
-              }
+            onTap: () {
+              _showBikeStationComponent(context, bikeStations[i]);
             },
           ),
         );
       }
     });
-  }
-
-  Future<BikeStation> _getBikeStation(int id) async {
-    return await BikeStationService().getBikeStation(id);
   }
 
   _fetchFavouriteBikeStations() async {
