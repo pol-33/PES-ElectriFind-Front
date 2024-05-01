@@ -92,7 +92,7 @@ Widget buildUserInfo(User user) {
             ],
           ),
         ),
-        
+         
         const SizedBox(height: 20,),
         SizedBox(
           width: 200,
