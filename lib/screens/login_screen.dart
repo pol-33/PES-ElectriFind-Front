@@ -1,5 +1,6 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/screens/merda.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
@@ -29,7 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   GoogleSignInAccount? _currentUser;
   bool _isAuthorized = false; // has granted permissions?
-  String _contactText = '';
+  final String _contactText = '';
 
   @override
   void initState() {
@@ -51,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // can call the REST API.
       if (isAuthorized) {
         //unawaited(_handleGetContact(account!));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  ProfileScreen()));
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const ProfileScreen()));
       }
     });
 
@@ -119,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     TextFormField(
                       controller: _emailController,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
                         labelText: "E-Mail",
@@ -135,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: true,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Contrassenya",
@@ -151,7 +152,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){}, child: const Text("T'has oblidat de la contrassenya?")),),
+                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const Merda()),
+                      );}, child: const Text("T'has oblidat de la contrassenya?")),),
                     
                     const SizedBox(height: 55),
                     //const TextButton(onPressed: (){}, child: Text("T'has oblidat de la contrassenya?", style: TextStyle(color: Colors.white),)),

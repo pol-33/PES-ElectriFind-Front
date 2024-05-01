@@ -1,17 +1,10 @@
-import 'dart:convert';
 
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/edit_password.dart';
-import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
-import 'package:electrifind/screens/signup_screen.dart';
-import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 
 import '../models/user.dart';
 
@@ -154,9 +147,9 @@ class EditScreenState extends State<EditScreen> {
                 ],
               ),
               const SizedBox(height: 10,),
-              Text(user.name, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
+              Text(user.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
               const SizedBox(height: 10,),
-              Text(user.email, style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+              Text(user.email, style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
               const SizedBox(height: 20,),
               const SizedBox(height: 10,),
               const Divider(color: Colors.black,),

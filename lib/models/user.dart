@@ -4,14 +4,14 @@ class User {
   String email;
   String name;
   String password;
-  //int punts;
+  int punts;
 
   User({
     required this.id,
     required this.email,
     required this.name,
     required this.password,
-    //required this.punts
+    required this.punts
   });
 
  
@@ -21,13 +21,13 @@ class User {
     String email = json['email'];
     String name = json['name'];
     String password = json['password'];
-    //int punts = json['punts'];
+    int punts = json['punts'];
     return User(
       id: id,
       email: email,
       name: name,
       password: password,
-      //punts: punts,
+      punts: punts,
     );
   }
 }

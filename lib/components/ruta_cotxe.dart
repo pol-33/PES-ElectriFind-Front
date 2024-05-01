@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../models/saved_car.dart';
 import '../services/car_service.dart';
-import 'edit_car_dialog.dart';
 
 class RutaCotxe extends StatelessWidget {
   final List<SavedCar> savedCars;
@@ -80,7 +79,7 @@ class RutaCotxe extends StatelessWidget {
       ),
       SizedBox(width: 12),
       Text(
-        "5 min",
+        "C/Pedret 33, Girona",
         style: TextStyle(
           color: Colors.white,
           fontSize: 18,
@@ -90,73 +89,7 @@ class RutaCotxe extends StatelessWidget {
     ],
   ),
 ),
-      SizedBox(height: 15),
-    Padding(
-  padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-  child: Row(
-    children: [
-      SizedBox(width: 10),
-      Image(
-        image: AssetImage(puntBici),
-        height: 35, 
-      ),
-      SizedBox(width: 12),
-      Text(
-        "C/Enrique Granados 34",
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ],
-  ),
-),
-      SizedBox(height: 15),
       
-      Padding(
-  padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-  child: Row(
-    children: [
-      SizedBox(width: 10),
-      Image(
-        image: AssetImage(puntBici),
-        height: 35, // Establece la altura deseada de la imagen en pixels
-      ),
-      SizedBox(width: 12),
-      Text(
-        "C/Escoles Pies 52",
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ],
-  ),
-),
-      SizedBox(height: 15),
-      Padding(
-        padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-        child: Row(
-          children: [
-            SizedBox(width: 10),
-            Image(
-              image: AssetImage(caminar),
-              height: 30, // Establece la altura deseada de la imagen en pixels
-            ),
-            SizedBox(width: 12),
-            Text(
-              "8 min",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-),
       SizedBox(height: 45),
         ],
       ),

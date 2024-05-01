@@ -1,17 +1,11 @@
-import 'dart:convert';
 
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/edit_screen.dart';
-import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
-import 'package:electrifind/screens/signup_screen.dart';
-import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart' as http;
 
 import '../models/user.dart';
 
@@ -140,7 +134,7 @@ class EditPasswordState extends State<EditPassword> {
                     TextFormField(
                       obscureText: true,
                       controller: _actualpasswordController,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
                         labelText: "Contrassenya actual",
@@ -156,7 +150,7 @@ class EditPasswordState extends State<EditPassword> {
                     TextFormField(
                       controller: _newpasswordController,
                       obscureText: true,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Nova contrassenya",
@@ -177,7 +171,7 @@ class EditPasswordState extends State<EditPassword> {
                     TextFormField(
                       controller: _repeatpasswordController,
                       obscureText: true,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
                         labelText: "Repeteix contrassenya",
