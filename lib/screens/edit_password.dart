@@ -1,7 +1,7 @@
 
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/edit_screen.dart';
+import 'package:electrifind/screens/cars/edit_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:electrifind/services/user_service.dart';

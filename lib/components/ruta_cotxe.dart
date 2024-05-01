@@ -2,7 +2,7 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:flutter/material.dart';
 
-import '../models/saved_car.dart';
+import '../models/cars/saved_car.dart';
 import '../services/car_service.dart';
 
 class RutaCotxe extends StatelessWidget {
