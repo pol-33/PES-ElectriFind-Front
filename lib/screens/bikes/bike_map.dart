@@ -184,7 +184,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   void showRouteScreen(BuildContext context) async {
     final routeData = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const SearchScreenBikes()),
+      MaterialPageRoute(builder: (context) => SearchScreenBikes(destino: destination)),
     );
     if (routeData != null) {
         setState((){
