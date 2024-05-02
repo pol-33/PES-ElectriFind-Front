@@ -152,9 +152,11 @@ class CarMapPageState extends State<CarMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
+        if(!destinationSelected){
         _controller.animateCamera(
           CameraUpdate.newCameraPosition(_initialCameraPosition),
         );
+        }
       }
     });
   }
@@ -173,7 +175,7 @@ class CarMapPageState extends State<CarMapPage> {
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
-        zoom: 14.0,
+        zoom: 17.0,
       );
 
       _controller.animateCamera(
@@ -181,9 +183,15 @@ class CarMapPageState extends State<CarMapPage> {
       );
 
       List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
-      setState(() {
-        _markers.clear();
-        _createMarkers(puntsPropers);
+      setState(() async{
+        await _createMarkers(puntsPropers);
+        _markers.add(
+          Marker(
+            markerId: MarkerId(destination),
+            position: LatLng(location['lat'], location['lng']),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          ),
+        );
       });
     }
   }
