@@ -12,7 +12,8 @@ class ChargingPointService extends BaseService {
     final response = await super.get('/charging_points/info/$id');
     
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       ChargingPoint chargingPoints = ChargingPoint.fromJson(responseBody);
       return chargingPoints;
     } else {
@@ -23,7 +24,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
     final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
@@ -35,7 +37,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getChargingPointsByLocation(double lat, double lang) async {
     final response = await super.get('/charging_points/all/$lat/$lang/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
@@ -47,7 +50,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
     final response = await super.get('/charging_points/fav_all/');
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
