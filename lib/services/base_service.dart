@@ -75,4 +75,22 @@ class BaseService {
 
     }
   }
+
+  Future<http.Response> getConditional(String endpoint, String a, String b) async {
+    try {
+      String uri = _baseUrl + endpoint;
+      String token = await SessionService.getAuthToken();
+      return await http.get(
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+          a : b,
+        },
+      );
+    // ignore: unused_catch_clause
+    } on Exception catch (e) {
+      throw Exception('Network Error: $e');
+    }
+  }
 }

@@ -94,5 +94,34 @@ class ChargingPointService extends BaseService {
       throw Exception('Error posting charging point evaluation: ${response.statusCode}');
     }
   } 
+
+  Future<double> getAverageRating(int chargingPointId) async {
+  final response = await super.get('/charging_points/average_rating/$chargingPointId');
+  
+  if (response.statusCode == 200) {
+    final jsonResponse = jsonDecode(response.body);
+    final averageRating = jsonResponse['average_rating'];
+    if (averageRating is num) {
+      return averageRating.toDouble(); // Convert to double if it's a number
+    } else {
+      throw Exception('Average rating is not a number');
+    }
+  } else {
+    throw Exception('Error fetching average rating: ${response.statusCode}');
+  }
+}
+
+
+  Future<List<ChargingPointEvaluation>> getChargingPointEvaluations(int chargingPointId) async {
+    final response = await super.get('/charging_points/evaluations/$chargingPointId');
+    
+    if (response.statusCode == 200) {
+      final List<dynamic> jsonResponse = jsonDecode(response.body);
+      List<ChargingPointEvaluation> evaluations = jsonResponse.map((json) => ChargingPointEvaluation.fromJson(json)).toList();
+      return evaluations;
+    } else {
+      throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
+    }
+  }  
 }
 

@@ -2,10 +2,11 @@ import 'package:electrifind/components/cars/new_rating.dart';
 import 'package:flutter/material.dart';
 
 import '/services/charging_point_service.dart';
+import 'package:electrifind/screens/cars/ratings_screen.dart';
 
 class ChargingPointComponent extends StatefulWidget {
   const ChargingPointComponent({
-    super.key,
+    super.key, 
     required this.id,
     required this.isVisible,
     required this.isFavorite,
@@ -13,7 +14,8 @@ class ChargingPointComponent extends StatefulWidget {
     required this.stars,
     required this.chargerType,
     required this.price,
-  });
+  }); 
+
 
   final int id;
   final bool isVisible;
@@ -98,7 +100,32 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Stars(num: widget.stars), //ToDo: Stars Icons Widget (5*stars plus color)
+                          Row(
+                            children: [
+                              Stars(num: widget.stars), // Stars widget that displays the number of stars
+                              const SizedBox(width: 10),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context, 
+                                    MaterialPageRoute(builder: (context) => RatingsScreen(chargerId: widget.id, chargerdirection: widget.direction)),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white, // Text color
+                                  backgroundColor: Colors.transparent, // Button background color
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                                  minimumSize: Size(70, 24), // Set minimum size (Width x Height)
+                                  shape: RoundedRectangleBorder( // Defines the shape of the button
+                                  borderRadius: BorderRadius.circular(8.0), // Optional: Set border radius if needed
+                                  side: BorderSide(color: Colors.white), // Border color and style
+                                ),
+                                ),
+                                child: const Text("See ratings"),
+                              ),
+                            ],
+                          ),
+
                           Text(widget.direction, style: const TextStyle(color: Colors.white)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
@@ -106,7 +133,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                               TextButton(
                                 onPressed: () {},
                                 style: const ButtonStyle(
-                                  backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
+                                  backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF3CE3AA)),
                                 ),
                                 child: const Text(
                                   "Book the charger",
@@ -117,7 +144,6 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                 onPressed: () {
                                   showDialog(
                                     context: context,
-                                    
                                     builder: (BuildContext context) {
                                       return AlertDialog(
                                         backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
@@ -198,6 +224,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
     );
   }
 }
+
 
 class Stars extends StatelessWidget {
   const Stars({super.key, required this.num});

@@ -1,10 +1,14 @@
 import 'package:electrifind/models/cars/rating.dart';
+import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:electrifind/constants/colors.dart';
+import 'package:electrifind/services/user_service.dart';
+
 
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';
+import 'package:electrifind/models/cars/charging_point.dart';
 
 
 class NewRating extends StatefulWidget {
@@ -29,6 +33,7 @@ class _NewRatingState extends State<NewRating> {
 
   void _submitRating() async {
     try {
+
       // Assuming ChargingPointEvaluation requires a chargingPointId, rating, and comment
       final evaluation = ChargingPointEvaluation(
         chargingPointId: widget.chargerId, // Example ID, replace with actual ID needed
