@@ -307,6 +307,29 @@ class CarMapPageState extends State<CarMapPage> {
             markers: _markers,
           ),
           Positioned(
+            top: MediaQuery.of(context).size.height * 0.11, // 11% from the top
+            left: MediaQuery.of(context).size.width * 0.66, // 70% from the left
+            right: MediaQuery.of(context).size.width * 0.03, // 3% from the right
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(300, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
+              onPressed: () {
+                _showFiltersDialog(context);
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.filter_alt, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
+            ),
+          ),
+          Positioned(
             top: 30,
             left: 10,
             right: 10,
@@ -402,6 +425,10 @@ class CarMapPageState extends State<CarMapPage> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
+  }
+  
+  void _showFiltersDialog(BuildContext context) {
+
   }
 }
 
