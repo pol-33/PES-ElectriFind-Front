@@ -21,7 +21,6 @@ class SearchScreenState extends State<SearchScreen> {
   double sliderValue = 10;
   int selectedCar = 0;
   final TextEditingController origenController = TextEditingController();
-  final TextEditingController destinoController = TextEditingController();
 
   void selectCar(int carId) {
     setState(() {
@@ -42,7 +41,6 @@ class SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     origenController.dispose();
-    destinoController.dispose();
     super.dispose();
   }
 
