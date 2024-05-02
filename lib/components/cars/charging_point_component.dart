@@ -90,7 +90,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                     const Padding(
                       padding: EdgeInsets.all(5),
                       child: Icon(
-                        Icons.charging_station,
+                        Icons.ev_station,
                         size: 50,
                         color: Colors.white,
                       ),

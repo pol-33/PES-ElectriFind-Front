@@ -11,7 +11,8 @@ class BikeStationService extends BaseService {
     final response = await super.get('/bike_stations/info/$id');
     
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       BikeStation bikeStations = BikeStation.fromJson(responseBody);
       return bikeStations;
     } else {
@@ -22,7 +23,8 @@ class BikeStationService extends BaseService {
   Future<List<BikeStation>> getBikeStationsLocations() async {
     final response = await super.get('/bike_stations/all/');
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<BikeStation> bikeStations = parsed.map<BikeStation>((json) => BikeStation.fromJson(json)).toList();
       return bikeStations;
@@ -34,7 +36,8 @@ class BikeStationService extends BaseService {
   Future<List<BikeStation>> getBikeStationsByLocation(double lat, double lang) async {
     final response = await super.get('/bike_stations/all/$lat/$lang/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
       List<BikeStation> bikeStations = parsed.map<BikeStation>((json) => BikeStation.fromJson(json)).toList();
       return bikeStations;
@@ -46,7 +49,8 @@ class BikeStationService extends BaseService {
   Future<List<BikeStation>> getFavouriteBikeStations() async {
     final response = await super.get('/bike_stations/fav_all/');
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<BikeStation> bikeStations = parsed.map<BikeStation>((json) => BikeStation.fromJson(json)).toList();
       return bikeStations;
