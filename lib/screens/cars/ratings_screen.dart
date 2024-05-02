@@ -1,6 +1,6 @@
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:flutter/material.dart';
-import 'package:electrifind/models/cars/charging_point_info.dart'; // Import the ChargingPointInfo model
+import 'package:electrifind/models/cars/charging_point.dart'; // Import the ChargingPointInfo model
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
 
