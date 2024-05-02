@@ -149,9 +149,11 @@ class BikeMapPageState extends State<BikeMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
+        if(!destinationSelected){
         _controller.animateCamera(
           CameraUpdate.newCameraPosition(_initialCameraPosition),
         );
+        }
       }
     });
   }
@@ -170,13 +172,20 @@ class BikeMapPageState extends State<BikeMapPage> {
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
-        zoom: 14.0,
+        zoom: 17.0,
       );
 
       _controller.animateCamera(
         CameraUpdate.newCameraPosition(cameraPosition),
       );
       setState(() {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(destination),
+            position: LatLng(location['lat'], location['lng']),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          ),
+        );
       });
     }
   }
@@ -396,7 +405,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 25.0),
         child: FloatingActionButton(
-          onPressed: _setMapLocation,
+          onPressed:_setMapLocation,
           child: const Icon(Icons.location_on),
         ),
       ),
