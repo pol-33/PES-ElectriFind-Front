@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
@@ -428,7 +429,11 @@ class CarMapPageState extends State<CarMapPage> {
   }
   
   void _showFiltersDialog(BuildContext context) {
-
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return const ChargingPointsFilterMenu();
+      },
+    );
   }
 }
-
