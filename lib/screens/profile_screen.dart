@@ -1,12 +1,15 @@
 
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
+import 'package:electrifind/screens/login_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 
+
 import '../models/user.dart';
+import '../services/authentication_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -62,6 +65,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<void> _googleSignOut() async { 
+    await _googleSignOut();
+  }
+
   Widget buildUserInfo(User user) {
     return Container(
       padding: const EdgeInsets.all(30),
@@ -92,7 +99,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: const Text("Edit Profile"),
             ),
-          ),
+          ),              
+          const SizedBox(height: 30,),
+          const Divider(),
+          const SizedBox(height: 10,),
+
+          ElevatedButton(
+            onPressed: () {
+
+              UserService().deleteUserCars().then((_) {
+                UserService().deleteUser(user.email).then((_) {
+                  
+                });
+              });
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen())
+                  );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red, // Change the color as needed
+              side: BorderSide.none,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text("Delete Account"),
+           ),
           const SizedBox(height: 30,),
           const Divider(),
           const SizedBox(height: 10,),
@@ -194,7 +225,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.logout, color: altreTurquesa,),
+              child: GestureDetector(
+                onTap: () {
+                  AuthenticationService authService = AuthenticationService();
+                  _googleSignOut();
+                  authService.logoutUser();
+                  
+                  Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  );
+                },
+                child: const Icon(Icons.logout, color: altreTurquesa,),
+              )
+              
             ),
             title: const Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
             trailing:  Container(
