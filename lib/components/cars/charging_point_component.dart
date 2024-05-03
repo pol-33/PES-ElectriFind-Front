@@ -73,13 +73,15 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                padding: const EdgeInsets.all(0),
-                onPressed: () {
-                  //widget.isVisible = false;
-                  setState(() {});
-                },
-                icon: const Icon(Icons.drag_handle),
+              Expanded(
+                child: IconButton(
+                  padding: const EdgeInsets.all(0),
+                  onPressed: () {
+                    //widget.isVisible = false;
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.drag_handle),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.all(8),
@@ -184,58 +186,60 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(12.0),
-                decoration: const BoxDecoration(
-                  color: Color.fromRGBO(30, 30, 30, 1),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(15.0),
-                    topRight: Radius.circular(15.0),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12.0),
+                  decoration: const BoxDecoration(
+                    color: Color.fromRGBO(30, 30, 30, 1),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(15.0),
+                      topRight: Radius.circular(15.0),
+                    ),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    const Text(
-                      "Charger characteristics:",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
-                        Flexible(
-                          child: Column(
-                            children: [
-                              Text(
-                                "Power: ${widget.kw} kW",
-                                style: const TextStyle(color: Colors.white),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                "Type: ${widget.chargerType}",
-                                style: const TextStyle(color: Colors.white),
-                                overflow: TextOverflow.clip,
-                              ),
-                            ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      const Text(
+                        "Charger characteristics:",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
+                          Flexible(
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Power: ${widget.kw} kW",
+                                  style: const TextStyle(color: Colors.white),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  "Type: ${widget.chargerType}",
+                                  style: const TextStyle(color: Colors.white),
+                                  overflow: TextOverflow.clip,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            "${widget.price} €/kWh",
-                            style: const TextStyle(color: Colors.white),
-                            overflow: TextOverflow.ellipsis,
+                          Flexible(
+                            child: Text(
+                              "${widget.price} €/kWh",
+                              style: const TextStyle(color: Colors.white),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          padding: const EdgeInsets.all(5),
-                          onPressed: () {},
-                          icon: const Icon(Icons.info, color: Colors.white, size: 45,),
-                        ),
-                      ],
-                    ),
-                  ],
+                          IconButton(
+                            padding: const EdgeInsets.all(5),
+                            onPressed: () {},
+                            icon: const Icon(Icons.info, color: Colors.white, size: 45,),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
