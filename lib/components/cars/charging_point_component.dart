@@ -176,18 +176,21 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                 ),
                               ),
                               TextButton(
-                                onPressed: () {
-                                  showDialog(
+                                onPressed: () async {
+                                  await showDialog(
                                     context: context,
                                     builder: (BuildContext context) {
                                       return AlertDialog(
                                         backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
                                         content:  SingleChildScrollView(
                                           child: NewRating(chargerId: widget.id),
-                                          ),
+                                        ),
                                       );
                                     },
                                   );
+
+                                  // Call _fetchData after the dialog is closed to update ratings
+                                  await _fetchData();
                                 },
                                 style: ButtonStyle(
                                   backgroundColor: MaterialStateProperty.all(Color(0xFF2B7259)),
@@ -317,6 +320,5 @@ int calculateAverageRating(List<ChargingPointEvaluation> evaluations) {
 
     // Calculate the average rating
     int averageRating = (totalRatingSum / evaluations.length).round();
-    print(averageRating);
     return averageRating;
 }
