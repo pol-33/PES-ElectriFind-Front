@@ -432,8 +432,15 @@ class CarMapPageState extends State<CarMapPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return const ChargingPointsFilterMenu();
+        return ChargingPointsFilterMenu(
+          onFilter: getFilteredChargingPointsLocations,
+        );
       },
     );
+  }
+
+  getFilteredChargingPointsLocations(int minKW, int maxKW) {
+    List<ChargingPoint> filteredChargingPoints = _chargingPoints.where((chargingPoint) => chargingPoint.kw >= minKW && chargingPoint.kw <= maxKW).toList();
+    _createMarkers(filteredChargingPoints);
   }
 }

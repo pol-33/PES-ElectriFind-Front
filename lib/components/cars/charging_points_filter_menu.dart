@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:electrifind/services/charging_point_service.dart';
 
 class ChargingPointsFilterMenu extends StatefulWidget {
-  const ChargingPointsFilterMenu({super.key});
+  final Function(int, int) onFilter;
+
+  const ChargingPointsFilterMenu({Key? key, required this.onFilter}) : super(key: key);
 
   @override
   ChargingPointsFilterMenuState createState() => ChargingPointsFilterMenuState();
@@ -73,8 +76,8 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
           onPressed: () {
             if (formKey.currentState!.validate()) {
               formKey.currentState?.save();
-              // Use minKW and maxKW to filter chargers
               int minKW = int.parse(minKWController.text);
+              widget.onFilter(minKW, maxKW);
               Navigator.of(context).pop();
             }
           },
