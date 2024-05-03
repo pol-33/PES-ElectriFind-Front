@@ -439,8 +439,9 @@ class CarMapPageState extends State<CarMapPage> {
     );
   }
 
-  getFilteredChargingPointsLocations(int minKW, int maxKW) {
+  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars) {
     List<ChargingPoint> filteredChargingPoints = _chargingPoints.where((chargingPoint) => chargingPoint.kw >= minKW && chargingPoint.kw <= maxKW).toList();
+    filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.stars >= stars).toList();
     _createMarkers(filteredChargingPoints);
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 class ChargingPoint {
   final int id;
   final bool isVisible;
@@ -50,7 +52,7 @@ class ChargingPoint {
       id: id,
       isVisible: true,
       direction: '',
-      stars: 4,
+      stars: Random().nextInt(5) + 1,
       chargerType: '',
       price: 30.5,
       speed: speed,
