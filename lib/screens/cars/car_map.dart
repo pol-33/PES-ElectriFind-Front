@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,11 @@ class CarMapPageState extends State<CarMapPage> {
   bool routeCreated = false;
   bool destinationSelected = false;
   String destination = '';
+
+  int filterPreviousMinKW = 0;
+  int filterPreviousMaxKW = 500;
+  int filterPreviousStars = 0;
+  String? filterPreviousChargerType;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -96,6 +102,7 @@ class CarMapPageState extends State<CarMapPage> {
           stars: chargingPoint.stars, 
           chargerType: chargingPoint.chargerType, 
           price: chargingPoint.price,
+          kw: chargingPoint.kw,
         );
       },
     ).then((_) async {
@@ -152,9 +159,11 @@ class CarMapPageState extends State<CarMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
+        if(!destinationSelected){
         _controller.animateCamera(
           CameraUpdate.newCameraPosition(_initialCameraPosition),
         );
+        }
       }
     });
   }
@@ -173,7 +182,7 @@ class CarMapPageState extends State<CarMapPage> {
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
-        zoom: 14.0,
+        zoom: 17.0,
       );
 
       _controller.animateCamera(
@@ -181,9 +190,15 @@ class CarMapPageState extends State<CarMapPage> {
       );
 
       List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
-      setState(() {
-        _markers.clear();
-        _createMarkers(puntsPropers);
+      setState(() async{
+        await _createMarkers(puntsPropers);
+        _markers.add(
+          Marker(
+            markerId: MarkerId(destination),
+            position: LatLng(location['lat'], location['lng']),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          ),
+        );
       });
     }
   }
@@ -299,6 +314,29 @@ class CarMapPageState extends State<CarMapPage> {
             markers: _markers,
           ),
           Positioned(
+            top: MediaQuery.of(context).size.height * 0.11, // 11% from the top
+            left: MediaQuery.of(context).size.width * 0.66, // 70% from the left
+            right: MediaQuery.of(context).size.width * 0.03, // 3% from the right
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(300, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
+              onPressed: () {
+                _showFiltersDialog(context);
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.filter_alt, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
+            ),
+          ),
+          Positioned(
             top: 30,
             left: 10,
             right: 10,
@@ -395,5 +433,40 @@ class CarMapPageState extends State<CarMapPage> {
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
-}
+  
+  void _showFiltersDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return ChargingPointsFilterMenu(
+          onFilter: getFilteredChargingPointsLocations,
+          minKW: filterPreviousMinKW,
+          maxKW: filterPreviousMaxKW,
+          stars: filterPreviousStars,
+          chargerType: filterPreviousChargerType,
+        );
+      },
+    );
+  }
 
+  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars, String? chargerType) {
+    List<ChargingPoint> filteredChargingPoints = _chargingPoints.where((chargingPoint) => chargingPoint.kw >= minKW && chargingPoint.kw <= maxKW).toList();
+    filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.stars >= stars).toList();
+    if (chargerType != null) {
+      filteredChargingPoints = filteredChargingPoints.where((chargingPoint) {
+        // Normalize the charger types
+        String normalizedChargerType = chargerType.toLowerCase().trim();
+        String normalizedChargingPointChargerType = chargingPoint.chargerType.toLowerCase().trim();
+
+        // Check if the normalized charger type is contained in the normalized charging point charger type
+        return normalizedChargingPointChargerType.contains(normalizedChargerType);
+      }).toList();
+    }
+    _createMarkers(filteredChargingPoints);
+
+    filterPreviousMinKW = minKW;
+    filterPreviousMaxKW = maxKW;
+    filterPreviousStars = stars;
+    filterPreviousChargerType = chargerType;
+  }
+}

@@ -85,7 +85,7 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                     const Padding(
                       padding: EdgeInsets.all(5),
                       child: Icon(
-                        Icons.electrical_services,
+                        Icons.pedal_bike,
                         size: 50,
                         color: Colors.white,
                       ),
@@ -150,9 +150,9 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
+                        const Icon(Icons.charging_station, color: Colors.white, size: 50,),
                         Text(
-                          "${widget.capacity} bicis disponibles",
+                          "${widget.capacity} slots de bicis disponibles",
                           style: const TextStyle(color: Colors.white),
                         ),
                         IconButton(

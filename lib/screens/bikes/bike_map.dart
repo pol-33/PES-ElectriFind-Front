@@ -22,7 +22,7 @@ class BikeMapPage extends StatefulWidget {
 class BikeMapPageState extends State<BikeMapPage> {
   String _mapStyleString = '';
   List<BikeStation> _bikeStations = [];
-  final Set<Marker> _markers = {};
+  Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<BikeStation> _favouriteBikeStations = [];
 
@@ -149,9 +149,11 @@ class BikeMapPageState extends State<BikeMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
+        if(!destinationSelected){
         _controller.animateCamera(
           CameraUpdate.newCameraPosition(_initialCameraPosition),
         );
+        }
       }
     });
   }
@@ -170,13 +172,20 @@ class BikeMapPageState extends State<BikeMapPage> {
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
-        zoom: 14.0,
+        zoom: 17.0,
       );
 
       _controller.animateCamera(
         CameraUpdate.newCameraPosition(cameraPosition),
       );
       setState(() {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(destination),
+            position: LatLng(location['lat'], location['lng']),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          ),
+        );
       });
     }
   }
@@ -184,7 +193,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   void showRouteScreen(BuildContext context) async {
     final routeData = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const SearchScreenBikes()),
+      MaterialPageRoute(builder: (context) => SearchScreenBikes(destino: destination)),
     );
     if (routeData != null) {
         setState((){
@@ -202,7 +211,12 @@ class BikeMapPageState extends State<BikeMapPage> {
         String mode = routesData[key]['mode'];
         Color c = mode == 'walking' ? Colors.red : Colors.blue;
         List<dynamic> route = routesData[key]['points'];
-        _drawRoute(route, c);
+
+        if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
+          BikeStation origin = BikeStation.fromJson(routesData['origin_station']);
+          BikeStation destination = BikeStation.fromJson(routesData['destination_station']);
+          _drawRoute(route, c, origin, destination);
+        }
       }
     }
 
@@ -214,8 +228,37 @@ class BikeMapPageState extends State<BikeMapPage> {
     }
   }
 
-  void _drawRoute(List route, Color c) {
+  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination) async {
     List<LatLng> points = _extractPointsFromRoute(route);
+    final markerGenerator = MarkerGenerator(90);
+    _markers = {
+      Marker(
+        markerId: MarkerId(origin.stationId.toString()),
+        position: LatLng(origin.latitud, origin.longitud),
+        icon: await markerGenerator.createBitmapDescriptorFromIconData(
+          Icons.electric_bike,  // Replace with your icon
+          Colors.white,  // Replace with your icon color
+          Color(0xFF00FF11),  // Replace with your circle color
+          const Color(0xFF006493),  // Replace with your background color
+        ),
+        onTap: () {
+          _showBikeStationComponent(context, origin);
+        },
+      ),
+      Marker(
+        markerId: MarkerId(destination.stationId.toString()),
+        position: LatLng(destination.latitud, destination.longitud),
+        icon: await markerGenerator.createBitmapDescriptorFromIconData(
+          Icons.electric_bike,  // Replace with your icon
+          Colors.white,  // Replace with your icon color
+          Color(0xFFFF0D00),  // Replace with your circle color
+          const Color(0xFF006493),  // Replace with your background color
+        ),
+        onTap:() {
+          _showBikeStationComponent(context, destination);
+        },
+      ),
+    };
 
     setState(() {
       _polylines.add(Polyline(
@@ -362,7 +405,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 25.0),
         child: FloatingActionButton(
-          onPressed: _setMapLocation,
+          onPressed:_setMapLocation,
           child: const Icon(Icons.location_on),
         ),
       ),

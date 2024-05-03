@@ -12,7 +12,8 @@ class ChargingPointService extends BaseService {
     final response = await super.get('/charging_points/info/$id');
     
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       ChargingPoint chargingPoints = ChargingPoint.fromJson(responseBody);
       return chargingPoints;
     } else {
@@ -23,7 +24,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
     final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
@@ -35,7 +37,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getChargingPointsByLocation(double lat, double lang) async {
     final response = await super.get('/charging_points/all/$lat/$lang/');
     if (response.statusCode == 200) {
-      String responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (jsonDecode(responseBody) as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
@@ -47,7 +50,8 @@ class ChargingPointService extends BaseService {
   Future<List<ChargingPoint>> getFavouriteChargingPoints() async {
     final response = await super.get('/charging_points/fav_all/');
     if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
       final parsed = (responseBody as List).cast<Map<String, dynamic>>();
       List<ChargingPoint> chargingPoints = parsed.map<ChargingPoint>((json) => ChargingPoint.fromJson(json)).toList();
       return chargingPoints;
@@ -57,14 +61,14 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> saveFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_save/', {'chargingPoint_id': id.toString()});
+    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_delete/', {'chargingPoint_id': id.toString()});
+    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -120,6 +124,7 @@ class ChargingPointService extends BaseService {
     } else {
       throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
     }
+
   }  
 
   Future<String?> getUserName(int chargingPointId) async {
@@ -145,6 +150,22 @@ class ChargingPointService extends BaseService {
     print('Error: ${response.statusCode}');
   }
 }
+
+
+ 
+
+  Future<List<String>> getChargerTypes() async {
+    final response = await super.get('/charging_points/types/');
+    if (response.statusCode == 200) {
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
+      final parsed = responseBody as List<dynamic>;
+      List<String> chargingPointTypes = parsed.cast<String>();
+      return chargingPointTypes;
+    } else {
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
+    }
+  }
 
 }
 

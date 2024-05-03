@@ -1,3 +1,5 @@
+import 'dart:math';
+
 class ChargingPoint {
   final int id;
   final bool isVisible;
@@ -36,7 +38,7 @@ class ChargingPoint {
   int get getId => id;
 
   static ChargingPoint fromJson(dynamic json) {
-    int id = json['chargintPoint_id'] is String ? int.tryParse(json['chargingPoint_id']) ?? 0 : json['chargingPoint_id'];
+    int id = json['chargint_point_id'] is String ? int.tryParse(json['charging_point_id']) ?? 0 : json['charging_point_id'];
     String address = json['adreca'] ?? '';
     String speed = json['tipus_velocitat'] ?? '';
     String connection = json['connexio'] ?? '';
@@ -46,12 +48,13 @@ class ChargingPoint {
     String provinence = json['provinence'] ?? '';
     String municipi = json['municipi'] ?? '';
     String muncode = json['muncode'] ?? '';
+    String chargerType = json['connexio'] ?? '';
     return ChargingPoint(
       id: id,
       isVisible: true,
       direction: '',
-      stars: 4,
-      chargerType: '',
+      stars: Random().nextInt(5) + 1,
+      chargerType: chargerType,
       price: 30.5,
       speed: speed,
       connection: connection,

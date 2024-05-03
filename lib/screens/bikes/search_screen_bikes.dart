@@ -6,7 +6,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 
 class SearchScreenBikes extends StatefulWidget {
-  const SearchScreenBikes({super.key});
+  final String destino;
+  const SearchScreenBikes({super.key, required this.destino});
 
   @override
   SearchScreenBikesState createState() => SearchScreenBikesState();
@@ -18,7 +19,6 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
   double sliderValue = 20;
 
   final TextEditingController origenController = TextEditingController();
-  final TextEditingController destinoController = TextEditingController();
 
   @override
   void initState() {
@@ -33,7 +33,6 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
   @override
   void dispose() {
     origenController.dispose();
-    destinoController.dispose();
     super.dispose();
   }
 
@@ -58,22 +57,13 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
               ),
             ),
 
-            const SizedBox(height: 40),
-            TextField(
-              controller: destinoController,
-              decoration: const InputDecoration(
-                labelText: 'Destino',
-                hintText: 'Introduce el destino',
-              ),
-            ),
-
             SizedBox(height: 40),
 
             ElevatedButton(
               onPressed: () async {
 
                 final String origen = origenController.text;
-                final String destino = destinoController.text;
+                final String destino = widget.destino;
                 
                 BaseService bS = BaseService();
                 
