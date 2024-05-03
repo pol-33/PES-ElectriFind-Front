@@ -67,7 +67,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
           ),
           //boxShadow:
         ),
-        height: 300,
+        height: 400,
         //padding: const EdgeInsets.all(0.0),
         child: Center(
           child: Column(
@@ -83,7 +83,9 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                   icon: const Icon(Icons.drag_handle),
                 ),
               ),
-              Container(
+              Expanded(
+                flex: 2,
+                child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: const BoxDecoration(  
                   color: Color.fromRGBO(30, 30, 30, 1),
@@ -185,8 +187,11 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                     ),
                   ],
                 ),
+                ),
               ),
+              Spacer(),
               Expanded(
+                flex: 3,
                 child: Container(
                   padding: const EdgeInsets.all(12.0),
                   decoration: const BoxDecoration(
