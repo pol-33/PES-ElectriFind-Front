@@ -126,6 +126,19 @@ class ChargingPointService extends BaseService {
     } else {
       throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
     }
-  }  
+  }
+
+  Future<List<String>> getChargerTypes() async {
+    final response = await super.get('/charging_points/types/');
+    if (response.statusCode == 200) {
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
+      final parsed = responseBody as List<dynamic>;
+      List<String> chargingPointTypes = parsed.cast<String>();
+      return chargingPointTypes;
+    } else {
+      throw Exception('Error fetching charging points locations: ${response.statusCode}');
+    }
+  }
 }
 

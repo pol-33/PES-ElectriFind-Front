@@ -16,6 +16,13 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
   final minKWController = TextEditingController();
   int maxKW = 500;
   int stars = 0;
+  String? selectedChargerType;
+
+  Future<List<String>> getChargerTypes() async {
+    ChargingPointService chargingPointService = ChargingPointService();
+    List<String> chargerTypes = await chargingPointService.getChargerTypes();
+    return chargerTypes;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,12 +81,51 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Minimum Stars', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),              
+              ),
               StarRating(
                 onRatingSelected: (rating) {
                   setState(() {
                     stars = rating;
                   });
+                },
+              ),
+              const SizedBox(height: 32), // Adds vertical space
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Charger Type', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ),
+              FutureBuilder<List<String>>(
+                future: getChargerTypes(),
+                builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const CircularProgressIndicator();
+                  } else if (snapshot.hasError) {
+                    return Text('Error: ${snapshot.error}');
+                  } else {
+                    List<DropdownMenuItem<String>> items = snapshot.data!.map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList();
+
+                    // Add "all types" option at the beginning of the list
+                    items.insert(0, const DropdownMenuItem<String>(
+                      value: null,
+                      child: Text('All types'),
+                    ));
+
+                    return DropdownButton<String>(
+                      hint: const Text('Select charger type'),
+                      value: selectedChargerType,
+                      items: items,
+                      onChanged: (String? newValue) {
+                        setState(() {
+                          selectedChargerType = newValue;
+                        });
+                      },
+                    );
+                  }
                 },
               ),
             ],
