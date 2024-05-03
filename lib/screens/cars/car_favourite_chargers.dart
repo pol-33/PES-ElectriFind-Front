@@ -63,7 +63,7 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
       body: Column(
         children: [
           const Padding(
-            padding: EdgeInsets.only(top: 65.0), // Add 50 pixels of padding at the top
+            padding: EdgeInsets.only(top: 65.0), 
             child: Text(
               'Favourite Chargers',
               style: TextStyle(
@@ -140,7 +140,7 @@ class FavouritesTestingScreen extends StatelessWidget {
       connection: 'Type 2',
       isVisible: true,
       direction: 'Fake direction',
-      stars: 4,
+      stars: 0,
       chargerType: 'A',
       price: 12.5,
       latitud: 41.38809501359741,

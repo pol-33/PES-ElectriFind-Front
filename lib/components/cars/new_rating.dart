@@ -33,12 +33,14 @@ class _NewRatingState extends State<NewRating> {
 
   void _submitRating() async {
     try {
-
+      final User user = await UserService().getUserInfo(); // Await the user info
+      final String userNom = user.name;
       // Assuming ChargingPointEvaluation requires a chargingPointId, rating, and comment
       final evaluation = ChargingPointEvaluation(
         chargingPointId: widget.chargerId, // Example ID, replace with actual ID needed
         rating: _selectedRating,
         comment: _commentController.text,
+        username: userNom
       );
       await _chargingPointService.postChargingPointEvaluation(evaluation);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -58,7 +60,7 @@ class _NewRatingState extends State<NewRating> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: 20),
+        const SizedBox(height: 20),
         const Text(
           'Valora el carregador:',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -88,7 +90,7 @@ class _NewRatingState extends State<NewRating> {
           width: 250, // Fixed width to prevent horizontal expansion
           child: TextField(
             controller: _commentController,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Deixa un comentari... (opcional)',
               border: OutlineInputBorder(),
             ),
@@ -99,7 +101,7 @@ class _NewRatingState extends State<NewRating> {
         const SizedBox(height: 30),
         Container(
           width: double.infinity,
-          height: 100, // Adjust height as needed
+          height: 100, 
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey),
             borderRadius: BorderRadius.circular(8),
@@ -114,7 +116,7 @@ class _NewRatingState extends State<NewRating> {
         const SizedBox(height: 16),
         const SizedBox(height: 16),
         SizedBox(
-          width: double.infinity, // Expand horizontally
+          width: double.infinity, 
           child: ElevatedButton(
             onPressed: _submitRating,
             style: ElevatedButton.styleFrom(
@@ -126,9 +128,9 @@ class _NewRatingState extends State<NewRating> {
             ),
           ),
         ),
-        const SizedBox(height: 5), // Adjust spacing between buttons
+        const SizedBox(height: 5), 
         SizedBox(
-          width: double.infinity, // Expand horizontally
+          width: double.infinity, 
           child: ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();

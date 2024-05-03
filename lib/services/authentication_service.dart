@@ -91,4 +91,5 @@ class AuthenticationService extends BaseService {
       throw Exception('Invalid credentials');
     }
   }
+
 }

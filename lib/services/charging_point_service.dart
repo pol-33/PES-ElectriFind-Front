@@ -73,22 +73,20 @@ class ChargingPointService extends BaseService {
 
     Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
 
-    // Convert all non-string and nullable fields to string before sending
-    Map<String, String> body = {
-      'charging_point_id': evaluation.chargingPointId.toString(),
-      'rating': evaluation.rating.toString(),
-      'comment': evaluation.comment ?? '',
-      'picture_path': evaluation.picturePath ?? ''
-    };
-    final response = await super.post(
-      '/charging_points/evaluation/${evaluation.chargingPointId}/',
-      body
-    );
+      Map<String, String> body = {
+        'charging_point_id': evaluation.chargingPointId.toString(),
+        'rating': evaluation.rating.toString(),
+        'comment': evaluation.comment ?? '',
+        'picture_path': evaluation.picturePath ?? '',
+        'username': evaluation.username
+      };
+      final response = await super.post(
+        '/charging_points/evaluation/${evaluation.chargingPointId}/',
+        body
+      );
 
-    //print("POST request completed with status: ${response.statusCode}");
 
     if (response.statusCode == 201) {
-      // Rating successfully posted
 
     } else {
       throw Exception('Error posting charging point evaluation: ${response.statusCode}');
@@ -96,19 +94,19 @@ class ChargingPointService extends BaseService {
   } 
 
   Future<double> getAverageRating(int chargingPointId) async {
-  final response = await super.get('/charging_points/average_rating/$chargingPointId');
-  
-  if (response.statusCode == 200) {
-    final jsonResponse = jsonDecode(response.body);
-    final averageRating = jsonResponse['average_rating'];
-    if (averageRating is num) {
-      return averageRating.toDouble(); // Convert to double if it's a number
+    final response = await super.get('/charging_points/average_rating/$chargingPointId');
+    
+    if (response.statusCode == 200) {
+      final jsonResponse = jsonDecode(response.body);
+      final averageRating = jsonResponse['average_rating'];
+      if (averageRating is num) {
+        return averageRating.toDouble();
+      } else {
+        throw Exception('Average rating is not a number');
+      }
     } else {
-      throw Exception('Average rating is not a number');
+      throw Exception('Error fetching average rating: ${response.statusCode}');
     }
-  } else {
-    throw Exception('Error fetching average rating: ${response.statusCode}');
-  }
 }
 
 
@@ -123,5 +121,30 @@ class ChargingPointService extends BaseService {
       throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
     }
   }  
+
+  Future<String?> getUserName(int chargingPointId) async {
+    final response = await super.get('/charging_points/user_name/$chargingPointId');
+    
+    if (response.statusCode == 200) {
+      final jsonResponse = jsonDecode(response.body);
+      return jsonResponse['user_name'];
+    } else {
+      throw Exception('Error fetching user name: ${response.statusCode}');
+    }
+  }
+
+  Future<void> deleteChargingPointEvaluation(int chargingPointId, int evaluationId) async {
+  final response = await super.delete('/charging_points/evaluation/delete/$chargingPointId/$evaluationId');
+  if (response.statusCode == 204) {
+    print('Evaluation deleted successfully');
+  } else if (response.statusCode == 403) {
+    print('User does not have permission to delete this evaluation');
+  } else if (response.statusCode == 404) {
+    print('Evaluation not found');
+  } else {
+    print('Error: ${response.statusCode}');
+  }
+}
+
 }
 
