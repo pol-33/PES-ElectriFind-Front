@@ -50,6 +50,7 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
           stars: chargingPoint.stars, 
           chargerType: chargingPoint.chargerType, 
           price: chargingPoint.price,
+          kw: chargingPoint.kw,
         );
       },
     ).then((_) async {
@@ -170,6 +171,7 @@ class FavouritesTestingScreen extends StatelessWidget {
           stars: chargingPoint.stars, 
           chargerType: chargingPoint.chargerType, 
           price: chargingPoint.price,
+          kw: chargingPoint.kw,
         );
       },
     );

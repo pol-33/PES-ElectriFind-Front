@@ -14,6 +14,7 @@ class ChargingPointComponent extends StatefulWidget {
     required this.stars,
     required this.chargerType,
     required this.price,
+    required this.kw,
   }); 
 
 
@@ -24,6 +25,7 @@ class ChargingPointComponent extends StatefulWidget {
   final int stars;
   final String chargerType;
   final double price;
+  final int kw;
 
   @override
   State<ChargingPointComponent> createState() => _ChargingPointComponentState();
@@ -203,9 +205,28 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
-                        Text(
-                          "${widget.price} €/kWh",
-                          style: const TextStyle(color: Colors.white),
+                        Flexible(
+                          child: Column(
+                            children: [
+                              Text(
+                                "Power: ${widget.kw} kW",
+                                style: const TextStyle(color: Colors.white),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                "Type: ${widget.chargerType}",
+                                style: const TextStyle(color: Colors.white),
+                                overflow: TextOverflow.clip,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Flexible(
+                          child: Text(
+                            "${widget.price} €/kWh",
+                            style: const TextStyle(color: Colors.white),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         IconButton(
                           padding: const EdgeInsets.all(5),

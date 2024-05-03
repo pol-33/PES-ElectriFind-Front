@@ -97,6 +97,7 @@ class CarMapPageState extends State<CarMapPage> {
           stars: chargingPoint.stars, 
           chargerType: chargingPoint.chargerType, 
           price: chargingPoint.price,
+          kw: chargingPoint.kw,
         );
       },
     ).then((_) async {
