@@ -27,6 +27,10 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('kW Range', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ), 
               Row(
                 children: <Widget>[
                   Expanded(
@@ -66,6 +70,11 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
                   ),
                 ],
               ),
+              const SizedBox(height: 32), // Adds vertical space
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Minimum Stars', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ),              
               StarRating(
                 onRatingSelected: (rating) {
                   setState(() {
