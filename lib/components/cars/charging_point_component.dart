@@ -1,4 +1,5 @@
 import 'package:electrifind/components/cars/new_rating.dart';
+import 'package:electrifind/models/cars/rating.dart';
 import 'package:flutter/material.dart';
 
 import '/services/charging_point_service.dart';
@@ -34,12 +35,34 @@ class ChargingPointComponent extends StatefulWidget {
 class _ChargingPointComponentState extends State<ChargingPointComponent> {
   bool isFavorite = false;
   int id = 0;
+  int averageRating = 0;
+  bool isLoading = true;
+  List<ChargingPointEvaluation> fetchedEvaluations = [];
 
   @override
   void initState() {
     super.initState();
     isFavorite = widget.isFavorite;
     id = widget.id;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fetchData();
+  }
+
+  Future<void> _fetchData() async {
+    try {
+      // Fetch evaluations
+      fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.id);
+      setState(() {
+        isLoading = false;
+        averageRating = calculateAverageRating(fetchedEvaluations);
+      });
+    } catch (error) {
+      print('Error retrieving data: $error');
+    }
   }
 
   void _toggleFavoriteStatus() async {
@@ -108,7 +131,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                         children: [
                           Row(
                             children: [
-                              Stars(num: widget.stars), // Stars widget that displays the number of stars
+                              Stars(num: averageRating), // Stars widget that displays the number of stars
                               const SizedBox(width: 10),
                               TextButton(
                                 onPressed: () {
@@ -282,4 +305,18 @@ class Stars extends StatelessWidget {
       ),
     );
   }
+}
+
+int calculateAverageRating(List<ChargingPointEvaluation> evaluations) {
+    if (evaluations.isEmpty) {
+      return 0; // Return 0 if there are no evaluations
+    }
+
+    // Calculate the total sum of ratings
+    int totalRatingSum = evaluations.map((e) => e.rating).reduce((a, b) => a + b);
+
+    // Calculate the average rating
+    int averageRating = (totalRatingSum / evaluations.length).round();
+    print(averageRating);
+    return averageRating;
 }

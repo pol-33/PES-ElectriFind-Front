@@ -1,4 +1,6 @@
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/models/user.dart';
+import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/models/cars/charging_point.dart'; // Import the ChargingPointInfo model
 import 'package:electrifind/services/charging_point_service.dart';
@@ -8,7 +10,7 @@ class RatingsScreen extends StatefulWidget {
   final int chargerId;
   final String chargerdirection;
 
-  RatingsScreen({required this.chargerId, required this.chargerdirection});
+  const RatingsScreen({super.key, required this.chargerId, required this.chargerdirection});
 
   @override
   _RatingsScreenState createState() => _RatingsScreenState();
@@ -17,6 +19,7 @@ class RatingsScreen extends StatefulWidget {
 class _RatingsScreenState extends State<RatingsScreen> {
   late double avgRate = 0.0;
   late List<ChargingPointEvaluation> evaluations = [];
+  var userNom = '';
 
   @override
   void initState() {
@@ -29,6 +32,8 @@ class _RatingsScreenState extends State<RatingsScreen> {
     
       // Fetch evaluations
       List<ChargingPointEvaluation> fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.chargerId);
+      final User user = await UserService().getUserInfo();
+      userNom = user.name;
       setState(() {
         evaluations = fetchedEvaluations;
         avgRate = calculateAverageRating(evaluations);
@@ -93,11 +98,12 @@ class _RatingsScreenState extends State<RatingsScreen> {
             const SizedBox(height: 20.0),
             ListView.builder(
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: evaluations.length,
               itemBuilder: (context, index) {
                 return _buildReviewBox(
-                  evaluations[index]
+                  evaluations[index],
+                  userNom
                 );
               },
             ),
@@ -139,7 +145,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
               width: ratingPercentage * 100,
               height: 8,
               decoration: BoxDecoration(
-                color: Color(0xFF2B7259),
+                color: const Color(0xFF2B7259),
                 borderRadius: BorderRadius.circular(4.0),
               ),
             ),
@@ -156,57 +162,78 @@ class _RatingsScreenState extends State<RatingsScreen> {
 }
 
 
-  Widget _buildReviewBox(ChargingPointEvaluation evaluation) {
-    final userName = evaluation.user?.name; // Accessing the username from the evaluation object
-    final stars = evaluation.rating;
-    final comment = evaluation.comment ?? '';
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey),
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            userName!,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-          ),
-          const SizedBox(height: 8.0),
-          Row(
-            children: List.generate(
-              stars,
-              (index) => const Icon(
-                Icons.star,
-                color: Colors.amber,
-                size: 16,
+  Widget _buildReviewBox(ChargingPointEvaluation evaluation, String username) {
+  final userEvaluationName = evaluation.username; 
+  final stars = evaluation.rating;
+  final comment = evaluation.comment ?? '';
+  final isCurrentUser = userEvaluationName == username; 
+
+
+  return Container(
+    margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+    padding: const EdgeInsets.all(16.0),
+    decoration: BoxDecoration(
+      border: Border.all(color: Colors.grey),
+      borderRadius: BorderRadius.circular(8.0),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              userEvaluationName,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+            ),
+            if (isCurrentUser) 
+              IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () {
+                  _deleteEvaluation(evaluation.chargingPointId, evaluation.id!);
+                },
               ),
+          ],
+        ),
+        const SizedBox(height: 3.0),
+        Row(
+          children: List.generate(
+            stars,
+            (index) => const Icon(
+              Icons.star,
+              color: Colors.amber,
+              size: 18,
             ),
           ),
-          const SizedBox(height: 8.0),
-          Text(
-            comment,
-            style: const TextStyle(fontSize: 16),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+        const SizedBox(height: 8.0),
+        Text(
+          comment,
+          style: const TextStyle(fontSize: 18),
+        ),
+      ],
+    ),
+  );
+}
 
   double calculateAverageRating(List<ChargingPointEvaluation> evaluations) {
     if (evaluations.isEmpty) {
-      return 0.0; // Return 0 if there are no evaluations
+      return 0.0; 
     }
 
-    // Calculate the total sum of ratings
     int totalRatingSum = evaluations.map((e) => e.rating).reduce((a, b) => a + b);
-
-    // Calculate the average rating
     double averageRating = totalRatingSum / evaluations.length;
     
-    return averageRating;
+    return double.parse(averageRating.toStringAsFixed(1));
+}
+
+void _deleteEvaluation(int chargingPointId, int evaluationId) async {
+  try {
+    await ChargingPointService().deleteChargingPointEvaluation(chargingPointId, evaluationId);
+    await _getData();
+  } catch (error) {
+    print('Error deleting evaluation: $error');
+  }
 }
 
 
