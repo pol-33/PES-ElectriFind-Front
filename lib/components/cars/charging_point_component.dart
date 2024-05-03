@@ -67,7 +67,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
           ),
           //boxShadow:
         ),
-        height: 400,
+        height: 375,
         //padding: const EdgeInsets.all(0.0),
         child: Center(
           child: Column(
@@ -84,7 +84,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                 ),
               ),
               Expanded(
-                flex: 2,
+                flex: 6,
                 child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: const BoxDecoration(  
@@ -132,7 +132,13 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                             ],
                           ),
 
-                          Text(widget.direction, style: const TextStyle(color: Colors.white)),
+                          Flexible(
+                            child: Text(
+                              widget.direction, 
+                              style: const TextStyle(color: Colors.white),
+                              overflow: TextOverflow.clip,
+                            ),
+                          ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
                             children: [
@@ -189,9 +195,9 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                 ),
                 ),
               ),
-              Spacer(),
+              Spacer(flex: 1),
               Expanded(
-                flex: 3,
+                flex: 6,
                 child: Container(
                   padding: const EdgeInsets.all(12.0),
                   decoration: const BoxDecoration(
