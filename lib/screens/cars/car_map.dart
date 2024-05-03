@@ -440,9 +440,19 @@ class CarMapPageState extends State<CarMapPage> {
     );
   }
 
-  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars) {
+  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars, String? chargerType) {
     List<ChargingPoint> filteredChargingPoints = _chargingPoints.where((chargingPoint) => chargingPoint.kw >= minKW && chargingPoint.kw <= maxKW).toList();
     filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.stars >= stars).toList();
+    if (chargerType != null) {
+      filteredChargingPoints = filteredChargingPoints.where((chargingPoint) {
+        // Normalize the charger types
+        String normalizedChargerType = chargerType.toLowerCase().trim();
+        String normalizedChargingPointChargerType = chargingPoint.chargerType.toLowerCase().trim();
+
+        // Check if the normalized charger type is contained in the normalized charging point charger type
+        return normalizedChargingPointChargerType.contains(normalizedChargerType);
+      }).toList();
+    }
     _createMarkers(filteredChargingPoints);
   }
 }

@@ -3,7 +3,7 @@ import 'package:electrifind/components/star_rating.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 
 class ChargingPointsFilterMenu extends StatefulWidget {
-  final Function(int, int, int) onFilter;
+  final Function(int, int, int, String?) onFilter;
 
   const ChargingPointsFilterMenu({super.key, required this.onFilter});
 
@@ -145,7 +145,7 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
             if (formKey.currentState!.validate()) {
               formKey.currentState?.save();
               int minKW = int.parse(minKWController.text);
-              widget.onFilter(minKW, maxKW, stars);
+              widget.onFilter(minKW, maxKW, stars, selectedChargerType);
               Navigator.of(context).pop();
             }
           },
