@@ -4,8 +4,19 @@ import 'package:electrifind/services/charging_point_service.dart';
 
 class ChargingPointsFilterMenu extends StatefulWidget {
   final Function(int, int, int, String?) onFilter;
+  final int minKW;
+  final int maxKW;
+  final int stars;
+  final String? chargerType;
 
-  const ChargingPointsFilterMenu({super.key, required this.onFilter});
+  const ChargingPointsFilterMenu({
+    super.key,
+    required this.onFilter,
+    this.minKW = 0,
+    this.maxKW = 500,
+    this.stars = 0,
+    this.chargerType,
+  });
 
   @override
   ChargingPointsFilterMenuState createState() => ChargingPointsFilterMenuState();
@@ -13,11 +24,21 @@ class ChargingPointsFilterMenu extends StatefulWidget {
 
 class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
   final formKey = GlobalKey<FormState>();
-  final minKWController = TextEditingController();
+  late final TextEditingController minKWController;
+  late final TextEditingController maxKWController;
   int maxKW = 500;
   int stars = 0;
   String? selectedChargerType;
 
+  @override
+  void initState() {
+    super.initState();
+
+    stars = widget.stars;
+    selectedChargerType = widget.chargerType;
+    minKWController = TextEditingController(text: widget.minKW.toString());
+    maxKWController = TextEditingController(text: widget.maxKW.toString());
+  }
   Future<List<String>> getChargerTypes() async {
     ChargingPointService chargingPointService = ChargingPointService();
     List<String> chargerTypes = await chargingPointService.getChargerTypes();
@@ -59,6 +80,7 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
                   const SizedBox(width: 16), // Adds space between the two input fields
                   Expanded(
                     child: TextFormField(
+                      controller: maxKWController,
                       decoration: const InputDecoration(labelText: 'Max kW'),
                       keyboardType: TextInputType.number,
                       validator: (value) {
@@ -69,9 +91,6 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
                           return 'Max kW should be greater than Min kW';
                         }
                         return null;
-                      },
-                      onSaved: (value) {
-                        maxKW = int.parse(value ?? '1000');
                       },
                     ),
                   ),
@@ -88,6 +107,7 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
                     stars = rating;
                   });
                 },
+                initialRating: stars,
               ),
               const SizedBox(height: 32), // Adds vertical space
               const Align(
@@ -145,6 +165,7 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
             if (formKey.currentState!.validate()) {
               formKey.currentState?.save();
               int minKW = int.parse(minKWController.text);
+              int maxKW = int.parse(maxKWController.text);
               widget.onFilter(minKW, maxKW, stars, selectedChargerType);
               Navigator.of(context).pop();
             }

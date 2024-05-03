@@ -2,15 +2,26 @@ import 'package:flutter/material.dart';
 
 class StarRating extends StatefulWidget {
   final Function(int) onRatingSelected;
+  final int initialRating;
 
-  const StarRating({super.key, required this.onRatingSelected});
+  const StarRating({
+    super.key,
+    required this.onRatingSelected,
+    this.initialRating = 0,
+  });
 
   @override
   StarRatingState createState() => StarRatingState();
 }
 
 class StarRatingState extends State<StarRating> {
-  int _selectedRating = 0;
+  late int _selectedRating;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRating = widget.initialRating;
+  }
 
   @override
   Widget build(BuildContext context) {

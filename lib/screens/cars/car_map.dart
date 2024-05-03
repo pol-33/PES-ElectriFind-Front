@@ -35,6 +35,11 @@ class CarMapPageState extends State<CarMapPage> {
   bool destinationSelected = false;
   String destination = '';
 
+  int filterPreviousMinKW = 0;
+  int filterPreviousMaxKW = 500;
+  int filterPreviousStars = 0;
+  String? filterPreviousChargerType;
+
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
     zoom: 14.4746,
@@ -435,6 +440,10 @@ class CarMapPageState extends State<CarMapPage> {
       builder: (BuildContext context) {
         return ChargingPointsFilterMenu(
           onFilter: getFilteredChargingPointsLocations,
+          minKW: filterPreviousMinKW,
+          maxKW: filterPreviousMaxKW,
+          stars: filterPreviousStars,
+          chargerType: filterPreviousChargerType,
         );
       },
     );
@@ -454,5 +463,10 @@ class CarMapPageState extends State<CarMapPage> {
       }).toList();
     }
     _createMarkers(filteredChargingPoints);
+
+    filterPreviousMinKW = minKW;
+    filterPreviousMaxKW = maxKW;
+    filterPreviousStars = stars;
+    filterPreviousChargerType = chargerType;
   }
 }
