@@ -1,10 +1,13 @@
+import 'dart:io';
 import 'package:electrifind/models/cars/rating.dart';
 import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/services/user_service.dart';
-
+import 'package:electrifind/screens/cars/take_picture_screen.dart';
+import 'package:camera/camera.dart';
+import 'package:path/path.dart' as path;
 
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';
@@ -24,6 +27,7 @@ class _NewRatingState extends State<NewRating> {
   int _selectedRating = 0;
   final TextEditingController _commentController = TextEditingController();
   final ChargingPointService _chargingPointService = ChargingPointService();
+  String? _imagePath;
 
   @override
   void dispose() {
@@ -40,7 +44,8 @@ class _NewRatingState extends State<NewRating> {
         chargingPointId: widget.chargerId, // Example ID, replace with actual ID needed
         rating: _selectedRating,
         comment: _commentController.text,
-        username: userNom
+        username: userNom,
+        picturePath: _imagePath
       );
       await _chargingPointService.postChargingPointEvaluation(evaluation);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -87,7 +92,7 @@ class _NewRatingState extends State<NewRating> {
         const Divider(color: Colors.white70, thickness: 0.5),
         const SizedBox(height: 30),
         SizedBox(
-          width: 250, // Fixed width to prevent horizontal expansion
+          width: 250, 
           child: TextField(
             controller: _commentController,
             decoration: const InputDecoration(
@@ -98,22 +103,39 @@ class _NewRatingState extends State<NewRating> {
             maxLines: 5,
           ),
         ),
-        const SizedBox(height: 30),
-        Container(
-          width: double.infinity,
-          height: 100, 
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Center(
-            child: Text(
-              'Adjunta una foto... (opcional)',
-              style: TextStyle(fontSize: 16),
+        const SizedBox(height: 20),
+        const Text(
+          'Fes una foto... (opcional)',
+          style: TextStyle(fontSize: 18, color: Colors.white70),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8), 
+        if (_imagePath == null)
+          Center(
+            child: FloatingActionButton(
+              onPressed: _takePicture,
+              child: const Icon(Icons.camera_alt, color: Colors.white),
+              backgroundColor: Color.fromARGB(255, 22, 22, 22), 
             ),
           ),
-        ),
-        const SizedBox(height: 16),
+        if (_imagePath != null)
+          Center(
+            child: Container(
+              width: 160, 
+              height: 160, 
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.file(
+                  File(_imagePath!),
+                  fit: BoxFit.cover, 
+                ),
+              ),
+            ),
+          ),
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity, 
@@ -146,5 +168,22 @@ class _NewRatingState extends State<NewRating> {
         ),
       ],
     );
+  }
+
+  Future<void> _takePicture() async {
+    final cameras = await availableCameras();
+    final firstCamera = cameras.first;
+
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => TakePictureScreen(camera: firstCamera),
+      ),
+    );
+
+    if (result != null && result is String) {
+      setState(() {
+        _imagePath = result; 
+      });
+    }
   }
 }

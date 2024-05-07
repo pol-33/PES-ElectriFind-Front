@@ -167,7 +167,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
   final stars = evaluation.rating;
   final comment = evaluation.comment ?? '';
   final isCurrentUser = userEvaluationName == username; 
-
+  final imagePath = evaluation.picturePath;
 
   return Container(
     margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
@@ -211,6 +211,17 @@ class _RatingsScreenState extends State<RatingsScreen> {
           comment,
           style: const TextStyle(fontSize: 18),
         ),
+        if (imagePath != null) // Check if an image path is available
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 8.0),
+            alignment: Alignment.center,
+            child: Image.network(
+              imagePath,
+              width: 160, // You can adjust the size as needed
+              height: 160,
+              fit: BoxFit.cover,
+            ),
+          ),
       ],
     ),
   );
