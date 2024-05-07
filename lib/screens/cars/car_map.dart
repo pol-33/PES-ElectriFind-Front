@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
+import 'package:electrifind/constants/colors.dart';
+import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +41,8 @@ class CarMapPageState extends State<CarMapPage> {
   int filterPreviousMaxKW = 500;
   int filterPreviousStars = 0;
   String? filterPreviousChargerType;
+  String duration = "";
+  String temps = "";
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -177,6 +181,7 @@ class CarMapPageState extends State<CarMapPage> {
 
     if (locationData != null) {
       destination = locationData['name'];
+      print("hola");
       destinationSelected = true;
       final Map<String, dynamic> location = locationData['location'];
 
@@ -213,19 +218,20 @@ class CarMapPageState extends State<CarMapPage> {
         _dibujarRuta(routeData);
         setState((){
           destinationSelected = false;
+
         });
     }
   }
 
   void _dibujarRuta(dynamic routeData) {
-    routeCreated = true;
+    //routeCreated = true;
     setState(() {
       _markers.clear();
-
+      temps = routeData['total_duration'];
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
-        String duration = stop['duration'];
+        duration = stop['duration'];
         _markers.addLabelMarker(
             LabelMarker(
               label: duration,
@@ -237,7 +243,7 @@ class CarMapPageState extends State<CarMapPage> {
         ).then((value) => setState(() {}));
       }
     });
-
+    routeCreated = true;
     List<LatLng> points = [];
 
     for (dynamic point in routeData['points']) {
@@ -316,7 +322,7 @@ class CarMapPageState extends State<CarMapPage> {
           Positioned(
             top: MediaQuery.of(context).size.height * 0.11, // 11% from the top
             left: MediaQuery.of(context).size.width * 0.66, // 70% from the left
-            right: MediaQuery.of(context).size.width * 0.03, // 3% from the right
+            right: MediaQuery.of(context).size.width * 0.30, // 3% from the right
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(300, 50),
@@ -359,21 +365,106 @@ class CarMapPageState extends State<CarMapPage> {
           ),
           routeCreated 
           ? Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 32.0),
-                child: ElevatedButton(
-                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                  onPressed: () {
-                    setState((){
-                      routeCreated = !routeCreated;
-                      _createMarkers(_chargingPoints);
-                      _polylines.clear();
-                    });
-                  },
-                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
-                ),
-              )
+              child: DraggableScrollableSheet(
+              initialChildSize: 0.4,
+              minChildSize: 0.1,
+              maxChildSize: 0.4,
+              builder: (BuildContext context, scrollController) {
+                return Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Container(
+                      color: Colors.black,
+                      child: ListView.builder(
+                        controller: scrollController,
+                        itemCount: 1,
+                        itemBuilder: (BuildContext context, int index) {
+                          return  Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 15),
+                              ListTile(
+                                title: Row(
+                          children: [
+                            const SizedBox(width: 10), 
+                            const Text(
+                              "Ruta:",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 27,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 20),
+                           
+                            SizedBox(width: 25), 
+                            ElevatedButton(
+                              style: ButtonStyle(
+                              backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
+                              minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                              ),
+                              onPressed: () {
+                              setState(() {
+                                routeCreated = !routeCreated;
+                                //_createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            }, child: const Text(
+                              'Cancel.lar ruta',
+                              style: TextStyle(color: Colors.white),
+                            ),)
+                          ],
+                        ),
+                        ),
+                        Row(
+                          children: [
+                            SizedBox(width: 20),
+                            Icon(
+                              Icons.access_time,
+                              color: altreTurquesa,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              temps,
+                              style: TextStyle(
+                                color: altreTurquesa,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),  
+                        SizedBox(height: 15), // Espacio entre el ListTile y la imagen
+                        Padding(
+                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      child: Row(
+                        children: [
+                          SizedBox(width: 10),
+                          Image(
+                            image: AssetImage(cargador),
+                            height: 70, // Establece la altura deseada de la imagen en pixels
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            duration,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+)
             )
           : Container(),
           destinationSelected 

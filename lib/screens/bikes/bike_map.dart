@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:electrifind/constants/colors.dart';
+import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +33,13 @@ class BikeMapPageState extends State<BikeMapPage> {
   bool routeCreated = false;
   bool destinationSelected = false;
   String destination = '';
+  String origen = '';
+  String desti = '';
+  int minInicials = 0;
+  int minFinals = 0;
+  int temps = 0;
+  int minMitj = 0;
+  String t1 = "", t2 = "", t3 = "";
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -205,25 +214,62 @@ class BikeMapPageState extends State<BikeMapPage> {
 
    void _processRoutesData(Map<String, dynamic> routesData) {
     List<String> keys = ['route_to_origin_station', 'route_between_stations', 'route_from_destination_station'];
+    BikeStation origin;
+    BikeStation destination;
+    t1 = routesData['route_to_origin_station']['duration'];
+    t3 = routesData['route_from_destination_station']['duration'];
+    t2 = routesData['route_between_stations']['duration'];
+    //temps = minInicials + minFinals +minMitj;
 
     for (String key in keys) {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];
         Color c = mode == 'walking' ? Colors.red : Colors.blue;
         List<dynamic> route = routesData[key]['points'];
-
+        /*if (key == 'route_to_origin_station') {
+          minInicials = routesData[key]['duration'];
+        }
+        else if (key == 'route_between_stations') {
+          minMitj = routesData['key']['duration'];
+        }
+        else {
+          minFinals = routesData['route_from_destination_station']['duration'];
+        }
+        temps = minInicials + minFinals +minMitj;*/
         if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
-          BikeStation origin = BikeStation.fromJson(routesData['origin_station']);
-          BikeStation destination = BikeStation.fromJson(routesData['destination_station']);
+          origin = BikeStation.fromJson(routesData['origin_station']);
+          print(origen);
+          /*t1 = routesData[key]['duration'];
+          t2 = routesData['key']['duration'];
+          t3 = routesData['route_from_destination_station']['duration'];
+          print(routesData[key]['duration']);
+          print(t2);
+          print(t3);*/
+          print(routesData[key]['duration']);
+          print(routesData['route_from_destination_station']['duration']);
+          origen = origin.address;
+          destination = BikeStation.fromJson(routesData['destination_station']);
+          desti = destination.address;
           _drawRoute(route, c, origin, destination);
+
+          
         }
       }
+      
     }
+    
 
     if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
         // estaria guay pintar las estaciones de origen y destino
+        //origen = origin.address;
+        //desti = routesData['destination_station'];
+        //minInicials = routesData['route_to_origin_station'];
+        //minFinals = routesData['route_from_destination_station'];
+        //minMitj = routesData['route_between_stations'];
+        //temps = minFinals + minInicials + minMitj;
         setState(() {
           routeCreated = true;
+          print("object");
         });
     }
   }
@@ -338,21 +384,175 @@ class BikeMapPageState extends State<BikeMapPage> {
           ), // replace this with your actual condition     
           routeCreated 
           ? Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 32.0),
-                child: ElevatedButton(
-                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                  onPressed: () {
-                    setState((){
-                      routeCreated = !routeCreated;
-                      _createMarkers(_bikeStations);
-                      _polylines.clear();
-                    });
-                  },
-                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
-                ),
-              )
+            
+              child: DraggableScrollableSheet(
+              initialChildSize: 0.4,
+              minChildSize: 0.1,
+              maxChildSize: 0.4,
+              builder: (BuildContext context, scrollController) {
+                return Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Container(
+                      color: Colors.black,
+                      child: ListView.builder(
+                        controller: scrollController,
+                        itemCount: 1,
+                        itemBuilder: (BuildContext context, int index) {
+                          return  Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 15),
+                              ListTile(
+                                title: Row(
+                          children: [
+                            SizedBox(width: 10), 
+                            Text(
+                              "Ruta:",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 27,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 20),
+                           
+                            SizedBox(width: 25), 
+                            ElevatedButton(
+                              style: ButtonStyle(
+                              backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
+                              minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                              ),
+                              onPressed: () {
+                              setState(() {
+                                routeCreated = !routeCreated;
+                                //_createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            }, child: const Text(
+                              'Cancelar ruta',
+                              style: TextStyle(color: Colors.white),
+                            ),)
+                          ],
+                        ),
+                        ),  
+                        Row(
+                          children: [
+                            SizedBox(width: 20),
+                            Icon(
+                              Icons.access_time,
+                              color: altreTurquesa,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              temps.toString(),
+                              style: TextStyle(
+                                color: altreTurquesa,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 15), // Espacio entre el ListTile y la imagen
+                        Padding(
+                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      child: Row(
+                        children: [
+                          SizedBox(width: 10),
+                          Image(
+                            image: AssetImage(caminar),
+                            height: 30, // Establece la altura deseada de la imagen en pixels
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            t1,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                          SizedBox(height: 15),
+                        Padding(
+                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      child: Row(
+                        children: [
+                          SizedBox(width: 10),
+                          Image(
+                            image: AssetImage(puntBici),
+                            height: 35, 
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            origen,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                          SizedBox(height: 15),
+                          
+                          Padding(
+                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      child: Row(
+                        children: [
+                          SizedBox(width: 10),
+                          Image(
+                            image: AssetImage(puntBici),
+                            height: 35, // Establece la altura deseada de la imagen en pixels
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            desti,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                          SizedBox(height: 15),
+                          Padding(
+                            padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                            child: Row(
+                              children: [
+                                SizedBox(width: 10),
+                                Image(
+                                  image: AssetImage(caminar),
+                                  height: 30, // Establece la altura deseada de la imagen en pixels
+                                ),
+                                SizedBox(width: 12),
+                                Text(
+                                  t3,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                          SizedBox(height: 45),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+)
             )
           : Container(),
           destinationSelected 
