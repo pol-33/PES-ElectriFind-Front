@@ -76,7 +76,7 @@ class HomePage extends StatelessWidget {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => ProfileScreen(),),
+              MaterialPageRoute(builder: (context) => const ProfileScreen(),),
               );
           },
           ),

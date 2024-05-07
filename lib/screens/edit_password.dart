@@ -4,10 +4,10 @@ import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/services/authentication_service.dart';
-import 'package:electrifind/services/user_service.dart';
+//import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 
-import '../models/user.dart';
+//import '../models/user.dart';
 
 class EditPassword extends StatefulWidget {
   const EditPassword({super.key});
@@ -28,7 +28,7 @@ class EditPasswordState extends State<EditPassword> {
   late String repeat;
   late String username;
 
-  final Future<User> _user = UserService().getUserInfo();
+  //final Future<User> _user = UserService().getUserInfo();
 
   _handlePassword() async {
     try {
@@ -82,7 +82,8 @@ class EditPasswordState extends State<EditPassword> {
       }
 
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Colors.black,
             content: Container(
@@ -96,7 +97,8 @@ class EditPasswordState extends State<EditPassword> {
             ),
             )
         );
-      print("Error al obtener el texto de los controladores de contraseña: $e");
+      }
+      debugPrint("Error al obtener el texto de los controladores de contraseña: $e");
     }
   }
 

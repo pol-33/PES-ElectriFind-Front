@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
 
 class BotigaScreen extends StatefulWidget {
-  const BotigaScreen({Key? key});
+  const BotigaScreen({super.key, Key? screenKey});
 
   @override
   State<BotigaScreen> createState() => _BotigaScreenState();
@@ -22,7 +22,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
     'rosa': const Color.fromARGB(255, 227, 125, 159),
     'lila': const Color.fromARGB(255, 155, 31, 176),
     'plateado': const Color.fromARGB(255, 191, 190, 190),
-    'dorado':  Color.fromARGB(255, 243, 202, 66),
+    'dorado':  const Color.fromARGB(255, 243, 202, 66),
   };
 
   @override
@@ -77,7 +77,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                   future: carsFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: const CircularProgressIndicator());
+                      return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasData) {
                       List<Map<String, dynamic>> cars = snapshot.data as List<Map<String, dynamic>>; // Obtén los coches del snapshot
                       
@@ -97,18 +97,18 @@ class _BotigaScreenState extends State<BotigaScreen> {
                           
                           return Card(
                             child: Padding(
-                              padding: EdgeInsets.all(8.0),
+                              padding: const EdgeInsets.all(8.0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(Icons.directions_car, size: 50, color:carColor),
-                                  SizedBox(height: 10),
+                                  const SizedBox(height: 10),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         carName,
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16,
                                         ),
@@ -129,7 +129,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 5),
+                                  const SizedBox(height: 5),
                                   TextButton(
                                     onPressed: () {
                                       int carPrice = cars[index]['price'];                                      
@@ -145,11 +145,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                                 context: context,
                                                 builder: (BuildContext context) {
                                                     return AlertDialog(
-                                                        title: Text('Compra realizada exitosamente!'),
+                                                        title: const Text('Compra realizada exitosamente!'),
                                                         content: Text('Puntos restantes: $userPoints'),
                                                         actions: [
                                                             TextButton(
-                                                                child: Text('OK'),
+                                                                child: const Text('OK'),
                                                                 onPressed: () {
                                                                     Navigator.of(context).pop();
                                                                 },
@@ -164,11 +164,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                                 context: context,
                                                 builder: (BuildContext context) {
                                                     return AlertDialog(
-                                                        title: Text('Error'),
+                                                        title: const Text('Error'),
                                                         content: Text('Error al realizar la compra: $error'),
                                                         actions: [
                                                             TextButton(
-                                                                child: Text('OK'),
+                                                                child: const Text('OK'),
                                                                 onPressed: () {
                                                                     Navigator.of(context).pop();
                                                                 },
@@ -183,11 +183,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                           context: context,
                                           builder: (BuildContext context) {
                                             return AlertDialog(
-                                              title: Text('Error'),
-                                              content: Text('¡No hay suficientes puntos!'),
+                                              title: const Text('Error'),
+                                              content: const Text('¡No hay suficientes puntos!'),
                                               actions: [
                                                 TextButton(
-                                                  child: Text('OK'),
+                                                  child: const Text('OK'),
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
@@ -198,11 +198,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                         );
                                       }
                                     },
-                                    child: Text('Comprar'),
                                     style: TextButton.styleFrom(
-                                      backgroundColor: Color(0xFF3CE3AA), // Color tuquesa
+                                      backgroundColor: const Color(0xFF3CE3AA), // Color tuquesa
                                       // foregroundColor: Colors.black,
                                     ),
+                                    child: const Text('Comprar'),
                                   ),
                                 ],
                               ),
@@ -211,7 +211,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                         },
                       );
                     } else {
-                      return Center(child: Text('No se encontraron coches'));
+                      return const Center(child: Text('No se encontraron coches'));
                     }
                   },
                 ),

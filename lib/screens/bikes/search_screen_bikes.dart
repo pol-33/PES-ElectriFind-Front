@@ -57,7 +57,7 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
               ),
             ),
 
-            SizedBox(height: 40),
+            const SizedBox(height: 40),
 
             ElevatedButton(
               onPressed: () async {

@@ -181,7 +181,6 @@ class CarMapPageState extends State<CarMapPage> {
 
     if (locationData != null) {
       destination = locationData['name'];
-      print("hola");
       destinationSelected = true;
       final Map<String, dynamic> location = locationData['location'];
 
@@ -382,7 +381,7 @@ class CarMapPageState extends State<CarMapPage> {
                           return  Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(height: 15),
+                              const SizedBox(height: 15),
                               ListTile(
                                 title: Row(
                           children: [
@@ -395,9 +394,9 @@ class CarMapPageState extends State<CarMapPage> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            SizedBox(width: 20),
+                            const SizedBox(width: 20),
                            
-                            SizedBox(width: 25), 
+                            const SizedBox(width: 25), 
                             ElevatedButton(
                               style: ButtonStyle(
                               backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
@@ -418,15 +417,15 @@ class CarMapPageState extends State<CarMapPage> {
                         ),
                         Row(
                           children: [
-                            SizedBox(width: 20),
-                            Icon(
+                            const SizedBox(width: 20),
+                            const Icon(
                               Icons.access_time,
                               color: altreTurquesa,
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
                               temps,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: altreTurquesa,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -434,20 +433,20 @@ class CarMapPageState extends State<CarMapPage> {
                             ),
                           ],
                         ),  
-                        SizedBox(height: 15),      // Espacio entre el ListTile y la imagen
+                        const SizedBox(height: 15),      // Espacio entre el ListTile y la imagen
                         Padding(
-                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
                       child: Row(
                         children: [
-                          SizedBox(width: 10),
-                          Image(
+                          const SizedBox(width: 10),
+                          const Image(
                             image: AssetImage(cargador),
                             height: 70, // Establece la altura deseada de la imagen en pixels
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Text(
                             duration,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,

@@ -3,8 +3,6 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/edit_password.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/services/authentication_service.dart';
-import 'package:electrifind/screens/profile_screen.dart';
-import 'package:electrifind/screens/signup_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +46,6 @@ class EditScreenState extends State<EditScreen> {
         );
         } 
         else {
-          print(nom);
           await _authenticationService.changeName(nom);
         if (mounted) {
           Navigator.push(
@@ -58,21 +55,23 @@ class EditScreenState extends State<EditScreen> {
         }
         }
     }catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Colors.black,
-            content: Container(
-              padding: const EdgeInsets.all(16),
-              height: 50,
-              decoration: const BoxDecoration(
-                color: Colors.red,
-                borderRadius: BorderRadius.all(Radius.circular(20))
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.black,
+              content: Container(
+                padding: const EdgeInsets.all(16),
+                height: 50,
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  borderRadius: BorderRadius.all(Radius.circular(20))
+                ),
+                child: const Text("ERROR")
               ),
-              child: const Text("ERROR")
-            ),
-            )
-        );
-      print("Error al cambiar el nombre del usuario: $e");
+              )
+          );
+        debugPrint("Error al cambiar el nombre del usuario: $e");
+      }
     }
   }
 

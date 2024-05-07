@@ -73,7 +73,6 @@ class AuthenticationService extends BaseService {
       //String username,
       String name)
   async {
-    print(name);
     Map<String, String> registrationData = {
       'name': name,
       'extra': ' '
@@ -84,7 +83,6 @@ class AuthenticationService extends BaseService {
     if (response.statusCode == 204) {
       //aqui ns que hauria de posar
       
-      print('object');
       return true;
     } else {
       

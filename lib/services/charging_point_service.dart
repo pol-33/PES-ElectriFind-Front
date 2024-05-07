@@ -1,6 +1,8 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import 'base_service.dart';
 
 import '../models/cars/charging_point.dart';
@@ -141,13 +143,13 @@ class ChargingPointService extends BaseService {
   Future<void> deleteChargingPointEvaluation(int chargingPointId, int evaluationId) async {
   final response = await super.delete('/charging_points/evaluation/delete/$chargingPointId/$evaluationId');
   if (response.statusCode == 204) {
-    print('Evaluation deleted successfully');
+    debugPrint('Evaluation deleted successfully');
   } else if (response.statusCode == 403) {
-    print('User does not have permission to delete this evaluation');
+    debugPrint('User does not have permission to delete this evaluation');
   } else if (response.statusCode == 404) {
-    print('Evaluation not found');
+    debugPrint('Evaluation not found');
   } else {
-    print('Error: ${response.statusCode}');
+    debugPrint('Error: ${response.statusCode}');
   }
 }
 

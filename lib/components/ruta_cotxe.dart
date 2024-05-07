@@ -3,7 +3,7 @@ import 'package:electrifind/constants/image_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../models/cars/saved_car.dart';
-import '../services/car_service.dart';
+//import '../services/car_service.dart';
 
 class RutaCotxe extends StatelessWidget {
   final List<SavedCar> savedCars;
@@ -11,10 +11,12 @@ class RutaCotxe extends StatelessWidget {
 
   const RutaCotxe ({super.key, required this.savedCars, required this.updateData});
 
+  /*
   _handleDelete(int id) async {
     await CarService().deleteSavedCar(id);
     updateData();
   }
+  */
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class RutaCotxe extends StatelessWidget {
 
  
   Widget _buildRutaDetails(SavedCar savedCar, BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    //final size = MediaQuery.of(context).size;
     return const SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

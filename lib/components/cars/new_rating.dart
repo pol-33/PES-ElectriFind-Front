@@ -2,28 +2,24 @@ import 'dart:io';
 import 'package:electrifind/models/cars/rating.dart';
 import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:electrifind/screens/cars/take_picture_screen.dart';
 import 'package:camera/camera.dart';
-import 'package:path/path.dart' as path;
 
-import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';
-import 'package:electrifind/models/cars/charging_point.dart';
 
 
 class NewRating extends StatefulWidget {
   final int chargerId; // Add this line to accept the charger ID
 
-  const NewRating({Key? key, required this.chargerId}) : super(key: key); // Modify the constructor to accept chargerId
+  const NewRating({super.key, required this.chargerId}); // Modify the constructor to accept chargerId
 
   @override
-  _NewRatingState createState() => _NewRatingState();
+  NewRatingState createState() => NewRatingState();
 }
 
-class _NewRatingState extends State<NewRating> {
+class NewRatingState extends State<NewRating> {
   int _selectedRating = 0;
   final TextEditingController _commentController = TextEditingController();
   final ChargingPointService _chargingPointService = ChargingPointService();
@@ -48,14 +44,20 @@ class _NewRatingState extends State<NewRating> {
         picturePath: _imagePath
       );
       await _chargingPointService.postChargingPointEvaluation(evaluation);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Rating successfully posted!'))
-      );
-      Navigator.of(context).pop(); // Optionally close the rating screen
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Rating successfully posted!'))
+        );
+      }
+      if (mounted) {
+        Navigator.of(context).pop(); // Optionally close the rating screen
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to post rating: $e'))
       );
+      }
     }
   }
 
@@ -84,8 +86,8 @@ class _NewRatingState extends State<NewRating> {
                   });
                 },
                 icon: _selectedRating >= i
-                    ? Icon(Icons.star, color: Colors.amber, size: 30)
-                    : Icon(Icons.star_border, color: Colors.amber, size: 30),
+                    ? const Icon(Icons.star, color: Colors.amber, size: 30)
+                    : const Icon(Icons.star_border, color: Colors.amber, size: 30),
               ),
           ],
         ),
@@ -114,8 +116,8 @@ class _NewRatingState extends State<NewRating> {
           Center(
             child: FloatingActionButton(
               onPressed: _takePicture,
-              child: const Icon(Icons.camera_alt, color: Colors.white),
-              backgroundColor: Color.fromARGB(255, 22, 22, 22), 
+              backgroundColor: const Color.fromARGB(255, 22, 22, 22),
+              child: const Icon(Icons.camera_alt, color: Colors.white), 
             ),
           ),
         if (_imagePath != null)
@@ -174,16 +176,18 @@ class _NewRatingState extends State<NewRating> {
     final cameras = await availableCameras();
     final firstCamera = cameras.first;
 
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => TakePictureScreen(camera: firstCamera),
-      ),
-    );
+    if (mounted) {
+      final result = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => TakePictureScreen(camera: firstCamera),
+        ),
+      );
 
-    if (result != null && result is String) {
-      setState(() {
-        _imagePath = result; 
-      });
+      if (result != null && result is String) {
+        setState(() {
+          _imagePath = result; 
+        });
+      }
     }
   }
 }
