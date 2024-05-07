@@ -254,15 +254,15 @@ class BikeMapPageState extends State<BikeMapPage> {
         temps = minInicials + minFinals +minMitj;*/
         if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
           origin = BikeStation.fromJson(routesData['origin_station']);
-          print(origen);
+          debugPrint(origen);
           /*t1 = routesData[key]['duration'];
           t2 = routesData['key']['duration'];
           t3 = routesData['route_from_destination_station']['duration'];
           print(routesData[key]['duration']);
           print(t2);
           print(t3);*/
-          print(routesData[key]['duration']);
-          print(routesData['route_from_destination_station']['duration']);
+          debugPrint(routesData[key]['duration']);
+          debugPrint(routesData['route_from_destination_station']['duration']);
           origen = origin.address;
           destination = BikeStation.fromJson(routesData['destination_station']);
           desti = destination.address;
@@ -285,7 +285,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         //temps = minFinals + minInicials + minMitj;
         setState(() {
           routeCreated = true;
-          print("object");
+          debugPrint("object");
         });
     }
   }
@@ -300,7 +300,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         icon: await markerGenerator.createBitmapDescriptorFromIconData(
           Icons.electric_bike,  // Replace with your icon
           Colors.white,  // Replace with your icon color
-          Color(0xFF00FF11),  // Replace with your circle color
+          const Color(0xFF00FF11),  // Replace with your circle color
           const Color(0xFF006493),  // Replace with your background color
         ),
         onTap: () {
@@ -313,7 +313,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         icon: await markerGenerator.createBitmapDescriptorFromIconData(
           Icons.electric_bike,  // Replace with your icon
           Colors.white,  // Replace with your icon color
-          Color(0xFFFF0D00),  // Replace with your circle color
+          const Color(0xFFFF0D00),  // Replace with your circle color
           const Color(0xFF006493),  // Replace with your background color
         ),
         onTap:() {
@@ -418,12 +418,12 @@ class BikeMapPageState extends State<BikeMapPage> {
                           return  Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(height: 15),
+                              const SizedBox(height: 15),
                               ListTile(
                                 title: Row(
                           children: [
-                            SizedBox(width: 10), 
-                            Text(
+                            const SizedBox(width: 10), 
+                            const Text(
                               "Ruta:",
                               style: TextStyle(
                                 color: Colors.white,
@@ -431,9 +431,9 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            SizedBox(width: 20),
+                            const SizedBox(width: 20),
                            
-                            SizedBox(width: 25), 
+                            const SizedBox(width: 25), 
                             ElevatedButton(
                               style: ButtonStyle(
                               backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
@@ -454,15 +454,15 @@ class BikeMapPageState extends State<BikeMapPage> {
                         ),  
                         Row(
                           children: [
-                            SizedBox(width: 20),
-                            Icon(
+                            const SizedBox(width: 20),
+                            const Icon(
                               Icons.access_time,
                               color: altreTurquesa,
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
-                              temps.toString() + ' minuts',
-                              style: TextStyle(
+                              '$temps minuts',
+                              style: const TextStyle(
                                 color: altreTurquesa,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -470,20 +470,20 @@ class BikeMapPageState extends State<BikeMapPage> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 15), // Espacio entre el ListTile y la imagen
+                        const SizedBox(height: 15), // Espacio entre el ListTile y la imagen
                         Padding(
-                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
                       child: Row(
                         children: [
-                          SizedBox(width: 10),
-                          Image(
+                          const SizedBox(width: 10),
+                          const Image(
                             image: AssetImage(caminar),
                             height: 30, // Establece la altura deseada de la imagen en pixels
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Text(
                             t1,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -492,20 +492,20 @@ class BikeMapPageState extends State<BikeMapPage> {
                         ],
                       ),
                     ),
-                          SizedBox(height: 15),
+                          const SizedBox(height: 15),
                         Padding(
-                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
                       child: Row(
                         children: [
-                          SizedBox(width: 10),
-                          Image(
+                          const SizedBox(width: 10),
+                          const Image(
                             image: AssetImage(puntBici),
                             height: 35, 
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Text(
                             origen,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -514,21 +514,21 @@ class BikeMapPageState extends State<BikeMapPage> {
                         ],
                       ),
                     ),
-                          SizedBox(height: 15),
+                          const SizedBox(height: 15),
                           
                           Padding(
-                      padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
                       child: Row(
                         children: [
-                          SizedBox(width: 10),
-                          Image(
+                          const SizedBox(width: 10),
+                          const Image(
                             image: AssetImage(puntBici),
                             height: 35, // Establece la altura deseada de la imagen en pixels
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Text(
                             desti,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -537,20 +537,20 @@ class BikeMapPageState extends State<BikeMapPage> {
                         ],
                       ),
                     ),
-                          SizedBox(height: 15),
+                          const SizedBox(height: 15),
                           Padding(
-                            padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                            padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
                             child: Row(
                               children: [
-                                SizedBox(width: 10),
-                                Image(
+                                const SizedBox(width: 10),
+                                const Image(
                                   image: AssetImage(caminar),
                                   height: 30, // Establece la altura deseada de la imagen en pixels
                                 ),
-                                SizedBox(width: 12),
+                                const SizedBox(width: 12),
                                 Text(
                                   t3,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
@@ -559,7 +559,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                               ],
                             ),
                     ),
-                          SizedBox(height: 45),
+                          const SizedBox(height: 45),
                             ],
                           );
                         },

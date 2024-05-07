@@ -61,7 +61,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
         averageRating = calculateAverageRating(fetchedEvaluations);
       });
     } catch (error) {
-      print('Error retrieving data: $error');
+      debugPrint('Error retrieving data: $error');
     }
   }
 
@@ -143,11 +143,11 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.white, // Text color
                                   backgroundColor: Colors.transparent, // Button background color
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
-                                  minimumSize: Size(70, 24), // Set minimum size (Width x Height)
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                                  minimumSize: const Size(70, 24), // Set minimum size (Width x Height)
                                   shape: RoundedRectangleBorder( // Defines the shape of the button
                                   borderRadius: BorderRadius.circular(8.0), // Optional: Set border radius if needed
-                                  side: BorderSide(color: Colors.white), // Border color and style
+                                  side: const BorderSide(color: Colors.white), // Border color and style
                                 ),
                                 ),
                                 child: const Text("See ratings"),
@@ -193,7 +193,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                   await _fetchData();
                                 },
                                 style: ButtonStyle(
-                                  backgroundColor: MaterialStateProperty.all(Color(0xFF2B7259)),
+                                  backgroundColor: MaterialStateProperty.all(const Color(0xFF2B7259)),
                                 ),
                                 child: const Text(
                                   "Rate",
@@ -221,7 +221,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                 ),
                 ),
               ),
-              Spacer(flex: 1),
+              const Spacer(flex: 1),
               Expanded(
                 flex: 6,
                 child: Container(

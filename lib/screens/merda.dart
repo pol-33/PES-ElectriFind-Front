@@ -1,5 +1,4 @@
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../../constants/image_strings.dart';
 

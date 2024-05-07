@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 class TakePictureScreen extends StatefulWidget {
   final CameraDescription camera;
 
-  const TakePictureScreen({Key? key, required this.camera}) : super(key: key);
+  const TakePictureScreen({super.key, required this.camera});
 
   @override
-  _TakePictureScreenState createState() => _TakePictureScreenState();
+  TakePictureScreenState createState() => TakePictureScreenState();
 }
 
-class _TakePictureScreenState extends State<TakePictureScreen> {
+class TakePictureScreenState extends State<TakePictureScreen> {
   late CameraController _controller;
   late Future<void> _initializeControllerFuture;
 
@@ -46,22 +46,25 @@ class _TakePictureScreenState extends State<TakePictureScreen> {
           if (snapshot.connectionState == ConnectionState.done) {
            return CameraPreview(_controller);
           } else {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
+          final localContext = context;
           try {
             await _initializeControllerFuture;
             final image = await _controller.takePicture();
-            Navigator.of(context).pop(image.path);
+            if (localContext.mounted) {
+              Navigator.of(localContext).pop(image.path);
+            }
           } catch (e) {
-            print('Error taking picture: $e');
+            debugPrint('Error taking picture: $e');
           }
         },
-        child: Icon(Icons.camera),
+        child: const Icon(Icons.camera),
       ),
     );
   }

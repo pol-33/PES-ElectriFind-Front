@@ -1,8 +1,7 @@
-import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/models/user.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-import 'package:electrifind/models/cars/charging_point.dart'; // Import the ChargingPointInfo model
+// Import the ChargingPointInfo model
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
 
@@ -13,10 +12,10 @@ class RatingsScreen extends StatefulWidget {
   const RatingsScreen({super.key, required this.chargerId, required this.chargerdirection});
 
   @override
-  _RatingsScreenState createState() => _RatingsScreenState();
+  RatingsScreenState createState() => RatingsScreenState();
 }
 
-class _RatingsScreenState extends State<RatingsScreen> {
+class RatingsScreenState extends State<RatingsScreen> {
   late double avgRate = 0.0;
   late List<ChargingPointEvaluation> evaluations = [];
   var userNom = '';
@@ -39,7 +38,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
         avgRate = calculateAverageRating(evaluations);
       });
     } catch (error) {
-      print('Error retrieving data: $error');
+      debugPrint('Error retrieving data: $error');
     }
   }
 
@@ -243,7 +242,7 @@ void _deleteEvaluation(int chargingPointId, int evaluationId) async {
     await ChargingPointService().deleteChargingPointEvaluation(chargingPointId, evaluationId);
     await _getData();
   } catch (error) {
-    print('Error deleting evaluation: $error');
+    debugPrint('Error deleting evaluation: $error');
   }
 }
 

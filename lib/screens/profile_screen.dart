@@ -87,7 +87,7 @@ Widget buildUserInfo(User user) {
               ),
               Text(
                 user.punts.toString(),
-                style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
               ),
             ],
           ),
