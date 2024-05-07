@@ -406,7 +406,7 @@ class CarMapPageState extends State<CarMapPage> {
                               onPressed: () {
                               setState(() {
                                 routeCreated = !routeCreated;
-                                //_createMarkers(_chargingPoints);
+                                _createMarkers(_chargingPoints);
                                 _polylines.clear();
                               });
                             }, child: const Text(
