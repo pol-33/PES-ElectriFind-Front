@@ -434,7 +434,7 @@ class CarMapPageState extends State<CarMapPage> {
                             ),
                           ],
                         ),  
-                        SizedBox(height: 15), // Espacio entre el ListTile y la imagen
+                        SizedBox(height: 15),      // Espacio entre el ListTile y la imagen
                         Padding(
                       padding: EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
                       child: Row(
