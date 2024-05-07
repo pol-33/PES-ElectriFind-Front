@@ -321,8 +321,8 @@ class CarMapPageState extends State<CarMapPage> {
           ),
           Positioned(
             top: MediaQuery.of(context).size.height * 0.11, // 11% from the top
-            left: MediaQuery.of(context).size.width * 0.66, // 70% from the left
-            right: MediaQuery.of(context).size.width * 0.30, // 3% from the right
+            left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
+            right: MediaQuery.of(context).size.width * 0.06, // 3% from the right
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(300, 50),
