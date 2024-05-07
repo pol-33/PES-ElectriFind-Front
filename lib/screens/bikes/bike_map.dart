@@ -216,9 +216,25 @@ class BikeMapPageState extends State<BikeMapPage> {
     List<String> keys = ['route_to_origin_station', 'route_between_stations', 'route_from_destination_station'];
     BikeStation origin;
     BikeStation destination;
+    List<String> lst1, lst2, lst3;
+    String st1, st2, st3;
+    int it1, it2, it3;
     t1 = routesData['route_to_origin_station']['duration'];
     t3 = routesData['route_from_destination_station']['duration'];
     t2 = routesData['route_between_stations']['duration'];
+    lst1 =  t1.split(' ');
+    st1 = lst1[0];
+    it1 = int.parse(st1);
+    
+    lst2 =  t2.split(' ');
+    st2 = lst2[0];
+    it2 = int.parse(st2);
+
+    lst3 =  t3.split(' ');
+    st3 = lst3[0];
+    it3 = int.parse(st3);
+    
+    temps = it3 + it2 + it1;
     //temps = minInicials + minFinals +minMitj;
 
     for (String key in keys) {
@@ -445,7 +461,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                             ),
                             SizedBox(width: 12),
                             Text(
-                              temps.toString(),
+                              temps.toString() + ' minuts',
                               style: TextStyle(
                                 color: altreTurquesa,
                                 fontSize: 18,
