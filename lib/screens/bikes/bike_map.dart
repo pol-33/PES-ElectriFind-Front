@@ -442,11 +442,11 @@ class BikeMapPageState extends State<BikeMapPage> {
                               onPressed: () {
                               setState(() {
                                 routeCreated = !routeCreated;
-                                //_createMarkers(_chargingPoints);
+                                _createMarkers(_bikeStations);
                                 _polylines.clear();
                               });
                             }, child: const Text(
-                              'Cancelar ruta',
+                              'Cancel·lar ruta',
                               style: TextStyle(color: Colors.white),
                             ),)
                           ],
