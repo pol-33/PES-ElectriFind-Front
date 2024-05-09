@@ -27,7 +27,7 @@ class CarMapPage extends StatefulWidget {
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
-  final Set<Marker> _markers = {};
+  Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
 
@@ -223,7 +223,7 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _dibujarRuta(dynamic routeData) {
-    //routeCreated = true;
+    
     setState(() {
       _markers.clear();
       temps = routeData['total_duration'];
@@ -251,7 +251,29 @@ class CarMapPageState extends State<CarMapPage> {
       points.add(LatLng(lat, lng));
     }
 
-    // Crear una Polyline para representar la ruta
+    Map<String, dynamic> origenRuta = {
+      'lat': routeData['route_to_origin_station']['start_location']['lat'],
+      'lng': routeData['route_to_origin_station']['start_location']['lng'],
+    };
+
+    Map<String, dynamic> destiRuta = {
+      'lat': routeData['route_from_destination_station']['end_location']['lat'],
+      'lng': routeData['route_from_destination_station']['end_location']['lng'],
+    };
+
+    _markers = {
+      Marker(
+        markerId: MarkerId('origenRuta'),
+        position: LatLng(origenRuta['lat'], origenRuta['lng']),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+      ),
+      Marker(
+        markerId: MarkerId('destiRuta'),
+        position: LatLng(destiRuta['lat'], destiRuta['lng']),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+      ),
+    };
+
     setState(() {
       _polylines.add(Polyline(
         polylineId: const PolylineId('ruta'),
@@ -263,13 +285,13 @@ class CarMapPageState extends State<CarMapPage> {
     });
 
     LatLng southwest = LatLng(
-        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
-        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
+        min(origenRuta['lat'], destiRuta['lat']),
+        min(origenRuta['lng'], destiRuta['lng'])
     );
 
     LatLng northeast = LatLng(
-        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
-        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
+        max(origenRuta['lat'], destiRuta['lat']),
+        max(origenRuta['lng'], destiRuta['lng'])
     );
 
     LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
