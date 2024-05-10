@@ -27,7 +27,7 @@ class CarMapPage extends StatefulWidget {
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
-  Set<Marker> _markers = {};
+  final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
 
@@ -223,7 +223,7 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _dibujarRuta(dynamic routeData) {
-    
+    //routeCreated = true;
     setState(() {
       _markers.clear();
       temps = routeData['total_duration'];
@@ -251,29 +251,29 @@ class CarMapPageState extends State<CarMapPage> {
       points.add(LatLng(lat, lng));
     }
 
-    Map<String, dynamic> origenRuta = {
-      'lat': routeData['route_to_origin_station']['start_location']['lat'],
-      'lng': routeData['route_to_origin_station']['start_location']['lng'],
-    };
-
-    Map<String, dynamic> destiRuta = {
-      'lat': routeData['route_from_destination_station']['end_location']['lat'],
-      'lng': routeData['route_from_destination_station']['end_location']['lng'],
-    };
-
-    _markers = {
+    // Agregar marcador de inicio
+    double startLat = routeData['start_location']['lat'];
+    double startLng = routeData['start_location']['lng'];
+    _markers.add(
       Marker(
-        markerId: MarkerId('origenRuta'),
-        position: LatLng(origenRuta['lat'], origenRuta['lng']),
+        markerId: MarkerId('start'),
+        position: LatLng(startLat, startLng),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
       ),
+    );
+
+    // Agregar marcador de fin
+    double endLat = routeData['end_location']['lat'];
+    double endLng = routeData['end_location']['lng'];
+    _markers.add(
       Marker(
-        markerId: MarkerId('destiRuta'),
-        position: LatLng(destiRuta['lat'], destiRuta['lng']),
+        markerId: MarkerId('end'),
+        position: LatLng(endLat, endLng),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
       ),
-    };
+    );
 
+    // Crear una Polyline para representar la ruta
     setState(() {
       _polylines.add(Polyline(
         polylineId: const PolylineId('ruta'),
@@ -285,13 +285,13 @@ class CarMapPageState extends State<CarMapPage> {
     });
 
     LatLng southwest = LatLng(
-        min(origenRuta['lat'], destiRuta['lat']),
-        min(origenRuta['lng'], destiRuta['lng'])
+        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
     );
 
     LatLng northeast = LatLng(
-        max(origenRuta['lat'], destiRuta['lat']),
-        max(origenRuta['lng'], destiRuta['lng'])
+        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
+        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
     );
 
     LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
