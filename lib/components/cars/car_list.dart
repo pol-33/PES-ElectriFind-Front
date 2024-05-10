@@ -70,7 +70,7 @@ class CarList extends StatelessWidget {
         ),
         const Divider(
           color: Colors.white,
-          thickness: 1,
+          thickness: 0.5,
         ),
       ],
     );

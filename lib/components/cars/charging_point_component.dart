@@ -52,14 +52,20 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
     _fetchData();
   }
 
-  Future<void> _fetchData() async {
+
+   Future<void> _fetchData() async {
     try {
+      setState(() {
+        isLoading = true;
+      });
       // Fetch evaluations
       fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.id);
-      setState(() {
-        isLoading = false;
-        averageRating = calculateAverageRating(fetchedEvaluations);
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          averageRating = calculateAverageRating(fetchedEvaluations);
+        });
+      }
     } catch (error) {
       debugPrint('Error retrieving data: $error');
     }
@@ -134,12 +140,15 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                               Stars(num: averageRating), // Stars widget that displays the number of stars
                               const SizedBox(width: 10),
                               TextButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context, 
-                                    MaterialPageRoute(builder: (context) => RatingsScreen(chargerId: widget.id, chargerdirection: widget.direction)),
-                                  );
-                                },
+                                onPressed: () async {
+                                    final result = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => RatingsScreen(chargerId: widget.id, chargerdirection: widget.direction)),
+                                    );
+                                    if (result == true) {
+                                      _fetchData(); // Refresh data if ratings have changed
+                                    }
+                                  },
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.white, // Text color
                                   backgroundColor: Colors.transparent, // Button background color
