@@ -251,6 +251,28 @@ class CarMapPageState extends State<CarMapPage> {
       points.add(LatLng(lat, lng));
     }
 
+    // Agregar marcador de inicio
+    double startLat = routeData['start_location']['lat'];
+    double startLng = routeData['start_location']['lng'];
+    _markers.add(
+      Marker(
+        markerId: MarkerId('start'),
+        position: LatLng(startLat, startLng),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+      ),
+    );
+
+    // Agregar marcador de fin
+    double endLat = routeData['end_location']['lat'];
+    double endLng = routeData['end_location']['lng'];
+    _markers.add(
+      Marker(
+        markerId: MarkerId('end'),
+        position: LatLng(endLat, endLng),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+      ),
+    );
+
     // Crear una Polyline para representar la ruta
     setState(() {
       _polylines.add(Polyline(
@@ -263,13 +285,13 @@ class CarMapPageState extends State<CarMapPage> {
     });
 
     LatLng southwest = LatLng(
-        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
-        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
+        min(startLat, endLat),
+        min(startLng, endLng)
     );
 
     LatLng northeast = LatLng(
-        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
-        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
+        max(startLat, endLat),
+        max(startLng, endLng)
     );
 
     LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
