@@ -224,9 +224,14 @@ class BikeMapPageState extends State<BikeMapPage> {
     BikeStation originStation;
     BikeStation destinationStation;
 
-    int it1 = extractDuration(routesData['route_to_origin_station']['duration']);
-    int it2 = extractDuration(routesData['route_between_stations']['duration']);
-    int it3 = extractDuration(routesData['route_from_destination_station']['duration']);
+    t1 = routesData['route_to_origin_station']['duration'];
+    t3 = routesData['route_from_destination_station']['duration'];
+    t2 = routesData['route_between_stations']['duration'];
+
+    int it1 = extractDuration(t1);
+    int it2 = extractDuration(t2);
+    int it3 = extractDuration(t3);
+    
     temps = it3 + it2 + it1;
 
     for (String key in keys) {
