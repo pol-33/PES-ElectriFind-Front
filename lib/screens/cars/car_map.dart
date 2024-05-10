@@ -285,13 +285,13 @@ class CarMapPageState extends State<CarMapPage> {
     });
 
     LatLng southwest = LatLng(
-        min(routeData['start_location']['lat'], routeData['end_location']['lat']),
-        min(routeData['start_location']['lng'], routeData['end_location']['lng'])
+        min(startLat, endLat),
+        min(startLng, endLng)
     );
 
     LatLng northeast = LatLng(
-        max(routeData['start_location']['lat'], routeData['end_location']['lat']),
-        max(routeData['start_location']['lng'], routeData['end_location']['lng'])
+        max(startLat, endLat),
+        max(startLng, endLng)
     );
 
     LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
