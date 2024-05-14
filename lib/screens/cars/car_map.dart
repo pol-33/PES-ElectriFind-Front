@@ -41,6 +41,7 @@ class CarMapPageState extends State<CarMapPage> {
   int filterPreviousMaxKW = 500;
   int filterPreviousStars = 0;
   String? filterPreviousChargerType;
+  double filterPreviousMaxPrice = 0.5;
   String duration = "";
   String temps = "";
 
@@ -556,12 +557,13 @@ class CarMapPageState extends State<CarMapPage> {
           maxKW: filterPreviousMaxKW,
           stars: filterPreviousStars,
           chargerType: filterPreviousChargerType,
+          maxPrice: filterPreviousMaxPrice,
         );
       },
     );
   }
 
-  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars, String? chargerType) {
+  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars, String? chargerType, double maxPrice) {
     List<ChargingPoint> filteredChargingPoints = _chargingPoints.where((chargingPoint) => chargingPoint.kw >= minKW && chargingPoint.kw <= maxKW).toList();
     filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.stars >= stars).toList();
     if (chargerType != null) {
@@ -574,11 +576,13 @@ class CarMapPageState extends State<CarMapPage> {
         return normalizedChargingPointChargerType.contains(normalizedChargerType);
       }).toList();
     }
+    filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.price <= maxPrice).toList();
     _createMarkers(filteredChargingPoints);
 
     filterPreviousMinKW = minKW;
     filterPreviousMaxKW = maxKW;
     filterPreviousStars = stars;
     filterPreviousChargerType = chargerType;
+    filterPreviousMaxPrice = maxPrice;
   }
 }
