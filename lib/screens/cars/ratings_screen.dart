@@ -9,7 +9,7 @@ class RatingsScreen extends StatefulWidget {
   final int chargerId;
   final String chargerdirection;
 
-  const RatingsScreen({Key? key, required this.chargerId, required this.chargerdirection}) : super(key: key);
+  const RatingsScreen({super.key, required this.chargerId, required this.chargerdirection});
 
   @override
   RatingsScreenState createState() => RatingsScreenState();
@@ -90,7 +90,7 @@ class RatingsScreenState extends State<RatingsScreen> {
             ],
           ),
           const SizedBox(height: 20.0),
-          ...evaluations.map((evaluation) => _buildReviewBox(evaluation, userNom)).toList(),
+          ...evaluations.map((evaluation) => _buildReviewBox(evaluation, userNom)),
         ],
       ),
     );

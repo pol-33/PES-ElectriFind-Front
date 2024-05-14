@@ -303,12 +303,12 @@ class BikeMapPageState extends State<BikeMapPage> {
         },
       ),
       Marker(
-          markerId: MarkerId('origenRuta'),
+          markerId: const MarkerId('origenRuta'),
           position: LatLng(origenRuta['lat'], origenRuta['lng']),
           icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
         ),
         Marker(
-          markerId: MarkerId('destiRuta'),
+          markerId: const MarkerId('destiRuta'),
           position: LatLng(destiRuta['lat'], destiRuta['lng']),
           icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
         ),

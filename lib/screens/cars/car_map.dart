@@ -256,7 +256,7 @@ class CarMapPageState extends State<CarMapPage> {
     double startLng = routeData['start_location']['lng'];
     _markers.add(
       Marker(
-        markerId: MarkerId('start'),
+        markerId: const MarkerId('start'),
         position: LatLng(startLat, startLng),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
       ),
@@ -267,7 +267,7 @@ class CarMapPageState extends State<CarMapPage> {
     double endLng = routeData['end_location']['lng'];
     _markers.add(
       Marker(
-        markerId: MarkerId('end'),
+        markerId: const MarkerId('end'),
         position: LatLng(endLat, endLng),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
       ),
