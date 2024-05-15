@@ -43,11 +43,6 @@ class ChargingPointsFilterMenuState extends State<ChargingPointsFilterMenu> {
     maxKWController = TextEditingController(text: widget.maxKW.toString());
     price = widget.maxPrice;
   }
-  Future<List<String>> getChargerTypes() async {
-    ChargingPointService chargingPointService = ChargingPointService();
-    List<String> chargerTypes = await chargingPointService.getChargerTypes();
-    return chargerTypes;
-  }
 
   @override
   Widget build(BuildContext context) {
