@@ -42,6 +42,7 @@ class CarMapPageState extends State<CarMapPage> {
   int filterPreviousStars = 0;
   String? filterPreviousChargerType;
   double filterPreviousMaxPrice = 0.5;
+  
   String duration = "";
   String temps = "";
 

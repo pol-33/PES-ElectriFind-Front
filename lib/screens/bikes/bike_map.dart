@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:electrifind/components/bikes/bike_stations_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
@@ -41,6 +42,12 @@ class BikeMapPageState extends State<BikeMapPage> {
   int temps = 0;
   int minMitj = 0;
   String t1 = "", t2 = "", t3 = "";
+
+  int filterPreviousMinHeigth = 0;
+  int filterPreviousMaxHeigth = 500;
+  int filterPreviousStars = 0;
+  String? filterPreviousChargerType;
+  int filterPreviousMinCapacity = 100;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -380,6 +387,29 @@ class BikeMapPageState extends State<BikeMapPage> {
             markers: _markers,
           ),
           Positioned(
+            top: 100, // 11% from the top
+            left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
+            right: MediaQuery.of(context).size.width * 0.06, // 3% from the right
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(300, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
+              onPressed: () {
+                _showFiltersDialog(context);
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.filter_alt, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
+            ),
+          ),
+          Positioned(
             top: 50,
             left: 100,
             right: 10,
@@ -560,7 +590,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                   ],
                 );
               },
-)
+            )
             )
           : Container(),
           destinationSelected 
@@ -619,6 +649,35 @@ class BikeMapPageState extends State<BikeMapPage> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
+  }
+
+  void _showFiltersDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return BikeStationsFilterMenu(
+          onFilter: getFilteredBikeStationsLocations,
+          minHeigth: filterPreviousMinHeigth,
+          maxHeigth: filterPreviousMaxHeigth,
+          stars: filterPreviousStars,
+          chargerType: filterPreviousChargerType,
+          minCapacity: filterPreviousMinCapacity,
+        );
+      },
+    );
+  }
+
+  getFilteredBikeStationsLocations(int minHeigth, int maxHeigth, int stars, String? chargerType, int minCapacity) {
+    List<BikeStation> filteredBikeStations = _bikeStations.where((bikeStation) => bikeStation.altitud >= minHeigth && bikeStation.altitud <= maxHeigth).toList();
+    filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.stars >= stars).toList();
+    filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.capacity <= minCapacity).toList();
+    _createMarkers(filteredBikeStations);
+
+    filterPreviousMinHeigth = minHeigth;
+    filterPreviousMaxHeigth = maxHeigth;
+    filterPreviousStars = stars;
+    filterPreviousChargerType = chargerType;
+    filterPreviousMinCapacity = minCapacity;
   }
 }
 
