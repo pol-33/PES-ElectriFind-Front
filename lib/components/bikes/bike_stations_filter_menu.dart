@@ -3,8 +3,8 @@ import 'package:electrifind/components/star_rating.dart';
 
 class BikeStationsFilterMenu extends StatefulWidget {
   final Function(int, int, int, String?, int) onFilter;
-  final int minHeigth;
-  final int maxHeigth;
+  final int minHeight;
+  final int maxHeight;
   final int stars;
   final String? chargerType;
   final int minCapacity;
@@ -12,11 +12,11 @@ class BikeStationsFilterMenu extends StatefulWidget {
   const BikeStationsFilterMenu({
     super.key,
     required this.onFilter,
-    this.minHeigth = 0,
-    this.maxHeigth = 500,
+    this.minHeight = 0,
+    this.maxHeight = 200,
     this.stars = 0,
     this.chargerType,
-    this.minCapacity = 100,
+    this.minCapacity = 1,
   });
 
   @override
@@ -25,12 +25,12 @@ class BikeStationsFilterMenu extends StatefulWidget {
 
 class BikeStationsFilterMenuState extends State<BikeStationsFilterMenu> {
   final formKey = GlobalKey<FormState>();
-  late final TextEditingController minHeigthController;
-  late final TextEditingController maxHeigthController;
-  int maxHeigth = 500;
+  late final TextEditingController minHeightController;
+  late final TextEditingController maxHeightController;
+  int maxHeight = 200;
   int stars = 0;
   String? selectedChargerType;
-  int capacity = 100;
+  int capacity = 1;
 
   @override
   void initState() {
@@ -38,8 +38,8 @@ class BikeStationsFilterMenuState extends State<BikeStationsFilterMenu> {
 
     stars = widget.stars;
     selectedChargerType = widget.chargerType;
-    minHeigthController = TextEditingController(text: widget.minHeigth.toString());
-    maxHeigthController = TextEditingController(text: widget.maxHeigth.toString());
+    minHeightController = TextEditingController(text: widget.minHeight.toString());
+    maxHeightController = TextEditingController(text: widget.maxHeight.toString());
     capacity = widget.minCapacity;
   }
 
@@ -61,15 +61,15 @@ class BikeStationsFilterMenuState extends State<BikeStationsFilterMenu> {
                 children: <Widget>[
                   Expanded(
                     child: TextFormField(
-                      controller: minHeigthController,
-                      decoration: const InputDecoration(labelText: 'Minimum Capacity'),
+                      controller: minHeightController,
+                      decoration: const InputDecoration(labelText: 'Minimum Height'),
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value!.isEmpty) {
                           return 'Please enter a value';
                         }
                         if (int.parse(value) < 0) {
-                          return 'Min capacity should be greater than 0';
+                          return 'Min height should be greater than 0';
                         }
                         return null;
                       },
@@ -78,15 +78,15 @@ class BikeStationsFilterMenuState extends State<BikeStationsFilterMenu> {
                   const SizedBox(width: 16), // Adds space between the two input fields
                   Expanded(
                     child: TextFormField(
-                      controller: maxHeigthController,
-                      decoration: const InputDecoration(labelText: 'Max kW'),
+                      controller: maxHeightController,
+                      decoration: const InputDecoration(labelText: 'Maximum Height'),
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value!.isEmpty) {
                           return 'Please enter a value';
                         }
-                        if (int.parse(minHeigthController.text) > int.parse(value)) {
-                          return 'Max kW should be greater than Min kW';
+                        if (int.parse(minHeightController.text) > int.parse(value)) {
+                          return 'Max height should be greater than Min height';
                         }
                         return null;
                       },
@@ -104,7 +104,8 @@ class BikeStationsFilterMenuState extends State<BikeStationsFilterMenu> {
                   stars = rating;
                 },
                 initialRating: stars,
-              ),              const SizedBox(height: 32), // Adds vertical space
+              ),
+              const SizedBox(height: 32), // Adds vertical space
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Minimum Capacity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -131,9 +132,9 @@ class BikeStationsFilterMenuState extends State<BikeStationsFilterMenu> {
           onPressed: () {
             if (formKey.currentState!.validate()) {
               formKey.currentState?.save();
-              int minHeigth = int.parse(minHeigthController.text);
-              int maxHeigth = int.parse(maxHeigthController.text);
-              widget.onFilter(minHeigth, maxHeigth, stars, selectedChargerType, capacity);
+              int minHeight = int.parse(minHeightController.text);
+              int maxHeight = int.parse(maxHeightController.text);
+              widget.onFilter(minHeight, maxHeight, stars, selectedChargerType, capacity);
               Navigator.of(context).pop();
             }
           },

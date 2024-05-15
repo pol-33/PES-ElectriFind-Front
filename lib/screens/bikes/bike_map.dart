@@ -43,11 +43,11 @@ class BikeMapPageState extends State<BikeMapPage> {
   int minMitj = 0;
   String t1 = "", t2 = "", t3 = "";
 
-  int filterPreviousMinHeigth = 0;
-  int filterPreviousMaxHeigth = 500;
+  int filterPreviousMinHeight = 0;
+  int filterPreviousMaxHeight = 200;
   int filterPreviousStars = 0;
   String? filterPreviousChargerType;
-  int filterPreviousMinCapacity = 100;
+  int filterPreviousMinCapacity = 1;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -657,8 +657,8 @@ class BikeMapPageState extends State<BikeMapPage> {
       builder: (BuildContext context) {
         return BikeStationsFilterMenu(
           onFilter: getFilteredBikeStationsLocations,
-          minHeigth: filterPreviousMinHeigth,
-          maxHeigth: filterPreviousMaxHeigth,
+          minHeight: filterPreviousMinHeight,
+          maxHeight: filterPreviousMaxHeight,
           stars: filterPreviousStars,
           chargerType: filterPreviousChargerType,
           minCapacity: filterPreviousMinCapacity,
@@ -667,14 +667,14 @@ class BikeMapPageState extends State<BikeMapPage> {
     );
   }
 
-  getFilteredBikeStationsLocations(int minHeigth, int maxHeigth, int stars, String? chargerType, int minCapacity) {
-    List<BikeStation> filteredBikeStations = _bikeStations.where((bikeStation) => bikeStation.altitud >= minHeigth && bikeStation.altitud <= maxHeigth).toList();
+  getFilteredBikeStationsLocations(int minHeight, int maxHeight, int stars, String? chargerType, int minCapacity) {
+    List<BikeStation> filteredBikeStations = _bikeStations.where((bikeStation) => bikeStation.altitud >= minHeight && bikeStation.altitud <= maxHeight).toList();
     filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.stars >= stars).toList();
-    filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.capacity <= minCapacity).toList();
+    filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.capacity >= minCapacity).toList();
     _createMarkers(filteredBikeStations);
 
-    filterPreviousMinHeigth = minHeigth;
-    filterPreviousMaxHeigth = maxHeigth;
+    filterPreviousMinHeight = minHeight;
+    filterPreviousMaxHeight = maxHeight;
     filterPreviousStars = stars;
     filterPreviousChargerType = chargerType;
     filterPreviousMinCapacity = minCapacity;
