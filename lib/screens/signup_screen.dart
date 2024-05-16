@@ -71,8 +71,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     // sign-in rates" ([docs](https://developers.google.com/identity/gsi/web/guides/display-button#html)).
     _googleSignIn.signInSilently();
   }
-  
-
 
   _handleRegister() async {
     if (_passwordController != _repeatpasswordController) {
@@ -125,6 +123,43 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     }
   }
+  Future<bool> _googleRegister(GoogleSignIn googleSignIn) async {
+      String email = googleSignIn.currentUser!.email;
+      String name = googleSignIn.currentUser!.displayName!;
+      String password = googleSignIn.currentUser!.email;
+
+      
+      print(email + name + password);
+      
+      bool registered =  await _authenticationService.registerUser(name, email , password);
+      return registered;
+  }
+  Future<bool> _googleLogin(GoogleSignIn googleSignIn) async{
+      String email = googleSignIn.currentUser!.email;
+      String password = googleSignIn.currentUser!.email;
+
+      bool logged = await _authenticationService.loginUser(email, password);    
+      return logged;
+  }
+  Future<void> _handleSignIn() async {
+    try {
+      await _googleSignIn.signOut();
+      await _googleSignIn.signIn();
+
+      await _googleRegister(_googleSignIn);
+      await _googleLogin(_googleSignIn);
+
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('An error occurred while signing in: $error'),
+          ),
+        );
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -263,42 +298,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       ),
     );
-  }
-  Future<bool> _googleRegister(GoogleSignIn googleSignIn) async {
-      String email = googleSignIn.currentUser!.email;
-      String name = googleSignIn.currentUser!.displayName!;
-      String password = googleSignIn.currentUser!.email;
-
-      print(email + name + password);
-      
-      bool registered =  await _authenticationService.registerUser(name, email , password);
-      return registered;
-
-      
-  }
-  Future<bool> _googleLogin(GoogleSignIn googleSignIn) async{
-      String email = googleSignIn.currentUser!.email;
-      String password = googleSignIn.currentUser!.email;
-
-      bool logged = await _authenticationService.loginUser(email, password);    
-      return logged;
-  }
-  Future<void> _handleSignIn() async {
-    try {
-      await _googleSignIn.signOut();
-      await _googleSignIn.signIn();
-
-      await _googleRegister(_googleSignIn);
-      await _googleLogin(_googleSignIn);
-
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('An error occurred while signing in: $error'),
-          ),
-        );
-      }
-    }
   }
 }

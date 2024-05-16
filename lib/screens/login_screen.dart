@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
       String password = googleSignIn.currentUser!.email;
 
       bool logged = await _authenticationService.loginUser(email, password);    
-      if (mounted) {
+      if (mounted && logged) {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const MyApp()),
