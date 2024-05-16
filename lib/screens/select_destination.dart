@@ -1,6 +1,5 @@
 import 'package:electrifind/services/base_service.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -9,10 +8,10 @@ class SelectDestination extends StatefulWidget {
   const SelectDestination({super.key});
 
   @override
-  _SelectDestinationState createState() => _SelectDestinationState();
+  SelectDestinationState createState() => SelectDestinationState();
 }
 
-class _SelectDestinationState extends State<SelectDestination> {
+class SelectDestinationState extends State<SelectDestination> {
   late String keyApi;  
   final TextEditingController destinoController = TextEditingController();
 

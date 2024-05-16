@@ -1,11 +1,13 @@
 import 'package:electrifind/components/cars/new_rating.dart';
+import 'package:electrifind/models/cars/rating.dart';
 import 'package:flutter/material.dart';
 
 import '/services/charging_point_service.dart';
+import 'package:electrifind/screens/cars/ratings_screen.dart';
 
 class ChargingPointComponent extends StatefulWidget {
   const ChargingPointComponent({
-    super.key,
+    super.key, 
     required this.id,
     required this.isVisible,
     required this.isFavorite,
@@ -13,7 +15,9 @@ class ChargingPointComponent extends StatefulWidget {
     required this.stars,
     required this.chargerType,
     required this.price,
-  });
+    required this.kw,
+  }); 
+
 
   final int id;
   final bool isVisible;
@@ -22,6 +26,7 @@ class ChargingPointComponent extends StatefulWidget {
   final int stars;
   final String chargerType;
   final double price;
+  final int kw;
 
   @override
   State<ChargingPointComponent> createState() => _ChargingPointComponentState();
@@ -30,12 +35,34 @@ class ChargingPointComponent extends StatefulWidget {
 class _ChargingPointComponentState extends State<ChargingPointComponent> {
   bool isFavorite = false;
   int id = 0;
+  int averageRating = 0;
+  bool isLoading = true;
+  List<ChargingPointEvaluation> fetchedEvaluations = [];
 
   @override
   void initState() {
     super.initState();
     isFavorite = widget.isFavorite;
     id = widget.id;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fetchData();
+  }
+
+  Future<void> _fetchData() async {
+    try {
+      // Fetch evaluations
+      fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.id);
+      setState(() {
+        isLoading = false;
+        averageRating = calculateAverageRating(fetchedEvaluations);
+      });
+    } catch (error) {
+      debugPrint('Error retrieving data: $error');
+    }
   }
 
   void _toggleFavoriteStatus() async {
@@ -63,21 +90,25 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
           ),
           //boxShadow:
         ),
-        height: 300,
+        height: 375,
         //padding: const EdgeInsets.all(0.0),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                padding: const EdgeInsets.all(0),
-                onPressed: () {
-                  //widget.isVisible = false;
-                  setState(() {});
-                },
-                icon: const Icon(Icons.drag_handle),
+              Expanded(
+                child: IconButton(
+                  padding: const EdgeInsets.all(0),
+                  onPressed: () {
+                    //widget.isVisible = false;
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.drag_handle),
+                ),
               ),
-              Container(
+              Expanded(
+                flex: 6,
+                child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: const BoxDecoration(  
                   color: Color.fromRGBO(30, 30, 30, 1),
@@ -88,7 +119,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                     const Padding(
                       padding: EdgeInsets.all(5),
                       child: Icon(
-                        Icons.charging_station,
+                        Icons.ev_station,
                         size: 50,
                         color: Colors.white,
                       ),
@@ -98,15 +129,46 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Stars(num: widget.stars), //ToDo: Stars Icons Widget (5*stars plus color)
-                          Text(widget.direction, style: const TextStyle(color: Colors.white)),
+                          Row(
+                            children: [
+                              Stars(num: averageRating), // Stars widget that displays the number of stars
+                              const SizedBox(width: 10),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context, 
+                                    MaterialPageRoute(builder: (context) => RatingsScreen(chargerId: widget.id, chargerdirection: widget.direction)),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white, // Text color
+                                  backgroundColor: Colors.transparent, // Button background color
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                                  minimumSize: const Size(70, 24), // Set minimum size (Width x Height)
+                                  shape: RoundedRectangleBorder( // Defines the shape of the button
+                                  borderRadius: BorderRadius.circular(8.0), // Optional: Set border radius if needed
+                                  side: const BorderSide(color: Colors.white), // Border color and style
+                                ),
+                                ),
+                                child: const Text("See ratings"),
+                              ),
+                            ],
+                          ),
+
+                          Flexible(
+                            child: Text(
+                              widget.direction, 
+                              style: const TextStyle(color: Colors.white),
+                              overflow: TextOverflow.clip,
+                            ),
+                          ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
                             children: [
                               TextButton(
                                 onPressed: () {},
                                 style: const ButtonStyle(
-                                  backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
+                                  backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF3CE3AA)),
                                 ),
                                 child: const Text(
                                   "Book the charger",
@@ -114,22 +176,24 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                 ),
                               ),
                               TextButton(
-                                onPressed: () {
-                                  showDialog(
+                                onPressed: () async {
+                                  await showDialog(
                                     context: context,
-                                    
                                     builder: (BuildContext context) {
                                       return AlertDialog(
                                         backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
                                         content:  SingleChildScrollView(
                                           child: NewRating(chargerId: widget.id),
-                                          ),
+                                        ),
                                       );
                                     },
                                   );
+
+                                  // Call _fetchData after the dialog is closed to update ratings
+                                  await _fetchData();
                                 },
                                 style: ButtonStyle(
-                                  backgroundColor: MaterialStateProperty.all(Color(0xFF2B7259)),
+                                  backgroundColor: MaterialStateProperty.all(const Color(0xFF2B7259)),
                                 ),
                                 child: const Text(
                                   "Rate",
@@ -155,40 +219,64 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                     ),
                   ],
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(12.0),
-                decoration: const BoxDecoration(
-                  color: Color.fromRGBO(30, 30, 30, 1),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(15.0),
-                    topRight: Radius.circular(15.0),
-                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    const Text(
-                      "Charger characteristics:",
-                      style: TextStyle(color: Colors.white),
+              ),
+              const Spacer(flex: 1),
+              Expanded(
+                flex: 6,
+                child: Container(
+                  padding: const EdgeInsets.all(12.0),
+                  decoration: const BoxDecoration(
+                    color: Color.fromRGBO(30, 30, 30, 1),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(15.0),
+                      topRight: Radius.circular(15.0),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
-                        Text(
-                          "${widget.price} €/kWh",
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        IconButton(
-                          padding: const EdgeInsets.all(5),
-                          onPressed: () {},
-                          icon: const Icon(Icons.info, color: Colors.white, size: 45,),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      const Text(
+                        "Charger characteristics:",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Icon(Icons.electrical_services, color: Colors.white, size: 50,),
+                          Flexible(
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Power: ${widget.kw} kW",
+                                  style: const TextStyle(color: Colors.white),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  "Type: ${widget.chargerType}",
+                                  style: const TextStyle(color: Colors.white),
+                                  overflow: TextOverflow.clip,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              "${widget.price} €/kWh",
+                              style: const TextStyle(color: Colors.white),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          IconButton(
+                            padding: const EdgeInsets.all(5),
+                            onPressed: () {},
+                            icon: const Icon(Icons.info, color: Colors.white, size: 45,),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -198,6 +286,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
     );
   }
 }
+
 
 class Stars extends StatelessWidget {
   const Stars({super.key, required this.num});
@@ -219,4 +308,17 @@ class Stars extends StatelessWidget {
       ),
     );
   }
+}
+
+int calculateAverageRating(List<ChargingPointEvaluation> evaluations) {
+    if (evaluations.isEmpty) {
+      return 0; // Return 0 if there are no evaluations
+    }
+
+    // Calculate the total sum of ratings
+    int totalRatingSum = evaluations.map((e) => e.rating).reduce((a, b) => a + b);
+
+    // Calculate the average rating
+    int averageRating = (totalRatingSum / evaluations.length).round();
+    return averageRating;
 }

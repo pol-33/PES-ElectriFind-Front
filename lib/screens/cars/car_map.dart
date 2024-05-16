@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
+import 'package:electrifind/constants/colors.dart';
+import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +36,13 @@ class CarMapPageState extends State<CarMapPage> {
   bool routeCreated = false;
   bool destinationSelected = false;
   String destination = '';
+
+  int filterPreviousMinKW = 0;
+  int filterPreviousMaxKW = 500;
+  int filterPreviousStars = 0;
+  String? filterPreviousChargerType;
+  String duration = "";
+  String temps = "";
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -96,6 +106,7 @@ class CarMapPageState extends State<CarMapPage> {
           stars: chargingPoint.stars, 
           chargerType: chargingPoint.chargerType, 
           price: chargingPoint.price,
+          kw: chargingPoint.kw,
         );
       },
     ).then((_) async {
@@ -152,9 +163,11 @@ class CarMapPageState extends State<CarMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
+        if(!destinationSelected){
         _controller.animateCamera(
           CameraUpdate.newCameraPosition(_initialCameraPosition),
         );
+        }
       }
     });
   }
@@ -173,7 +186,7 @@ class CarMapPageState extends State<CarMapPage> {
 
       final CameraPosition cameraPosition = CameraPosition(
         target: LatLng(location['lat'], location['lng']),
-        zoom: 14.0,
+        zoom: 17.0,
       );
 
       _controller.animateCamera(
@@ -181,9 +194,15 @@ class CarMapPageState extends State<CarMapPage> {
       );
 
       List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
-      setState(() {
-        _markers.clear();
-        _createMarkers(puntsPropers);
+      setState(() async{
+        await _createMarkers(puntsPropers);
+        _markers.add(
+          Marker(
+            markerId: MarkerId(destination),
+            position: LatLng(location['lat'], location['lng']),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+          ),
+        );
       });
     }
   }
@@ -198,19 +217,20 @@ class CarMapPageState extends State<CarMapPage> {
         _dibujarRuta(routeData);
         setState((){
           destinationSelected = false;
+
         });
     }
   }
 
   void _dibujarRuta(dynamic routeData) {
-    routeCreated = true;
+    //routeCreated = true;
     setState(() {
       _markers.clear();
-
+      temps = routeData['total_duration'];
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
-        String duration = stop['duration'];
+        duration = stop['duration'];
         _markers.addLabelMarker(
             LabelMarker(
               label: duration,
@@ -222,7 +242,7 @@ class CarMapPageState extends State<CarMapPage> {
         ).then((value) => setState(() {}));
       }
     });
-
+    routeCreated = true;
     List<LatLng> points = [];
 
     for (dynamic point in routeData['points']) {
@@ -299,6 +319,29 @@ class CarMapPageState extends State<CarMapPage> {
             markers: _markers,
           ),
           Positioned(
+            top: 100, // 11% from the top
+            left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
+            right: MediaQuery.of(context).size.width * 0.06, // 3% from the right
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(300, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
+              onPressed: () {
+                _showFiltersDialog(context);
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.filter_alt, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
+            ),
+          ),
+          Positioned(
             top: 30,
             left: 10,
             right: 10,
@@ -321,21 +364,106 @@ class CarMapPageState extends State<CarMapPage> {
           ),
           routeCreated 
           ? Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 32.0),
-                child: ElevatedButton(
-                  style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                  onPressed: () {
-                    setState((){
-                      routeCreated = !routeCreated;
-                      _createMarkers(_chargingPoints);
-                      _polylines.clear();
-                    });
-                  },
-                  child: const Text('Cancel·lar ruta', style: TextStyle(color: Colors.white)),
-                ),
-              )
+              child: DraggableScrollableSheet(
+              initialChildSize: 0.4,
+              minChildSize: 0.1,
+              maxChildSize: 0.4,
+              builder: (BuildContext context, scrollController) {
+                return Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Container(
+                      color: Colors.black,
+                      child: ListView.builder(
+                        controller: scrollController,
+                        itemCount: 1,
+                        itemBuilder: (BuildContext context, int index) {
+                          return  Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 15),
+                              ListTile(
+                                title: Row(
+                          children: [
+                            const SizedBox(width: 10), 
+                            const Text(
+                              "Ruta:",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 27,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                           
+                            const SizedBox(width: 25), 
+                            ElevatedButton(
+                              style: ButtonStyle(
+                              backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
+                              minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                              ),
+                              onPressed: () {
+                              setState(() {
+                                routeCreated = !routeCreated;
+                                _createMarkers(_chargingPoints);
+                                _polylines.clear();
+                              });
+                            }, child: const Text(
+                              'Cancel.lar ruta',
+                              style: TextStyle(color: Colors.white),
+                            ),)
+                          ],
+                        ),
+                        ),
+                        Row(
+                          children: [
+                            const SizedBox(width: 20),
+                            const Icon(
+                              Icons.access_time,
+                              color: altreTurquesa,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              temps,
+                              style: const TextStyle(
+                                color: altreTurquesa,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),  
+                        const SizedBox(height: 15),      // Espacio entre el ListTile y la imagen
+                        Padding(
+                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 10),
+                          const Image(
+                            image: AssetImage(cargador),
+                            height: 70, // Establece la altura deseada de la imagen en pixels
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            duration,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+)
             )
           : Container(),
           destinationSelected 
@@ -395,5 +523,40 @@ class CarMapPageState extends State<CarMapPage> {
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
-}
+  
+  void _showFiltersDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return ChargingPointsFilterMenu(
+          onFilter: getFilteredChargingPointsLocations,
+          minKW: filterPreviousMinKW,
+          maxKW: filterPreviousMaxKW,
+          stars: filterPreviousStars,
+          chargerType: filterPreviousChargerType,
+        );
+      },
+    );
+  }
 
+  getFilteredChargingPointsLocations(int minKW, int maxKW, int stars, String? chargerType) {
+    List<ChargingPoint> filteredChargingPoints = _chargingPoints.where((chargingPoint) => chargingPoint.kw >= minKW && chargingPoint.kw <= maxKW).toList();
+    filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.stars >= stars).toList();
+    if (chargerType != null) {
+      filteredChargingPoints = filteredChargingPoints.where((chargingPoint) {
+        // Normalize the charger types
+        String normalizedChargerType = chargerType.toLowerCase().trim();
+        String normalizedChargingPointChargerType = chargingPoint.chargerType.toLowerCase().trim();
+
+        // Check if the normalized charger type is contained in the normalized charging point charger type
+        return normalizedChargingPointChargerType.contains(normalizedChargerType);
+      }).toList();
+    }
+    _createMarkers(filteredChargingPoints);
+
+    filterPreviousMinKW = minKW;
+    filterPreviousMaxKW = maxKW;
+    filterPreviousStars = stars;
+    filterPreviousChargerType = chargerType;
+  }
+}

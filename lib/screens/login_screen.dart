@@ -1,5 +1,6 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/screens/merda.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
@@ -27,8 +28,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  GoogleSignInAccount? _currentUser;
-  bool _isAuthorized = false; // has granted permissions?
+  //GoogleSignInAccount? _currentUser;
+  //bool _isAuthorized = false; // has granted permissions?
   //String _contactText = '';
 
   @override
@@ -43,8 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
 // #enddocregion CanAccessScopes
 
       setState(() {
-        _currentUser = account;
-        _isAuthorized = isAuthorized;
+        //_currentUser = account;
+        //_isAuthorized = isAuthorized;
       });
 
       // Now that we know that the user can access the required scopes, the app
@@ -74,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(builder: (context) => const MyApp()),
         );
       }
-    } on Exception {
+    } on Exception { 
       //print('Error al iniciar session');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -121,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
-              Image(image: const AssetImage(fotoInici), height: size.height * 0.3,),
+              Image(image: const AssetImage(fotoInici), height: size.height * 0.15,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
               const Text("LOGIN",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
 
@@ -166,7 +167,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){}, child: const Text("T'has oblidat de la contrassenya?")),),
+                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const Merda()),
+                      );}, child: const Text("T'has oblidat de la contrassenya?")),),
                     
                     const SizedBox(height: 55),
                     //const TextButton(onPressed: (){}, child: Text("T'has oblidat de la contrassenya?", style: TextStyle(color: Colors.white),)),

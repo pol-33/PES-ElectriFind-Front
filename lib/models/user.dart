@@ -14,6 +14,8 @@ class User {
     required this.punts
   });
 
+ 
+
   static User fromJson(Map<String, dynamic> json) {
     int id = json['id'];
     String email = json['email'];

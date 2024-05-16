@@ -32,8 +32,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _repeatpasswordController = TextEditingController();
 
-  GoogleSignInAccount? _currentUser;
-  bool _isAuthorized = false; // has granted permissions?
+  //GoogleSignInAccount? _currentUser;
+  //bool _isAuthorized = false; // has granted permissions?
   //String _contactText = '';
 
   @override
@@ -48,8 +48,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 // #enddocregion CanAccessScopes
 
       setState(() {
-        _currentUser = account;
-        _isAuthorized = isAuthorized;
+        //_currentUser = account;
+        //_isAuthorized = isAuthorized;
       });
 
       // Now that we know that the user can access the required scopes, the app

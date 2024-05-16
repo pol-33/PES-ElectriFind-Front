@@ -1,25 +1,29 @@
+import 'dart:io';
 import 'package:electrifind/models/cars/rating.dart';
+import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:electrifind/constants/colors.dart';
+import 'package:electrifind/services/user_service.dart';
+import 'package:electrifind/screens/cars/take_picture_screen.dart';
+import 'package:camera/camera.dart';
 
-import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 
 
 class NewRating extends StatefulWidget {
   final int chargerId; // Add this line to accept the charger ID
 
-  const NewRating({Key? key, required this.chargerId}) : super(key: key); // Modify the constructor to accept chargerId
+  const NewRating({super.key, required this.chargerId}); // Modify the constructor to accept chargerId
 
   @override
-  _NewRatingState createState() => _NewRatingState();
+  NewRatingState createState() => NewRatingState();
 }
 
-class _NewRatingState extends State<NewRating> {
+class NewRatingState extends State<NewRating> {
   int _selectedRating = 0;
   final TextEditingController _commentController = TextEditingController();
   final ChargingPointService _chargingPointService = ChargingPointService();
+  String? _imagePath;
 
   @override
   void dispose() {
@@ -29,21 +33,31 @@ class _NewRatingState extends State<NewRating> {
 
   void _submitRating() async {
     try {
+      final User user = await UserService().getUserInfo(); // Await the user info
+      final String userNom = user.name;
       // Assuming ChargingPointEvaluation requires a chargingPointId, rating, and comment
       final evaluation = ChargingPointEvaluation(
         chargingPointId: widget.chargerId, // Example ID, replace with actual ID needed
         rating: _selectedRating,
         comment: _commentController.text,
+        username: userNom,
+        picturePath: _imagePath
       );
       await _chargingPointService.postChargingPointEvaluation(evaluation);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Rating successfully posted!'))
-      );
-      Navigator.of(context).pop(); // Optionally close the rating screen
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Rating successfully posted!'))
+        );
+      }
+      if (mounted) {
+        Navigator.of(context).pop(); // Optionally close the rating screen
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to post rating: $e'))
       );
+      }
     }
   }
 
@@ -53,7 +67,7 @@ class _NewRatingState extends State<NewRating> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: 20),
+        const SizedBox(height: 20),
         const Text(
           'Valora el carregador:',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -72,18 +86,18 @@ class _NewRatingState extends State<NewRating> {
                   });
                 },
                 icon: _selectedRating >= i
-                    ? Icon(Icons.star, color: Colors.amber, size: 30)
-                    : Icon(Icons.star_border, color: Colors.amber, size: 30),
+                    ? const Icon(Icons.star, color: Colors.amber, size: 30)
+                    : const Icon(Icons.star_border, color: Colors.amber, size: 30),
               ),
           ],
         ),
         const Divider(color: Colors.white70, thickness: 0.5),
         const SizedBox(height: 30),
         SizedBox(
-          width: 250, // Fixed width to prevent horizontal expansion
+          width: 250, 
           child: TextField(
             controller: _commentController,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Deixa un comentari... (opcional)',
               border: OutlineInputBorder(),
             ),
@@ -91,25 +105,42 @@ class _NewRatingState extends State<NewRating> {
             maxLines: 5,
           ),
         ),
-        const SizedBox(height: 30),
-        Container(
-          width: double.infinity,
-          height: 100, // Adjust height as needed
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Center(
-            child: Text(
-              'Adjunta una foto... (opcional)',
-              style: TextStyle(fontSize: 16),
+        const SizedBox(height: 20),
+        const Text(
+          'Fes una foto... (opcional)',
+          style: TextStyle(fontSize: 18, color: Colors.white70),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8), 
+        if (_imagePath == null)
+          Center(
+            child: FloatingActionButton(
+              onPressed: _takePicture,
+              backgroundColor: const Color.fromARGB(255, 22, 22, 22),
+              child: const Icon(Icons.camera_alt, color: Colors.white), 
             ),
           ),
-        ),
-        const SizedBox(height: 16),
+        if (_imagePath != null)
+          Center(
+            child: Container(
+              width: 160, 
+              height: 160, 
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.file(
+                  File(_imagePath!),
+                  fit: BoxFit.cover, 
+                ),
+              ),
+            ),
+          ),
         const SizedBox(height: 16),
         SizedBox(
-          width: double.infinity, // Expand horizontally
+          width: double.infinity, 
           child: ElevatedButton(
             onPressed: _submitRating,
             style: ElevatedButton.styleFrom(
@@ -121,9 +152,9 @@ class _NewRatingState extends State<NewRating> {
             ),
           ),
         ),
-        const SizedBox(height: 5), // Adjust spacing between buttons
+        const SizedBox(height: 5), 
         SizedBox(
-          width: double.infinity, // Expand horizontally
+          width: double.infinity, 
           child: ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
@@ -139,5 +170,24 @@ class _NewRatingState extends State<NewRating> {
         ),
       ],
     );
+  }
+
+  Future<void> _takePicture() async {
+    final cameras = await availableCameras();
+    final firstCamera = cameras.first;
+
+    if (mounted) {
+      final result = await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => TakePictureScreen(camera: firstCamera),
+        ),
+      );
+
+      if (result != null && result is String) {
+        setState(() {
+          _imagePath = result; 
+        });
+      }
+    }
   }
 }
