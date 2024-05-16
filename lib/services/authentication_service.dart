@@ -48,16 +48,6 @@ class AuthenticationService extends BaseService {
     }
   }
 
-  Future<bool> logoutUser() async{
-    Response response = await super.post('/users/logout/', {});
-    
-    if (response.statusCode == 200) {
-      SessionService.deleteTokens();
-      return true;
-    } else {
-      throw Exception('Logout Error');
-    }
-  }
   Future<bool> changePassword(
       //String username,
       String password,
@@ -99,4 +89,5 @@ class AuthenticationService extends BaseService {
       throw Exception('Invalid credentials');
     }
   }
+
 }
