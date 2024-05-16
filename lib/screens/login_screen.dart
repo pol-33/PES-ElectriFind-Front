@@ -52,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // can call the REST API.
       if (isAuthorized) {
         //unawaited(_handleGetContact(account!));
-        await _googleLogin(_googleSignIn);
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const ProfileScreen()));
       }
     });
 
@@ -94,21 +94,6 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     }
-  }
-
-  Future<bool> _googleLogin(GoogleSignIn googleSignIn) async{
-      String email = googleSignIn.currentUser!.email;
-      String password = googleSignIn.currentUser!.email;
-
-      bool logged = await _authenticationService.loginUser(email, password);    
-      if (mounted && logged) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const MyApp()),
-        );
-      }
-      
-      return logged;
   }
 
   
