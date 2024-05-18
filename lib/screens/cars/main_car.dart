@@ -1,3 +1,4 @@
+import 'package:electrifind/screens/cars/scan_qr_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/cars/car_map.dart';
@@ -48,6 +49,25 @@ class CarMainPageState extends State<CarMainPage> {
                   icon: const Icon(Icons.home, size: 25),
                   onPressed: () {
                     Navigator.pop(context);
+                  },
+                ),
+              ),
+            ),
+          if (_selectedIndex == 0)
+            Positioned(
+              top: 170,
+              left: 10,
+              child: CircleAvatar(
+                radius: 25,
+                backgroundColor: Colors.greenAccent[800],
+                child: IconButton(
+                  color: Colors.black,
+                  icon: const Icon(Icons.qr_code_scanner, size: 25),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const ScanQrScreen()),
+                    );
                   },
                 ),
               ),
