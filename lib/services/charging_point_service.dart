@@ -1,18 +1,15 @@
-
 import 'dart:convert';
-
+import 'dart:io';
 import 'package:flutter/foundation.dart';
-
+import 'package:http/http.dart' as http;
+import 'package:path/path.dart';
 import 'base_service.dart';
-
 import '../models/cars/charging_point.dart';
 import '../models/cars/rating.dart';
 
 class ChargingPointService extends BaseService {
-
   Future<ChargingPoint> getChargingPoint(id) async {
     final response = await super.get('/charging_points/info/$id');
-    
     if (response.statusCode == 200) {
       final response2 = utf8.decode(response.bodyBytes);
       final responseBody = jsonDecode(response2);
@@ -76,32 +73,38 @@ class ChargingPointService extends BaseService {
     }
   }
 
-
-    Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
-
-      Map<String, String> body = {
-        'charging_point_id': evaluation.chargingPointId.toString(),
-        'rating': evaluation.rating.toString(),
-        'comment': evaluation.comment ?? '',
-        'picture_path': evaluation.picturePath ?? '',
-        'username': evaluation.username
-      };
-      final response = await super.post(
-        '/charging_points/evaluation/${evaluation.chargingPointId}/',
-        body
-      );
-
-
-    if (response.statusCode == 201) {
-
-    } else {
-      throw Exception('Error posting charging point evaluation: ${response.statusCode}');
+  Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
+    String? base64Image;
+    if (evaluation.picture != null) {
+      final bytes = await File(evaluation.picture!).readAsBytes();
+      base64Image = base64Encode(bytes);
     }
-  } 
+
+    final Map<String, String> fields = {
+      'charging_point_id': evaluation.chargingPointId.toString(),
+      'rating': evaluation.rating.toString(),
+      'comment': evaluation.comment ?? '',
+      'username': evaluation.username,
+      'picture': base64Image ?? '',
+    };
+
+    try {
+      final response = await super.post('/charging_points/evaluation/${evaluation.chargingPointId}/', fields);
+
+      if (response.statusCode == 201) {
+        print('Successfully uploaded');
+      } else {
+        print('Failed to upload: ${response.statusCode}');
+        throw Exception('Failed to upload');
+      }
+    } catch (e) {
+      print('Exception caught: $e');
+      throw Exception('Failed to send request');
+    }
+  }
 
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
-    
     if (response.statusCode == 200) {
       final jsonResponse = jsonDecode(response.body);
       final averageRating = jsonResponse['average_rating'];
@@ -113,12 +116,10 @@ class ChargingPointService extends BaseService {
     } else {
       throw Exception('Error fetching average rating: ${response.statusCode}');
     }
-}
-
+  }
 
   Future<List<ChargingPointEvaluation>> getChargingPointEvaluations(int chargingPointId) async {
     final response = await super.get('/charging_points/evaluations/$chargingPointId');
-    
     if (response.statusCode == 200) {
       final List<dynamic> jsonResponse = jsonDecode(response.body);
       List<ChargingPointEvaluation> evaluations = jsonResponse.map((json) => ChargingPointEvaluation.fromJson(json)).toList();
@@ -126,12 +127,10 @@ class ChargingPointService extends BaseService {
     } else {
       throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
     }
-
-  }  
+  }
 
   Future<String?> getUserName(int chargingPointId) async {
     final response = await super.get('/charging_points/user_name/$chargingPointId');
-    
     if (response.statusCode == 200) {
       final jsonResponse = jsonDecode(response.body);
       return jsonResponse['user_name'];
@@ -141,20 +140,17 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> deleteChargingPointEvaluation(int chargingPointId, int evaluationId) async {
-  final response = await super.delete('/charging_points/evaluation/delete/$chargingPointId/$evaluationId');
-  if (response.statusCode == 204) {
-    debugPrint('Evaluation deleted successfully');
-  } else if (response.statusCode == 403) {
-    debugPrint('User does not have permission to delete this evaluation');
-  } else if (response.statusCode == 404) {
-    debugPrint('Evaluation not found');
-  } else {
-    debugPrint('Error: ${response.statusCode}');
+    final response = await super.delete('/charging_points/evaluation/delete/$chargingPointId/$evaluationId');
+    if (response.statusCode == 204) {
+      debugPrint('Evaluation deleted successfully');
+    } else if (response.statusCode == 403) {
+      debugPrint('User does not have permission to delete this evaluation');
+    } else if (response.statusCode == 404) {
+      debugPrint('Evaluation not found');
+    } else {
+      debugPrint('Error: ${response.statusCode}');
+    }
   }
-}
-
-
- 
 
   Future<List<String>> getChargerTypes() async {
     final response = await super.get('/charging_points/types/');
@@ -168,6 +164,4 @@ class ChargingPointService extends BaseService {
       throw Exception('Error fetching charging points locations: ${response.statusCode}');
     }
   }
-
 }
-

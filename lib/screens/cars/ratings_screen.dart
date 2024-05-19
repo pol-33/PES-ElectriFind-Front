@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 // Import the ChargingPointInfo model
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
+import 'dart:convert';
 
 class RatingsScreen extends StatefulWidget {
   final int chargerId;
@@ -28,7 +29,6 @@ class RatingsScreenState extends State<RatingsScreen> {
 
   Future<void> _getData() async {
     try {
-    
       // Fetch evaluations
       List<ChargingPointEvaluation> fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.chargerId);
       final User user = await UserService().getUserInfo();
@@ -166,8 +166,11 @@ class RatingsScreenState extends State<RatingsScreen> {
   final stars = evaluation.rating;
   final comment = evaluation.comment ?? '';
   final isCurrentUser = userEvaluationName == username; 
-  final imagePath = evaluation.picturePath;
-
+  final base64Image = evaluation.picture;
+  final image = base64Image != null && base64Image.isNotEmpty
+        ? Image.memory(base64Decode(base64Image))
+        : null;
+  print(image);
   return Container(
     margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
     padding: const EdgeInsets.all(16.0),
@@ -210,17 +213,15 @@ class RatingsScreenState extends State<RatingsScreen> {
           comment,
           style: const TextStyle(fontSize: 18),
         ),
-        if (imagePath != null) // Check if an image path is available
+        if (image != null) // Check if an image widget is available
           Container(
             margin: const EdgeInsets.symmetric(vertical: 8.0),
             alignment: Alignment.center,
-            child: Image.network(
-              imagePath,
-              width: 160, // You can adjust the size as needed
-              height: 160,
-              fit: BoxFit.cover,
-            ),
+            child: image,
+            width: 160, // You can adjust the size as needed
+            height: 160,
           ),
+
       ],
     ),
   );
@@ -245,7 +246,5 @@ void _deleteEvaluation(int chargingPointId, int evaluationId) async {
     debugPrint('Error deleting evaluation: $error');
   }
 }
-
-
 
 }

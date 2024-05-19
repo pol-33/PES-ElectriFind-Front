@@ -1,9 +1,11 @@
+import 'dart:io';
+
 class ChargingPointEvaluation {
   final int? id;
   final int chargingPointId;
   final int rating;
   final String? comment;
-  final String? picturePath;
+  final String? picture;
   final String username;
 
   ChargingPointEvaluation({
@@ -11,7 +13,7 @@ class ChargingPointEvaluation {
     required this.chargingPointId,
     required this.rating,
     this.comment,
-    this.picturePath,
+    this.picture,
     required this.username
   });
 
@@ -21,7 +23,7 @@ class ChargingPointEvaluation {
       chargingPointId: json['charging_point_id'],
       rating: json['rating'],
       comment: json['comment'],
-      picturePath: json['picture_path'],
+      picture: json['picture_path'],
       username: json['username']
     );
   }
@@ -32,7 +34,7 @@ class ChargingPointEvaluation {
       'charging_point_id': chargingPointId,
       'rating': rating,
       'comment': comment,
-      'picture_path': picturePath,
+      'picture': picture,
       'username': username
     };
   }

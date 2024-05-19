@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:electrifind/services/session_service.dart';
 import 'package:http/http.dart' as http;
+import 'dart:io';
+import 'package:path/path.dart';
 
 class BaseService {
   final String _baseUrl = 'http://10.0.2.2:8080/api';
@@ -92,5 +94,23 @@ class BaseService {
     } on Exception catch (e) {
       throw Exception('Network Error: $e');
     }
+  }
+
+  Future<http.StreamedResponse> multipartPost(String endpoint, Map<String, String> fields, File? file) async {
+    String uri = _baseUrl + endpoint;
+    String token = await SessionService.getAuthToken();
+
+    var request = http.MultipartRequest('POST', Uri.parse(uri))
+      ..headers['Authorization'] = 'Bearer $token';
+
+    fields.forEach((key, value) {
+      request.fields[key] = value;
+    });
+
+    if (file != null) {
+      request.files.add(await http.MultipartFile.fromPath('picture', file.path, filename: basename(file.path)));
+    }
+
+    return await request.send();
   }
 }
