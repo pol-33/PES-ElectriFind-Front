@@ -5,6 +5,7 @@ import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/services.dart';
+import 'package:electrifind/screens/help_chat_screen.dart';
 
 
 
@@ -171,6 +172,17 @@ class HomePage extends StatelessWidget {
           ],
         ),
       ),*/
+      // Add a FloatingActionButton
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const HelpChatScreen()),
+          );
+        },
+        backgroundColor: Colors.green,
+        child: const Icon(Icons.chat),
+      ),
     );
   }
 }
