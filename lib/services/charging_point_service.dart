@@ -169,5 +169,20 @@ class ChargingPointService extends BaseService {
     }
   }
 
+  Future<void> reportChargingPoint(int chargingPointId, String issueDescription) async {
+  Map<String, String> body = {
+    'charging_point_id': chargingPointId.toString(),
+    'comment': issueDescription, // changed 'description' to 'comment'
+  };
+  try {
+    final response = await super.post('/charging_points/report/$chargingPointId', body);
+    if (response.statusCode != 201) {
+      throw Exception('Error reporting charging point: ${response.statusCode}');
+    }
+  } catch (error) {
+    throw Exception('Failed to report charging point: $error');
+  }
+}
+
 }
 

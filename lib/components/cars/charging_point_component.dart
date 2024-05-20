@@ -1,4 +1,5 @@
 import 'package:electrifind/components/cars/new_rating.dart';
+import 'package:electrifind/components/cars/report_charger.dart';
 import 'package:electrifind/models/cars/rating.dart';
 import 'package:flutter/material.dart';
 
@@ -208,6 +209,27 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                   "Rate",
                                   style: TextStyle(color: Colors.black),
                                 )
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+                                        content:  SingleChildScrollView(
+                                          child: ReportCharger(chargerId: widget.id),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.report_problem,
+                                  size: 40,
+                                  color: Color.fromARGB(184, 246, 80, 68),
+                                  ),
+                                
                               ),
                               IconButton(
                                 onPressed: () {
