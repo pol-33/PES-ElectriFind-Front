@@ -5,8 +5,10 @@ import 'package:electrifind/models/chat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class ChatService {
-  final List<Chat> _chats = [];
+  final String _baseUrl = 'http://10.0.2.2:11434/api/generate';
+  //final String _baseUrl = 'http://nattech.fib.upc.edu:11434/api/generate';
 
+  final List<Chat> _chats = [];
   List<Chat> get chats => _chats;
 
   Future<Chat> createChat() async {
@@ -21,7 +23,7 @@ class ChatService {
 
   Future<void> sendMessage(Chat chat, String messageText) async {
     final response = await http.post(
-      Uri.parse('http://10.0.2.2:11434/api/generate'), // Adjust the URL
+      Uri.parse(_baseUrl), // Adjust the URL
       headers: {
         'Content-Type': 'application/json',
       },

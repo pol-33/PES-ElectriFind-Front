@@ -16,7 +16,43 @@ class HelpChatScreen extends StatefulWidget {
 
 class HelpChatScreenState extends State<HelpChatScreen> {
   final types.User _user = const types.User(id: 'user-id');
+  final types.User _bot = const types.User(id: 'bot-id');
   final ChatService _chatService = ChatService();
+
+  void _sendMessage(types.PartialText message) async {
+    final textMessage = types.TextMessage(
+      author: _user,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      id: const Uuid().v4(),
+      text: message.text,
+    );
+
+    setState(() {
+      widget.chat.messages.insert(0, textMessage);
+    });
+
+    // Insert a typing indicator message
+    final typingMessage = types.TextMessage(
+      author: _bot,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      id: const Uuid().v4(),
+      text: '...',
+    );
+
+    setState(() {
+      widget.chat.messages.insert(0, typingMessage);
+    });
+
+    await _chatService.sendMessage(widget.chat, message.text);
+
+    // Simulate a delay to represent the time taken by the bot to respond
+    await Future.delayed(const Duration(seconds: 1));
+
+    setState(() {
+      // Remove typing indicator
+      widget.chat.messages.remove(typingMessage);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,21 +62,7 @@ class HelpChatScreenState extends State<HelpChatScreen> {
       ),
       body: chat_ui.Chat(
         messages: widget.chat.messages,
-        onSendPressed: (types.PartialText message) async {
-          final textMessage = types.TextMessage(
-            author: _user,
-            createdAt: DateTime.now().millisecondsSinceEpoch,
-            id: const Uuid().v4(),
-            text: message.text,
-          );
-
-          setState(() {
-            widget.chat.messages.insert(0, textMessage);
-          });
-
-          await _chatService.sendMessage(widget.chat, message.text);
-          setState(() {});
-        },
+        onSendPressed: _sendMessage,
         user: _user,
       ),
     );
