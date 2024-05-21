@@ -235,6 +235,11 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
    
   void _processRoutesData(Map<String, dynamic> routesData) {
+
+    route = [];
+    _pointsCovered = [];
+    _pointsToCover = [];
+
     List<String> keys = ['route_to_origin_station', 'route_between_stations', 'route_from_destination_station'];
     BikeStation originStation;
     BikeStation destinationStation;
@@ -393,6 +398,8 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
 
   void _updatePolylines() {
+    _polylines.clear();
+
     setState(() {
       _polylines.clear();
       _polylines.add(Polyline(
@@ -405,7 +412,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       _polylines.add(Polyline(
         polylineId: PolylineId('ruta_por_recorrer'),
         points: _pointsToCover,
-        color: Colors.blue,
+        color: Colors.pink,
         width: 5,
       ));
     });
