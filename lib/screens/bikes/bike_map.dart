@@ -31,13 +31,16 @@ class BikeMapPageState extends State<BikeMapPage> {
   final Set<Polyline> _polylines = {};
   List<BikeStation> _favouriteBikeStations = [];
 
-  List<dynamic> _routeCovered = [];
-  List<dynamic> _routeToCover = [];
+  List<dynamic> route = [];
+
+  List<LatLng> _pointsCovered = [];
+  List<LatLng> _pointsToCover = [];
 
   late GoogleMapController _controller;
 
   bool routeCreated = false;
   bool destinationSelected = false;
+  bool showButtonInici = true;
   String destination = '';
   String origen = '';
   String desti = '';
@@ -250,7 +253,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];
         Color c = mode == 'walking' ? Colors.purple : Colors.blue;
-        _routeToCover = routesData[key]['points'];
+        route = routesData[key]['points'];
   
         if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
           originStation = BikeStation.fromJson(routesData['origin_station']);
@@ -269,12 +272,10 @@ class BikeMapPageState extends State<BikeMapPage> {
             'lng': routesData['route_from_destination_station']['end_location']['lng'],
           };
 
-          _drawRoute(_routeToCover, c, originStation, destinationStation, origenRuta, destiRuta);
-
-          
+          _drawRoute(route, c, originStation, destinationStation, origenRuta, destiRuta);
+   
         }
-      }
-      
+      }      
     }
   
     setState(() {
@@ -282,8 +283,24 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
+    List<LatLng> _extractPointsFromRoute(List<dynamic> route) {
+    List<LatLng> points = [];
+
+    for (dynamic point in route) {
+      if (point is List<dynamic> && point.length >= 2) {
+        double lat = point[0].toDouble();
+        double lng = point[1].toDouble();
+        points.add(LatLng(lat, lng));
+      }
+    }
+    return points;
+  }
+
   Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination, Map<String, dynamic> origenRuta, Map<String, dynamic> destiRuta) async {
     List<LatLng> points = _extractPointsFromRoute(route);
+
+    _pointsToCover.addAll(points);
+
     final markerGenerator = MarkerGenerator(90);
 
     _markers = {
@@ -291,10 +308,10 @@ class BikeMapPageState extends State<BikeMapPage> {
         markerId: MarkerId(origin.stationId.toString()),
         position: LatLng(origin.latitud, origin.longitud),
         icon: await markerGenerator.createBitmapDescriptorFromIconData(
-          Icons.electric_bike,  // Replace with your icon
-          Colors.white,  // Replace with your icon color
-          const Color(0xFF00FF11),  // Replace with your circle color
-          const Color(0xFF006493),  // Replace with your background color
+          Icons.electric_bike,  
+          Colors.white,  
+          const Color(0xFF00FF11),  
+          const Color(0xFF006493),  
         ),
         onTap: () {
           _showBikeStationComponent(context, origin);
@@ -304,10 +321,10 @@ class BikeMapPageState extends State<BikeMapPage> {
         markerId: MarkerId(destination.stationId.toString()),
         position: LatLng(destination.latitud, destination.longitud),
         icon: await markerGenerator.createBitmapDescriptorFromIconData(
-          Icons.electric_bike,  // Replace with your icon
-          Colors.white,  // Replace with your icon color
-          const Color(0xFFFF0D00),  // Replace with your circle color
-          const Color(0xFF006493),  // Replace with your background color
+          Icons.electric_bike,  
+          Colors.white,  
+          const Color(0xFFFF0D00),  
+          const Color(0xFF006493),  
         ),
         onTap:() {
           _showBikeStationComponent(context, destination);
@@ -342,18 +359,17 @@ class BikeMapPageState extends State<BikeMapPage> {
     return math.sqrt(dx * dx + dy * dy);
   }
 
-  LatLng _findClosestPointOnRoute(LatLng currentPosition, List<dynamic> route) {
-    LatLng closestPoint = route[0];
+  LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
+    LatLng closestPoint = pointsToCover[0];
     double closestDistance = _distanceBetween(currentPosition, closestPoint);
 
-    for (LatLng point in route) {
+    for (LatLng point in pointsToCover) {
       double distance = _distanceBetween(currentPosition, point);
       if (distance < closestDistance) {
         closestPoint = point;
         closestDistance = distance;
       }
     }
-
     return closestPoint;
   }
 
@@ -361,30 +377,19 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     LatLng currentPosition = await _getCurrentLocation();
 
-    // Encuentra el punto más cercano en _routeToCover a currentPosition
-    LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _routeToCover);
+    //Encuentra el punto más cercano en _routeToCover a currentPosition
+    LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
+    
+    print('Punt més proper: $closestPoint');
 
-    // Mueve todos los puntos desde el inicio de _routeToCover hasta closestPoint a _routeCovered
-    int closestPointIndex = _routeToCover.indexOf(closestPoint);
-    _routeCovered.addAll(_routeToCover.getRange(0, closestPointIndex));
-    _routeToCover.removeRange(0, closestPointIndex);
+    // Ponemos los puntos correctamente
+    int closestPointIndex = _pointsToCover.indexOf(closestPoint);
+    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
+    _pointsToCover.removeRange(0, closestPointIndex);
 
     // Actualiza las polilíneas en el mapa
-    _updatePolylines();
+    _updatePolylines(); 
 
-  }
-  
-  List<LatLng> _extractPointsFromRoute(List<dynamic> route) {
-    List<LatLng> points = [];
-
-    for (dynamic point in route) {
-      if (point is List<dynamic> && point.length >= 2) {
-        double lat = point[0].toDouble();
-        double lng = point[1].toDouble();
-        points.add(LatLng(lat, lng));
-      }
-    }
-    return points;
   }
 
   void _updatePolylines() {
@@ -392,14 +397,14 @@ class BikeMapPageState extends State<BikeMapPage> {
       _polylines.clear();
       _polylines.add(Polyline(
         polylineId: PolylineId('ruta_recorrida'),
-        points: _extractPointsFromRoute(_routeCovered),
+        points: _pointsCovered,
         color: Colors.orange,
         width: 5,
       ));
 
       _polylines.add(Polyline(
         polylineId: PolylineId('ruta_por_recorrer'),
-        points: _extractPointsFromRoute(_routeToCover),
+        points: _pointsToCover,
         color: Colors.blue,
         width: 5,
       ));
@@ -449,6 +454,7 @@ class BikeMapPageState extends State<BikeMapPage> {
             myLocationEnabled: true,
             markers: _markers,
           ),
+
           Positioned(
             top: 100, // 11% from the top
             left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
@@ -472,6 +478,7 @@ class BikeMapPageState extends State<BikeMapPage> {
               ),
             ),
           ),
+
           Positioned(
             top: 50,
             left: 100,
@@ -482,10 +489,10 @@ class BikeMapPageState extends State<BikeMapPage> {
               },
               child: const Text('Buscar aquí'),
             ),
-          ), // replace this with your actual condition     
-          routeCreated 
-          ? Align(
-            
+          ), 
+          // replace this with your actual condition     
+          routeCreated ? 
+            Align(
               child: DraggableScrollableSheet(
               initialChildSize: 0.4,
               minChildSize: 0.1,
@@ -506,80 +513,87 @@ class BikeMapPageState extends State<BikeMapPage> {
                               const SizedBox(height: 15),
                               ListTile(
                                 title: Row(
-                          children: [
-                            const SizedBox(width: 5), 
-                            const Text(
-                              "Ruta:",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 27,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 13),
+                                  children: [
+                                    const SizedBox(width: 5), 
+                                    const Text(
+                                      "Ruta:",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 27,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 13),
                            
-                            ElevatedButton(
-                              style: ButtonStyle(
-                              backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
-                              minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
-                              ),
-                              onPressed: () {
-                              setState(() {
-                                routeCreated = !routeCreated;
-                                _createMarkers(_bikeStations);
-                                _polylines.clear();
-                              });
-                            }, child: const Text(
-                              'Cancel·lar ruta',
-                              style: TextStyle(color: Colors.white),
-                            ),
+                                    ElevatedButton(
+                                      style: ButtonStyle(
+                                      backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
+                                      minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          routeCreated = !routeCreated;
+                                          _createMarkers(_bikeStations);
+                                          _polylines.clear();
+                                        });
+                                      },
+                                      child: const Text(
+                                        'Cancel·lar ruta',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+
+                                    const SizedBox(width: 10), // Añade un espacio entre los botones
+                                      ElevatedButton(
+                                        style: ButtonStyle(
+                                          backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
+                                          minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                        ),
+                                        onPressed: () {
+                                          _updateCurrentPosition();
+                                          setState(() {
+                                            showButtonInici = false; // Oculta el botón después de hacer clic en él
+                                          });
+                                        }, 
+                                        child: const Text(
+                                          'Iniciar ruta',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
+                                    ],
+                                ),
+                              ),  
+
+                            Row(
+                              children: [
+                                const SizedBox(width: 20),
+                                const Icon(
+                                  Icons.access_time,
+                                  color: altreTurquesa,
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  '$temps minuts',
+                                  style: const TextStyle(
+                                    color: altreTurquesa,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
 
-                          const SizedBox(width: 10), // Añade un espacio entre los botones
-                            ElevatedButton(
-                              style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
-                                minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
-                              ),
-                              onPressed: () {
-                                _updateCurrentPosition();
-                              }, 
-                              child: const Text(
-                                'Iniciar ruta',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ),
-                          ],
-                        ),
-                        ),  
-                        Row(
-                          children: [
-                            const SizedBox(width: 20),
-                            const Icon(
-                              Icons.access_time,
-                              color: altreTurquesa,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              '$temps minuts',
-                              style: const TextStyle(
-                                color: altreTurquesa,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 15), // Espacio entre el ListTile y la imagen
                         Padding(
-                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 10),
-                          const Image(
-                            image: AssetImage(caminar),
-                            height: 30, // Establece la altura deseada de la imagen en pixels
-                          ),
+                          padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 10),
+                              const Image(
+                                image: AssetImage(caminar),
+                                height: 30, // Establece la altura deseada de la imagen en pixels
+                              ),
+
                           const SizedBox(width: 12),
                           Text(
                             t1,
@@ -592,51 +606,52 @@ class BikeMapPageState extends State<BikeMapPage> {
                         ],
                       ),
                     ),
-                          const SizedBox(height: 15),
+                        const SizedBox(height: 15),
                         Padding(
-                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 10),
-                          const Image(
-                            image: AssetImage(puntBici),
-                            height: 35, 
+                          padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 10),
+                              const Image(
+                                image: AssetImage(puntBici),
+                                height: 35, 
+                              ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  origen,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 12),
-                          Text(
-                            origen,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
                           const SizedBox(height: 15),
                           
                           Padding(
-                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 10),
-                          const Image(
-                            image: AssetImage(puntBici),
-                            height: 35, // Establece la altura deseada de la imagen en pixels
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            desti,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                            padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 10),
+                                const Image(
+                                  image: AssetImage(puntBici),
+                                  height: 35, // Establece la altura deseada de la imagen en pixels
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  desti,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+
                           const SizedBox(height: 15),
                           Padding(
                             padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
@@ -658,7 +673,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 ),
                               ],
                             ),
-                    ),
+                          ),
                           const SizedBox(height: 45),
                             ],
                           );
@@ -669,7 +684,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                 );
               },
             )
-            )
+          )
           : Container(),
           destinationSelected 
           ? Align(
