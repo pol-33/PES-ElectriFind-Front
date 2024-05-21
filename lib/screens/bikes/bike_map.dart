@@ -380,7 +380,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     //Encuentra el punto más cercano en _routeToCover a currentPosition
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
     
-    print('Punt més proper: $closestPoint');
+    // print('Punt més proper: $closestPoint');
 
     // Ponemos los puntos correctamente
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
@@ -533,6 +533,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                       onPressed: () {
                                         setState(() {
                                           routeCreated = !routeCreated;
+                                          showButtonInici = true;
                                           _createMarkers(_bikeStations);
                                           _polylines.clear();
                                         });
@@ -544,22 +545,26 @@ class BikeMapPageState extends State<BikeMapPage> {
                                     ),
 
                                     const SizedBox(width: 10), // Añade un espacio entre los botones
-                                      ElevatedButton(
-                                        style: ButtonStyle(
-                                          backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
-                                          minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+
+                                    Visibility (
+                                      visible: showButtonInici,
+                                      child: ElevatedButton(
+                                          style: ButtonStyle(
+                                            backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
+                                            minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                          ),
+                                          onPressed: () {
+                                            _updateCurrentPosition();
+                                            setState(() {
+                                              showButtonInici = false; // Oculta el botón después de hacer clic en él
+                                            });
+                                          }, 
+                                          child: const Text(
+                                            'Iniciar ruta',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
                                         ),
-                                        onPressed: () {
-                                          _updateCurrentPosition();
-                                          setState(() {
-                                            showButtonInici = false; // Oculta el botón después de hacer clic en él
-                                          });
-                                        }, 
-                                        child: const Text(
-                                          'Iniciar ruta',
-                                          style: TextStyle(color: Colors.white),
-                                        ),
-                                      ),
+                                    )
                                     ],
                                 ),
                               ),  
