@@ -6,7 +6,6 @@ import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 
-
 import '../models/user.dart';
 import '../services/authentication_service.dart';
 
@@ -20,114 +19,115 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final Future<User> _user = UserService().getUserInfo();
 
-  
-
   @override
   Widget build(BuildContext context) {
-  return Scaffold(
-    appBar: AppBar(
-      backgroundColor: Colors.black,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const MyApp()),
-          );
-        },
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const MyApp()), // Adjust as needed
+            );
+          },
+        ),
       ),
-    ),
-    backgroundColor: Colors.black,
-    body: SingleChildScrollView(
-      child: FutureBuilder(
-        future: _user,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-                child: CircularProgressIndicator()
-            );
-          } else if (snapshot.hasData) {
-            User user = snapshot.data!;
-            return buildUserInfo(user);
-          } else {
-            return const Text(
-              'No user logged in',
-              style: TextStyle(color: Colors.white70),
-            );
-          }
-        },
-      )
-    ),
-  );
-}
-  Future<void> _googleSignOut() async { 
-    await _googleSignOut();
-  }
-Widget buildUserInfo(User user) {
-  return Container(
-    padding: const EdgeInsets.all(30),
-    child: Column(
-      children: [
-        SizedBox(
-          width: 120, height: 120,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(100),
-            child: const Image(image: AssetImage('assets/images/user.jpg'),),
-          ),
-        ),
-        const SizedBox(height: 10,),
-        Text(user.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,)),
-        Text(user.email, style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
-        const SizedBox(height: 3,),
-        Center(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.monetization_on),
-                color: Colors.yellow,
-                onPressed: () {
-                  // Agrega la lógica para manejar la acción del icono aquí
-                },
-              ),
-              Text(
-                user.punts.toString(),
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
-              ),
-            ],
-          ),
-        ),
-         
-        const SizedBox(height: 20,),
-        SizedBox(
-          width: 200,
-          child: ElevatedButton(
-            onPressed: (){
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const EditScreen()),
+      backgroundColor: Colors.black,
+      body: SingleChildScrollView(
+        child: FutureBuilder<User>(
+          future: _user,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                  child: CircularProgressIndicator()
               );
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: turquesa, side: BorderSide.none, shape: const StadiumBorder()
+            } else if (snapshot.hasData) {
+              User user = snapshot.data!;
+              return buildUserInfo(user);
+            } else {
+              return const Center(
+                child: Text(
+                  'No user logged in',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              );
+            }
+          },
+        )
+      ),
+    );
+  }
+
+  Future<void> _googleSignOut() async {
+    AuthenticationService authService = AuthenticationService();
+    await authService.logoutUser(); // Call the actual sign out method
+  }
+
+  Widget buildUserInfo(User user) {
+    return Container(
+      padding: const EdgeInsets.all(30),
+      child: Column(
+        children: [
+          SizedBox(
+            width: 120, height: 120,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(100),
+              child: const Image(image: AssetImage('assets/images/user.jpg'),),
             ),
-          ),              
+          ),
+          const SizedBox(height: 10,),
+          Text(user.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 24,)),
+          Text(user.email, style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+          const SizedBox(height: 3,),
+          Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.monetization_on),
+                  color: Colors.yellow,
+                  onPressed: () {
+                    // Add logic for the icon action here
+                  },
+                ),
+                Text(
+                  user.punts.toString(),
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20,),
+          SizedBox(
+            width: 200,
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const EditScreen()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: turquesa, side: BorderSide.none, shape: const StadiumBorder()
+              ),
+              child: const Text("Edit Profile"),
+            ),
+          ),
           const SizedBox(height: 30,),
           const Divider(),
           const SizedBox(height: 10,),
-
           ElevatedButton(
             onPressed: () {
-
               UserService().deleteUserCars().then((_) {
                 UserService().deleteUser(user.email).then((_) {
-                  
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen())
+                  );
                 });
               });
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen())
-                  );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red, // Change the color as needed
@@ -135,104 +135,96 @@ Widget buildUserInfo(User user) {
               shape: const StadiumBorder(),
             ),
             child: const Text("Delete Account"),
-           ),
+          ),
           const SizedBox(height: 30,),
           const Divider(),
           const SizedBox(height: 10,),
-
-            child: const Text("Edit Profile"),
-          ),
-        ),
-        const SizedBox(height: 30,),
-        const Divider(),
-        const SizedBox(height: 10,),
-
-        //MENU
-        ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: altreTurquesa.withOpacity(0.1),
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: altreTurquesa.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.settings, color: altreTurquesa,),
             ),
-            child: const Icon(Icons.settings, color: altreTurquesa,),
-          ),
-          title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
-          trailing:  Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: Colors.grey.withOpacity(0.1),
+            title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            trailing: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.arrow_right, color: Colors.grey,),
             ),
-            child: const Icon(Icons.arrow_right, color: Colors.grey,),
           ),
-        ),
-        const SizedBox(height: 10,),
-        ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: altreTurquesa.withOpacity(0.1),
+          const SizedBox(height: 10,),
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: altreTurquesa.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.payment, color: altreTurquesa,),
             ),
-            child: const Icon(Icons.payment, color: altreTurquesa,),
+            title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            trailing: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            ),
           ),
-          title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
-          trailing:  Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: Colors.grey.withOpacity(0.1),
+          const SizedBox(height: 10,),
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: altreTurquesa.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.info_sharp, color: altreTurquesa,),
             ),
-            child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            trailing: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            ),
           ),
-        ),
-        const SizedBox(height: 10,),
-        ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: altreTurquesa.withOpacity(0.1),
+          const SizedBox(height: 10,),
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: altreTurquesa.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.chat, color: altreTurquesa,),
             ),
-            child: const Icon(Icons.info_sharp, color: altreTurquesa,),
-          ),
-          title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
-          trailing:  Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: Colors.grey.withOpacity(0.1),
+            title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            trailing: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: const Icon(Icons.arrow_right, color: Colors.grey,),
             ),
-            child: const Icon(Icons.arrow_right, color: Colors.grey,),
-          ),
-        ),
-        const SizedBox(height: 10,),
-        ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: altreTurquesa.withOpacity(0.1),
-            ),
-            child: const Icon(Icons.chat, color: altreTurquesa,),
-          ),
-          title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
-          trailing:  Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              color: Colors.grey.withOpacity(0.1),
-            ),
-            child: const Icon(Icons.arrow_right, color: Colors.grey,),
           ),
           const SizedBox(height: 10,),
           ListTile(
@@ -245,20 +237,17 @@ Widget buildUserInfo(User user) {
               ),
               child: GestureDetector(
                 onTap: () {
-                  AuthenticationService authService = AuthenticationService();
                   _googleSignOut();
-                  authService.logoutUser();
-                  
+                  AuthenticationService().logoutUser();
                   Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 },
                 child: const Icon(Icons.logout, color: altreTurquesa,),
-              )
+              ),
             ),
-
-            child: GestureDetector(
+            trailing: GestureDetector(
               onTap: () {
                 Navigator.push(
                   context,
@@ -267,12 +256,9 @@ Widget buildUserInfo(User user) {
               },
               child: const Icon(Icons.arrow_right, color: Colors.grey,),
             ),
-            //child: const Icon(Icons.arrow_right, color: Colors.grey,),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
+        ],
+      ),
+    );
+  }
 }

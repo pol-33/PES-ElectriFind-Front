@@ -72,7 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _googleSignIn.signInSilently();
   }
 
-  _handleRegister() async {
+  Future<void> _handleRegister() async {
     if (_passwordController != _repeatpasswordController) {
 
     }
@@ -123,16 +123,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     }
   }
-  Future<bool> _googleRegister(GoogleSignIn googleSignIn) async {
+  Future<void> _googleRegister(GoogleSignIn googleSignIn) async {
       String email = googleSignIn.currentUser!.email;
       String name = googleSignIn.currentUser!.displayName!;
       String password = googleSignIn.currentUser!.email;
-
-      
-      print(email + name + password);
-      
-      bool registered =  await _authenticationService.registerUser(name, email , password);
-      return registered;
+      await _authenticationService.registerUser(name, email , password);
   }
   Future<bool> _googleLogin(GoogleSignIn googleSignIn) async{
       String email = googleSignIn.currentUser!.email;
@@ -143,11 +138,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
   Future<void> _handleSignIn() async {
     try {
-      await _googleSignIn.signOut();
-      await _googleSignIn.signIn();
+       _googleSignIn.signOut();
+       _googleSignIn.signIn();
 
-      await _googleRegister(_googleSignIn);
-      await _googleLogin(_googleSignIn);
+       _googleRegister(_googleSignIn);
+       _googleLogin(_googleSignIn);
 
     } catch (error) {
       if (mounted) {
@@ -235,7 +230,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: (){
+                  onPressed: () async {
                     if (_repeatpasswordController.text != _passwordController.text) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -253,7 +248,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       );
                     }
                     else {
-                      _handleRegister();
+                      await _handleRegister();
                     }
                   }, 
                   style: OutlinedButton.styleFrom(
