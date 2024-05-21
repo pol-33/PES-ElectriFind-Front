@@ -6,6 +6,8 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:electrifind/screens/cars/take_picture_screen.dart';
 import 'package:camera/camera.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 
 import 'package:electrifind/services/charging_point_service.dart';
 
@@ -41,7 +43,7 @@ class NewRatingState extends State<NewRating> {
         rating: _selectedRating,
         comment: _commentController.text,
         username: userNom,
-        picturePath: _imagePath
+        picture: _imagePath
       );
       await _chargingPointService.postChargingPointEvaluation(evaluation);
       if (mounted) {
@@ -55,7 +57,7 @@ class NewRatingState extends State<NewRating> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to post rating: $e'))
+          SnackBar(content: Text('Failed to post rating: $e'))
       );
       }
     }
@@ -185,7 +187,7 @@ class NewRatingState extends State<NewRating> {
 
       if (result != null && result is String) {
         setState(() {
-          _imagePath = result; 
+          _imagePath = result;
         });
       }
     }
