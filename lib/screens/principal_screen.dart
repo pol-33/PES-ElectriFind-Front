@@ -5,7 +5,7 @@ import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/services.dart';
-import 'package:electrifind/screens/help_chat_screen.dart';
+import 'package:electrifind/screens/chats_list_screen.dart';
 
 
 
@@ -177,7 +177,7 @@ class HomePage extends StatelessWidget {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const HelpChatScreen()),
+            MaterialPageRoute(builder: (context) => const ChatsListScreen()),
           );
         },
         backgroundColor: Colors.green,
