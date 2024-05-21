@@ -56,6 +56,8 @@ class BikeMapPageState extends State<BikeMapPage> {
   String? filterPreviousChargerType;
   int filterPreviousMinCapacity = 1;
 
+  Timer? _locationUpdateTimer;
+
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
     zoom: 14.4746,
@@ -216,10 +218,15 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
 
   void showRouteScreen(BuildContext context) async {
+    route = [];
+    _pointsCovered = [];
+    _pointsToCover = [];
+
     final routeData = await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => SearchScreenBikes(destino: destination)),
     );
+
     if (routeData != null) {
         setState((){
           destinationSelected = false;
@@ -235,10 +242,6 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
    
   void _processRoutesData(Map<String, dynamic> routesData) {
-
-    route = [];
-    _pointsCovered = [];
-    _pointsToCover = [];
 
     List<String> keys = ['route_to_origin_station', 'route_between_stations', 'route_from_destination_station'];
     BikeStation originStation;
@@ -398,21 +401,12 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
 
   void _updatePolylines() {
-    _polylines.clear();
 
-    setState(() {
-      _polylines.clear();
+    setState(() {     
       _polylines.add(Polyline(
         polylineId: PolylineId('ruta_recorrida'),
         points: _pointsCovered,
         color: Colors.orange,
-        width: 5,
-      ));
-
-      _polylines.add(Polyline(
-        polylineId: PolylineId('ruta_por_recorrer'),
-        points: _pointsToCover,
-        color: Colors.pink,
         width: 5,
       ));
     });
@@ -541,6 +535,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                         setState(() {
                                           routeCreated = !routeCreated;
                                           showButtonInici = true;
+                                          _locationUpdateTimer?.cancel();
                                           _createMarkers(_bikeStations);
                                           _polylines.clear();
                                         });
@@ -561,9 +556,15 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
                                           onPressed: () {
-                                            _updateCurrentPosition();
                                             setState(() {
+                                              _updateCurrentPosition();
                                               showButtonInici = false; // Oculta el botón después de hacer clic en él
+                                              _locationUpdateTimer = Timer.periodic(
+                                                const Duration(seconds: 1),
+                                                (Timer timer) {
+                                                  _updateCurrentPosition();
+                                                },
+                                              );
                                             });
                                           }, 
                                           child: const Text(
@@ -572,7 +573,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                           ),
                                         ),
                                     )
-                                    ],
+                                  ],
                                 ),
                               ),  
 
