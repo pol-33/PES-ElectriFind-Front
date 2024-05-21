@@ -5,7 +5,7 @@ class ChargingPointEvaluation {
   final int chargingPointId;
   final int rating;
   final String? comment;
-  final String? picture;
+  String? picture;
   final String username;
 
   ChargingPointEvaluation({
@@ -23,7 +23,7 @@ class ChargingPointEvaluation {
       chargingPointId: json['charging_point_id'],
       rating: json['rating'],
       comment: json['comment'],
-      picture: json['picture_path'],
+      picture: json['picture'],
       username: json['username']
     );
   }

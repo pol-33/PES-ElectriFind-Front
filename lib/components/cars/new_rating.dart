@@ -6,6 +6,8 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:electrifind/screens/cars/take_picture_screen.dart';
 import 'package:camera/camera.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 
 import 'package:electrifind/services/charging_point_service.dart';
 

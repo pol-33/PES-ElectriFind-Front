@@ -166,11 +166,12 @@ class RatingsScreenState extends State<RatingsScreen> {
   final stars = evaluation.rating;
   final comment = evaluation.comment ?? '';
   final isCurrentUser = userEvaluationName == username; 
-  final base64Image = evaluation.picture;
-  final image = base64Image != null && base64Image.isNotEmpty
-        ? Image.memory(base64Decode(base64Image))
-        : null;
-  print(image);
+  var imageUrl = evaluation.picture ?? '';
+
+  
+  print('Updated imageUrl: $imageUrl');
+
+
   return Container(
     margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
     padding: const EdgeInsets.all(16.0),
@@ -213,15 +214,17 @@ class RatingsScreenState extends State<RatingsScreen> {
           comment,
           style: const TextStyle(fontSize: 18),
         ),
-        if (image != null) // Check if an image widget is available
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 8.0),
-            alignment: Alignment.center,
-            child: image,
-            width: 160, // You can adjust the size as needed
+        if (imageUrl.isNotEmpty) // Check if imageUrl is not empty
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 8.0),
+          alignment: Alignment.center,
+          child: Image.network(
+            imageUrl, // Use imageUrl directly as it's a URL
+            width: 160,
             height: 160,
+            fit: BoxFit.cover,
           ),
-
+        ),
       ],
     ),
   );

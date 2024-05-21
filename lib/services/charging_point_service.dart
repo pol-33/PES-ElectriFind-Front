@@ -74,35 +74,35 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
-    String? base64Image;
-    if (evaluation.picture != null) {
-      final bytes = await File(evaluation.picture!).readAsBytes();
-      base64Image = base64Encode(bytes);
-    }
-
-    final Map<String, String> fields = {
-      'charging_point_id': evaluation.chargingPointId.toString(),
-      'rating': evaluation.rating.toString(),
-      'comment': evaluation.comment ?? '',
-      'username': evaluation.username,
-      'picture': base64Image ?? '',
-    };
-
     try {
-      final response = await super.post('/charging_points/evaluation/${evaluation.chargingPointId}/', fields);
+      final String endpoint = '/charging_points/evaluation/${evaluation.chargingPointId}/';
+      final Map<String, String> fields = {
+        'charging_point_id': evaluation.chargingPointId.toString(),
+        'rating': evaluation.rating.toString(),
+        'comment': evaluation.comment ?? '',
+        'username': evaluation.username,
+      };
 
-      if (response.statusCode == 201) {
-        print('Successfully uploaded');
+      if (evaluation.picture != null) {
+        File imageFile = File(evaluation.picture!);
+        http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
+
+        if (response.statusCode == 201) {
+          print('Successfully uploaded');
+        } else {
+          print('Failed to upload: ${response.statusCode}');
+          throw Exception('Failed to upload');
+        }
       } else {
-        print('Failed to upload: ${response.statusCode}');
-        throw Exception('Failed to upload');
+        // Handle case where picture is null
+        print('Picture is null, skipping upload');
+        throw Exception('Picture is null, skipping upload');
       }
     } catch (e) {
       print('Exception caught: $e');
       throw Exception('Failed to send request');
     }
   }
-
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
     if (response.statusCode == 200) {
@@ -119,15 +119,27 @@ class ChargingPointService extends BaseService {
   }
 
   Future<List<ChargingPointEvaluation>> getChargingPointEvaluations(int chargingPointId) async {
-    final response = await super.get('/charging_points/evaluations/$chargingPointId');
-    if (response.statusCode == 200) {
-      final List<dynamic> jsonResponse = jsonDecode(response.body);
-      List<ChargingPointEvaluation> evaluations = jsonResponse.map((json) => ChargingPointEvaluation.fromJson(json)).toList();
-      return evaluations;
-    } else {
-      throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
-    }
+  final response = await super.get('/charging_points/evaluations/$chargingPointId');
+  if (response.statusCode == 200) {
+    final List<dynamic> jsonResponse = jsonDecode(response.body);
+    List<ChargingPointEvaluation> evaluations = jsonResponse.map((json) {
+      ChargingPointEvaluation evaluation = ChargingPointEvaluation.fromJson(json);
+      // Adjust the image URL
+      if (evaluation.picture != null && evaluation.picture!.isNotEmpty) {
+        if (evaluation.picture!.startsWith('/')) {
+          evaluation.picture = 'http://10.0.2.2:8080${evaluation.picture}';
+        } else if (!evaluation.picture!.startsWith('http')) {
+          evaluation.picture = 'http://10.0.2.2:8080/${evaluation.picture}';
+        }
+      }
+      return evaluation;
+    }).toList();
+    return evaluations;
+  } else {
+    throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
   }
+}
+
 
   Future<String?> getUserName(int chargingPointId) async {
     final response = await super.get('/charging_points/user_name/$chargingPointId');
