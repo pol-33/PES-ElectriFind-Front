@@ -49,6 +49,7 @@ class BikeFavouriteChargersState extends State<BikeFavouriteChargers> {
           direction: bikeStation.address, 
           stars: bikeStation.stars, 
           capacity: bikeStation.capacity,
+          height: bikeStation.altitud,
         );
       },
     ).then((_) async {

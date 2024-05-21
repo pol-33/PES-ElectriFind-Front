@@ -1,10 +1,9 @@
 import 'package:electrifind/models/user.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-// Import the ChargingPointInfo model
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
-import 'dart:convert';
+
 
 class RatingsScreen extends StatefulWidget {
   final int chargerId;
@@ -167,9 +166,6 @@ class RatingsScreenState extends State<RatingsScreen> {
   final comment = evaluation.comment ?? '';
   final isCurrentUser = userEvaluationName == username; 
   var imageUrl = evaluation.picture ?? '';
-
-  
-  print('Updated imageUrl: $imageUrl');
 
 
   return Container(

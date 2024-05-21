@@ -49,13 +49,14 @@ class ChargingPoint {
     String municipi = json['municipi'] ?? '';
     String muncode = json['muncode'] ?? '';
     String chargerType = json['connexio'] ?? '';
+    double price = json['preu'] is double ? json['preu'] : 0.5;
     return ChargingPoint(
       id: id,
       isVisible: true,
       direction: '',
       stars: Random().nextInt(5) + 1,
       chargerType: chargerType,
-      price: 30.5,
+      price: price,
       speed: speed,
       connection: connection,
       latitud: latitud,

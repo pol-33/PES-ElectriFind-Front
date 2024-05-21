@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:electrifind/components/bikes/bike_stations_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
@@ -40,6 +42,12 @@ class BikeMapPageState extends State<BikeMapPage> {
   int temps = 0;
   int minMitj = 0;
   String t1 = "", t2 = "", t3 = "";
+
+  int filterPreviousMinHeight = 0;
+  int filterPreviousMaxHeight = 200;
+  int filterPreviousStars = 0;
+  String? filterPreviousChargerType;
+  int filterPreviousMinCapacity = 1;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -102,6 +110,7 @@ class BikeMapPageState extends State<BikeMapPage> {
           direction: bikeStation.address, 
           stars: bikeStation.stars, 
           capacity: bikeStation.capacity,
+          height: bikeStation.altitud,
         );
       },
     ).then((_) async {
@@ -212,61 +221,51 @@ class BikeMapPageState extends State<BikeMapPage> {
     }
   }
 
-   void _processRoutesData(Map<String, dynamic> routesData) {
+  int extractDuration(String duration) {
+    List<String> lst = duration.split(' ');
+    String st = lst[0];
+    return int.parse(st);
+  }
+   
+  void _processRoutesData(Map<String, dynamic> routesData) {
     List<String> keys = ['route_to_origin_station', 'route_between_stations', 'route_from_destination_station'];
-    BikeStation origin;
-    BikeStation destination;
-    List<String> lst1, lst2, lst3;
-    String st1, st2, st3;
-    int it1, it2, it3;
+    BikeStation originStation;
+    BikeStation destinationStation;
+
     t1 = routesData['route_to_origin_station']['duration'];
     t3 = routesData['route_from_destination_station']['duration'];
     t2 = routesData['route_between_stations']['duration'];
-    lst1 =  t1.split(' ');
-    st1 = lst1[0];
-    it1 = int.parse(st1);
-    
-    lst2 =  t2.split(' ');
-    st2 = lst2[0];
-    it2 = int.parse(st2);
 
-    lst3 =  t3.split(' ');
-    st3 = lst3[0];
-    it3 = int.parse(st3);
+    int it1 = extractDuration(t1);
+    int it2 = extractDuration(t2);
+    int it3 = extractDuration(t3);
     
     temps = it3 + it2 + it1;
-    //temps = minInicials + minFinals +minMitj;
 
     for (String key in keys) {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];
-        Color c = mode == 'walking' ? Colors.red : Colors.blue;
+        Color c = mode == 'walking' ? Colors.purple : Colors.blue;
         List<dynamic> route = routesData[key]['points'];
-        /*if (key == 'route_to_origin_station') {
-          minInicials = routesData[key]['duration'];
-        }
-        else if (key == 'route_between_stations') {
-          minMitj = routesData['key']['duration'];
-        }
-        else {
-          minFinals = routesData['route_from_destination_station']['duration'];
-        }
-        temps = minInicials + minFinals +minMitj;*/
+  
         if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
-          origin = BikeStation.fromJson(routesData['origin_station']);
-          debugPrint(origen);
-          /*t1 = routesData[key]['duration'];
-          t2 = routesData['key']['duration'];
-          t3 = routesData['route_from_destination_station']['duration'];
-          print(routesData[key]['duration']);
-          print(t2);
-          print(t3);*/
-          debugPrint(routesData[key]['duration']);
-          debugPrint(routesData['route_from_destination_station']['duration']);
-          origen = origin.address;
-          destination = BikeStation.fromJson(routesData['destination_station']);
-          desti = destination.address;
-          _drawRoute(route, c, origin, destination);
+          originStation = BikeStation.fromJson(routesData['origin_station']);
+          origen = originStation.address;
+
+          destinationStation = BikeStation.fromJson(routesData['destination_station']);
+          desti = destinationStation.address;
+
+          Map<String, dynamic> origenRuta = {
+            'lat': routesData['route_to_origin_station']['start_location']['lat'],
+            'lng': routesData['route_to_origin_station']['start_location']['lng'],
+          };
+
+          Map<String, dynamic> destiRuta = {
+            'lat': routesData['route_from_destination_station']['end_location']['lat'],
+            'lng': routesData['route_from_destination_station']['end_location']['lng'],
+          };
+
+          _drawRoute(route, c, originStation, destinationStation, origenRuta, destiRuta);
 
           
         }
@@ -275,24 +274,15 @@ class BikeMapPageState extends State<BikeMapPage> {
     }
     
 
-    if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
-        // estaria guay pintar las estaciones de origen y destino
-        //origen = origin.address;
-        //desti = routesData['destination_station'];
-        //minInicials = routesData['route_to_origin_station'];
-        //minFinals = routesData['route_from_destination_station'];
-        //minMitj = routesData['route_between_stations'];
-        //temps = minFinals + minInicials + minMitj;
-        setState(() {
-          routeCreated = true;
-          debugPrint("object");
-        });
-    }
+    setState(() {
+      routeCreated = true;
+    });
   }
 
-  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination) async {
+  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination, Map<String, dynamic> origenRuta, Map<String, dynamic> destiRuta) async {
     List<LatLng> points = _extractPointsFromRoute(route);
     final markerGenerator = MarkerGenerator(90);
+
     _markers = {
       Marker(
         markerId: MarkerId(origin.stationId.toString()),
@@ -320,7 +310,17 @@ class BikeMapPageState extends State<BikeMapPage> {
           _showBikeStationComponent(context, destination);
         },
       ),
-    };
+      Marker(
+          markerId: const MarkerId('origenRuta'),
+          position: LatLng(origenRuta['lat'], origenRuta['lng']),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        ),
+        Marker(
+          markerId: const MarkerId('destiRuta'),
+          position: LatLng(destiRuta['lat'], destiRuta['lng']),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        ),
+      };
 
     setState(() {
       _polylines.add(Polyline(
@@ -386,6 +386,29 @@ class BikeMapPageState extends State<BikeMapPage> {
             },
             myLocationEnabled: true,
             markers: _markers,
+          ),
+          Positioned(
+            top: 100, // 11% from the top
+            left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
+            right: MediaQuery.of(context).size.width * 0.06, // 3% from the right
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(300, 50),
+                backgroundColor: Colors.greenAccent[300]
+              ),
+              onPressed: () {
+                _showFiltersDialog(context);
+              },
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.filter_alt, color: Colors.white70),
+                  SizedBox(width: 10),
+                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                ],
+              ),
+            ),
           ),
           Positioned(
             top: 50,
@@ -568,7 +591,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                   ],
                 );
               },
-)
+            )
             )
           : Container(),
           destinationSelected 
@@ -627,6 +650,35 @@ class BikeMapPageState extends State<BikeMapPage> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
+  }
+
+  void _showFiltersDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return BikeStationsFilterMenu(
+          onFilter: getFilteredBikeStationsLocations,
+          minHeight: filterPreviousMinHeight,
+          maxHeight: filterPreviousMaxHeight,
+          stars: filterPreviousStars,
+          chargerType: filterPreviousChargerType,
+          minCapacity: filterPreviousMinCapacity,
+        );
+      },
+    );
+  }
+
+  getFilteredBikeStationsLocations(int minHeight, int maxHeight, int stars, String? chargerType, int minCapacity) {
+    List<BikeStation> filteredBikeStations = _bikeStations.where((bikeStation) => bikeStation.altitud >= minHeight && bikeStation.altitud <= maxHeight).toList();
+    filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.stars >= stars).toList();
+    filteredBikeStations = filteredBikeStations.where((bikeStation) => bikeStation.capacity >= minCapacity).toList();
+    _createMarkers(filteredBikeStations);
+
+    filterPreviousMinHeight = minHeight;
+    filterPreviousMaxHeight = maxHeight;
+    filterPreviousStars = stars;
+    filterPreviousChargerType = chargerType;
+    filterPreviousMinCapacity = minCapacity;
   }
 }
 

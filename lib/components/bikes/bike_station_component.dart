@@ -11,6 +11,7 @@ class BikeStationComponent extends StatefulWidget {
     required this.direction,
     required this.stars,
     required this.capacity,
+    required this.height,
   });
 
   final int id;
@@ -19,6 +20,7 @@ class BikeStationComponent extends StatefulWidget {
   final String direction;
   final int stars;
   final int capacity;
+  final double height;
 
   @override
   State<BikeStationComponent> createState() => _BikeStationComponentState();
@@ -151,9 +153,18 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Icon(Icons.charging_station, color: Colors.white, size: 50,),
-                        Text(
-                          "${widget.capacity} slots de bicis disponibles",
-                          style: const TextStyle(color: Colors.white),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "${widget.capacity} slots de bicis disponibles",
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            Text(
+                              "Altura: ${widget.height.toInt()} metres", // Replace with your actual altitude variable
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ],
                         ),
                         IconButton(
                           padding: const EdgeInsets.all(5),

@@ -38,11 +38,15 @@ class _ChooseCarsState extends State<ChooseCars> {
     );
   }
 
+  SavedCar? selectedCar;
+
   Widget buildList(List<SavedCar> savedCars) {
     return ListView.builder(
       itemCount: savedCars.length,
       itemBuilder: (context, index) {
         SavedCar savedCar = savedCars[index];
+        Color selectedColor = const Color.fromARGB(255, 62, 227, 172);
+        Color defaultColor = Colors.grey;
 
     return Center(
       child: Column(
@@ -74,9 +78,10 @@ class _ChooseCarsState extends State<ChooseCars> {
                         child:TextButton(
                         onPressed: () {
                           widget.onSelect(savedCar.car.id);
+                          selectedCar = savedCar;
                         }, 
-                        style: const ButtonStyle(
-                          backgroundColor: MaterialStatePropertyAll<Color>(Color.fromARGB(255, 62, 227, 172)),
+                        style: ButtonStyle(
+                          backgroundColor: MaterialStateProperty.all<Color>(savedCar == selectedCar ? selectedColor : defaultColor),
                         ),
                         child: const Text("Select Car", style: TextStyle(color: Colors.white)), 
                       ),
