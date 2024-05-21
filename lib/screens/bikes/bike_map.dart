@@ -221,6 +221,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     route = [];
     _pointsCovered = [];
     _pointsToCover = [];
+    _polylines.clear();
 
     final routeData = await Navigator.push(
       context,
@@ -368,8 +369,9 @@ class BikeMapPageState extends State<BikeMapPage> {
   }
 
   LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
-    LatLng closestPoint = pointsToCover[0];
-    double closestDistance = _distanceBetween(currentPosition, closestPoint);
+
+    LatLng closestPoint = LatLng(double.infinity, double.infinity);
+    double closestDistance = double.infinity;
 
     for (LatLng point in pointsToCover) {
       double distance = _distanceBetween(currentPosition, point);
