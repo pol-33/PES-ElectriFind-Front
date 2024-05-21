@@ -1,9 +1,9 @@
 import 'package:electrifind/models/user.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-// Import the ChargingPointInfo model
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
+
 
 class RatingsScreen extends StatefulWidget {
   final int chargerId;
@@ -26,18 +26,16 @@ class RatingsScreenState extends State<RatingsScreen> {
     _getData();
   }
 
-   Future<void> _getData() async {
+  Future<void> _getData() async {
     try {
       // Fetch evaluations
       List<ChargingPointEvaluation> fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.chargerId);
       final User user = await UserService().getUserInfo();
       userNom = user.name;
-      if (mounted) {
-        setState(() {
-          evaluations = fetchedEvaluations;
-          avgRate = calculateAverageRating(evaluations);
-        });
-      }
+      setState(() {
+        evaluations = fetchedEvaluations;
+        avgRate = calculateAverageRating(evaluations);
+      });
     } catch (error) {
       debugPrint('Error retrieving data: $error');
     }
@@ -48,184 +46,204 @@ class RatingsScreenState extends State<RatingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Charger ${widget.chargerdirection}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context, true); // Return true to indicate data change
-          },
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
-          const Text(
-            'Ratings & reviews',
-            style: TextStyle(fontSize: 20),
+            'Charger ${widget.chargerdirection}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 4.0),
-          const Divider(),
-          const SizedBox(height: 4.0),
-          Row(
-            children: [
-              Text(
-                avgRate == 0.0 ? ' -   ' : avgRate.toString(),
-                style: const TextStyle(fontSize: 50),
-              ),
-              const SizedBox(width: 35.0),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+        
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 8.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildRatingRow(5, evaluations),
-                  _buildRatingRow(4, evaluations),
-                  _buildRatingRow(3, evaluations),
-                  _buildRatingRow(2, evaluations),
-                  _buildRatingRow(1, evaluations),
+                  const Text(
+                    'Ratings & reviews',
+                    style: TextStyle(fontSize: 20),
+                  ),
+                  const SizedBox(height: 4.0),
+                  const Divider(),
+                  const SizedBox(height: 4.0),
+                  Row(
+                    children: [
+                      const SizedBox(width: 20),
+                      Text(
+                        avgRate == 0.0 ? '-' : avgRate.toString(),
+                        style: const TextStyle(fontSize: 50),
+                      ),
+                      const SizedBox(width: 35.0),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          _buildRatingRow(5, evaluations),
+                          _buildRatingRow(4, evaluations),
+                          _buildRatingRow(3, evaluations),
+                          _buildRatingRow(2, evaluations),
+                          _buildRatingRow(1, evaluations),
+                        ],
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 20.0),
-          ...evaluations.map((evaluation) => _buildReviewBox(evaluation, userNom)),
-        ],
+            ),
+            const SizedBox(height: 20.0),
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: evaluations.length,
+              itemBuilder: (context, index) {
+                return _buildReviewBox(
+                  evaluations[index],
+                  userNom
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildRatingRow(int stars, List<ChargingPointEvaluation> evaluations) {
-    // Calculate the total number of ratings for the specified star level
-    int numRatings = evaluations.where((evaluation) => evaluation.rating == stars).length;
+  // Calculate the total number of ratings for the specified star level
+  int numRatings = evaluations.where((evaluation) => evaluation.rating == stars).length;
+  
+  double ratingPercentage = evaluations.isEmpty ? 0.0 : numRatings / evaluations.length;
 
-    double ratingPercentage = evaluations.isEmpty ? 0.0 : numRatings / evaluations.length;
+  return Row(
+    children: [
+      Row(
+        children: List.generate(
+          stars,
+          (index) => const Icon(
+            Icons.star,
+            color: Colors.amber,
+            size: 15,
+          ),
+        ),
+      ),
+      const SizedBox(width: 8.0),
+      Container(
+        width: 110,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Colors.grey[300],
+          borderRadius: BorderRadius.circular(2.0),
+        ),
+        child: Stack(
+          children: [
+            Container(
+              width: ratingPercentage * 100,
+              height: 8,
+              decoration: BoxDecoration(
+                color: const Color(0xFF2B7259),
+                borderRadius: BorderRadius.circular(4.0),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 8.0),
+      Text(
+        '$numRatings',
+        style: const TextStyle(fontSize: 15),
+      ),
+    ],
+  );
+}
 
-    return Row(
+
+  Widget _buildReviewBox(ChargingPointEvaluation evaluation, String username) {
+  final userEvaluationName = evaluation.username; 
+  final stars = evaluation.rating;
+  final comment = evaluation.comment ?? '';
+  final isCurrentUser = userEvaluationName == username; 
+  var imageUrl = evaluation.picture ?? '';
+
+
+  return Container(
+    margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+    padding: const EdgeInsets.all(16.0),
+    decoration: BoxDecoration(
+      border: Border.all(color: Colors.grey),
+      borderRadius: BorderRadius.circular(8.0),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              userEvaluationName,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
+            ),
+            if (isCurrentUser) 
+              IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () {
+                  _deleteEvaluation(evaluation.chargingPointId, evaluation.id!);
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 3.0),
         Row(
           children: List.generate(
             stars,
             (index) => const Icon(
               Icons.star,
               color: Colors.amber,
-              size: 15,
+              size: 18,
             ),
           ),
         ),
-        const SizedBox(width: 8.0),
-        Container(
-          width: 110,
-          height: 4,
-          decoration: BoxDecoration(
-            color: Colors.grey[300],
-            borderRadius: BorderRadius.circular(2.0),
-          ),
-          child: Stack(
-            children: [
-              Container(
-                width: ratingPercentage * 100,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2B7259),
-                  borderRadius: BorderRadius.circular(4.0),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8.0),
+        const SizedBox(height: 8.0),
         Text(
-          '$numRatings',
-          style: const TextStyle(fontSize: 15),
+          comment,
+          style: const TextStyle(fontSize: 18),
+        ),
+        if (imageUrl.isNotEmpty) // Check if imageUrl is not empty
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 8.0),
+          alignment: Alignment.center,
+          child: Image.network(
+            imageUrl, // Use imageUrl directly as it's a URL
+            width: 160,
+            height: 160,
+            fit: BoxFit.cover,
+          ),
         ),
       ],
-    );
-  }
-
-  Widget _buildReviewBox(ChargingPointEvaluation evaluation, String username) {
-    final userEvaluationName = evaluation.username;
-    final stars = evaluation.rating;
-    final comment = evaluation.comment ?? '';
-    final isCurrentUser = userEvaluationName == username;
-    final imagePath = evaluation.picturePath;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8.0),
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey),
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                userEvaluationName,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
-              ),
-              if (isCurrentUser)
-                IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () {
-                    _deleteEvaluation(evaluation.chargingPointId, evaluation.id!);
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 3.0),
-          Row(
-            children: List.generate(
-              stars,
-              (index) => const Icon(
-                Icons.star,
-                color: Colors.amber,
-                size: 18,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8.0),
-          Text(
-            comment,
-            style: const TextStyle(fontSize: 18),
-          ),
-          if (imagePath != null) // Check if an image path is available
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: 8.0),
-              alignment: Alignment.center,
-              child: Image.network(
-                imagePath,
-                width: 160, // You can adjust the size as needed
-                height: 160,
-                fit: BoxFit.cover,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
+}
 
   double calculateAverageRating(List<ChargingPointEvaluation> evaluations) {
     if (evaluations.isEmpty) {
-      return 0.0;
+      return 0.0; 
     }
 
     int totalRatingSum = evaluations.map((e) => e.rating).reduce((a, b) => a + b);
     double averageRating = totalRatingSum / evaluations.length;
-
+    
     return double.parse(averageRating.toStringAsFixed(1));
-  }
+}
 
-  void _deleteEvaluation(int chargingPointId, int evaluationId) async {
-    try {
-      await ChargingPointService().deleteChargingPointEvaluation(chargingPointId, evaluationId);
-      await _getData();
-    } catch (error) {
-      debugPrint('Error deleting evaluation: $error');
-    }
+void _deleteEvaluation(int chargingPointId, int evaluationId) async {
+  try {
+    await ChargingPointService().deleteChargingPointEvaluation(chargingPointId, evaluationId);
+    await _getData();
+  } catch (error) {
+    debugPrint('Error deleting evaluation: $error');
   }
+}
+
 }
