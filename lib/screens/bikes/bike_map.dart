@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:electrifind/components/bikes/bike_stations_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
@@ -29,6 +30,9 @@ class BikeMapPageState extends State<BikeMapPage> {
   Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<BikeStation> _favouriteBikeStations = [];
+
+  List<dynamic> _routeCovered = [];
+  List<dynamic> _routeToCover = [];
 
   late GoogleMapController _controller;
 
@@ -246,7 +250,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];
         Color c = mode == 'walking' ? Colors.purple : Colors.blue;
-        List<dynamic> route = routesData[key]['points'];
+        _routeToCover = routesData[key]['points'];
   
         if (routesData.containsKey('origin_station') && routesData.containsKey('destination_station')) {
           originStation = BikeStation.fromJson(routesData['origin_station']);
@@ -265,15 +269,14 @@ class BikeMapPageState extends State<BikeMapPage> {
             'lng': routesData['route_from_destination_station']['end_location']['lng'],
           };
 
-          _drawRoute(route, c, originStation, destinationStation, origenRuta, destiRuta);
+          _drawRoute(_routeToCover, c, originStation, destinationStation, origenRuta, destiRuta);
 
           
         }
       }
       
     }
-    
-
+  
     setState(() {
       routeCreated = true;
     });
@@ -332,6 +335,45 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
+  double _distanceBetween(LatLng point1, LatLng point2) {
+    double dx = point2.latitude - point1.latitude;
+    double dy = point2.longitude - point1.longitude;
+
+    return math.sqrt(dx * dx + dy * dy);
+  }
+
+  LatLng _findClosestPointOnRoute(LatLng currentPosition, List<dynamic> route) {
+    LatLng closestPoint = route[0];
+    double closestDistance = _distanceBetween(currentPosition, closestPoint);
+
+    for (LatLng point in route) {
+      double distance = _distanceBetween(currentPosition, point);
+      if (distance < closestDistance) {
+        closestPoint = point;
+        closestDistance = distance;
+      }
+    }
+
+    return closestPoint;
+  }
+
+  Future<void> _updateCurrentPosition() async {
+
+    LatLng currentPosition = await _getCurrentLocation();
+
+    // Encuentra el punto más cercano en _routeToCover a currentPosition
+    LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _routeToCover);
+
+    // Mueve todos los puntos desde el inicio de _routeToCover hasta closestPoint a _routeCovered
+    int closestPointIndex = _routeToCover.indexOf(closestPoint);
+    _routeCovered.addAll(_routeToCover.getRange(0, closestPointIndex));
+    _routeToCover.removeRange(0, closestPointIndex);
+
+    // Actualiza las polilíneas en el mapa
+    _updatePolylines();
+
+  }
+  
   List<LatLng> _extractPointsFromRoute(List<dynamic> route) {
     List<LatLng> points = [];
 
@@ -344,6 +386,26 @@ class BikeMapPageState extends State<BikeMapPage> {
     }
     return points;
   }
+
+  void _updatePolylines() {
+    setState(() {
+      _polylines.clear();
+      _polylines.add(Polyline(
+        polylineId: PolylineId('ruta_recorrida'),
+        points: _extractPointsFromRoute(_routeCovered),
+        color: Colors.orange,
+        width: 5,
+      ));
+
+      _polylines.add(Polyline(
+        polylineId: PolylineId('ruta_por_recorrer'),
+        points: _extractPointsFromRoute(_routeToCover),
+        color: Colors.blue,
+        width: 5,
+      ));
+    });
+  }
+
 
   @override
   void initState() {
@@ -445,7 +507,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                               ListTile(
                                 title: Row(
                           children: [
-                            const SizedBox(width: 10), 
+                            const SizedBox(width: 5), 
                             const Text(
                               "Ruta:",
                               style: TextStyle(
@@ -454,9 +516,8 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(width: 20),
+                            const SizedBox(width: 13),
                            
-                            const SizedBox(width: 25), 
                             ElevatedButton(
                               style: ButtonStyle(
                               backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
@@ -471,7 +532,23 @@ class BikeMapPageState extends State<BikeMapPage> {
                             }, child: const Text(
                               'Cancel·lar ruta',
                               style: TextStyle(color: Colors.white),
-                            ),)
+                            ),
+                            ),
+
+                          const SizedBox(width: 10), // Añade un espacio entre los botones
+                            ElevatedButton(
+                              style: ButtonStyle(
+                                backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
+                                minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                              ),
+                              onPressed: () {
+                                _updateCurrentPosition();
+                              }, 
+                              child: const Text(
+                                'Iniciar ruta',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
                           ],
                         ),
                         ),  
