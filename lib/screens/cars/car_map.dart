@@ -380,12 +380,15 @@ class CarMapPageState extends State<CarMapPage> {
     //Encuentra el punto más cercano en _routeToCover a currentPosition
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
 
-    // print('Punt més proper: $closestPoint');
+    print('Punt més proper: $closestPoint');
 
     // Ponemos los puntos correctamente
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
-    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
-    _pointsToCover.removeRange(0, closestPointIndex);
+
+    if (_pointsCovered.isEmpty || closestPoint != _pointsCovered.last) {
+      _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
+      _pointsToCover.removeRange(0, closestPointIndex);
+    }
 
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
@@ -394,8 +397,6 @@ class CarMapPageState extends State<CarMapPage> {
 
   void _updatePolylines() {
     setState(() {     
-
-
        _polylines.add(Polyline(
         polylineId: PolylineId('ruta_recorrida'),
         points: _pointsCovered,
@@ -621,7 +622,7 @@ class CarMapPageState extends State<CarMapPage> {
                                         _updateCurrentPosition();
                                         showButtonInici = false; // Oculta el botón después de hacer clic en él
                                         _locationUpdateTimer = Timer.periodic(
-                                          const Duration(milliseconds: 100),
+                                          const Duration(seconds: 1),
                                           (Timer timer) {
                                             _updateCurrentPosition();
                                           },
