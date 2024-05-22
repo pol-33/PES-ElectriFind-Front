@@ -27,6 +27,8 @@ class HelpChatScreenState extends State<HelpChatScreen> {
       text: message.text,
     );
 
+    debugPrint('Sending message user: ${textMessage.toJson()}');
+
     setState(() {
       widget.chat.messages.insert(0, textMessage);
     });
@@ -38,6 +40,8 @@ class HelpChatScreenState extends State<HelpChatScreen> {
       id: const Uuid().v4(),
       text: '...',
     );
+
+    debugPrint('Sending message bot: ${typingMessage.toJson()}');
 
     setState(() {
       widget.chat.messages.insert(0, typingMessage);

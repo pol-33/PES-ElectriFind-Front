@@ -13,7 +13,7 @@ class Chat {
       messages: (json['messages'] as List)
           .map((message) {
             try {
-              return types.TextMessage.fromJson(message);
+              return types.TextMessage.fromJson(transformMessageKeys(message));
             } catch (e) {
               debugPrint('Error parsing message: $e, json: $message');
               return null;
@@ -29,6 +29,16 @@ class Chat {
     return {
       'id': id,
       'messages': messages.map((message) => message.toJson()).toList(),
+    };
+  }
+
+  static Map<String, dynamic> transformMessageKeys(Map<String, dynamic> message) {
+    return {
+      'author': {'id': '${message['author_type']}-id'},
+      'createdAt': DateTime.parse(message['created_at']).millisecondsSinceEpoch,
+      'id': message['id'].toString(),
+      'text': message['text'],
+      // Add other key transformations as needed
     };
   }
 }
