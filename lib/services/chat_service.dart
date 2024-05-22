@@ -6,20 +6,17 @@ import 'base_service.dart';
 class ChatService extends BaseService {
   Future<List<Chat>> fetchChats() async {
     final response = await super.get('/chats/all_chats/');
-    debugPrint(response.body);
 
     if (response.statusCode == 200) {
       final decodedResponse = utf8.decode(response.bodyBytes);
-      debugPrint(decodedResponse);
       final responseBody = jsonDecode(decodedResponse) as Map<String, dynamic>;
       final chatsList = responseBody['chats'] as List<dynamic>;
-      debugPrint(chatsList.toString());
 
       return chatsList.map((json) {
         try {
           return Chat.fromJson(json as Map<String, dynamic>);
         } catch (e) {
-          debugPrint('Error parsing chat: $e');
+          debugPrint('Error parsing chat: $e, json: $json');
           return null;
         }
       }).where((chat) => chat != null).cast<Chat>().toList();
