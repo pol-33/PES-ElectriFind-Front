@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
-import 'package:electrifind/screens/select_destination.dart';
+import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/services/third_party_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:label_marker/label_marker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -35,6 +38,9 @@ class CarMapPageState extends State<CarMapPage> {
   List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
+  late String keyApi; 
+
+  final TextEditingController destinoController = TextEditingController();
 
   bool routeCreated = false;
   bool destinationSelected = false;
@@ -206,12 +212,7 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  void _showSearchScreen(BuildContext context) async {
-    
-    final locationData = await Navigator.push(
-    context,
-    MaterialPageRoute(builder: (context) => const SelectDestination()),
-    );
+  void _showSearchScreen(locationData) async {
 
     if (locationData != null) {
       destination = locationData['name'];
@@ -342,6 +343,11 @@ class CarMapPageState extends State<CarMapPage> {
         _mapStyleString = string;
       });
     });
+    dotenv.load().then((value) {
+      setState(() {
+        keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
+      });
+    });
   }
 
   _fetchChargingPoints() async {
@@ -356,6 +362,26 @@ class CarMapPageState extends State<CarMapPage> {
     setState(() {
       _airStations = airStations;
     });
+  }
+
+  void mostrarPopup(BuildContext context, String mensaje) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Cuidado!'),
+          content: Text(mensaje),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
   
   @override
@@ -410,21 +436,48 @@ class CarMapPageState extends State<CarMapPage> {
             top: 30,
             left: 10,
             right: 10,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(400, 50),
-                backgroundColor: Colors.greenAccent[300]
-              ),
-              onPressed: () {
-                _showSearchScreen(context);
-              },
-              child: const Row(
-                children: [
-                  Icon(Icons.search, color: Colors.white70),
-                  SizedBox(width: 10),
-                  Text('Buscar aquí', style: TextStyle(color: Colors.white70, fontSize: 16))
-                ],
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: destinoController,
+                    decoration: InputDecoration(
+                      hintText: 'Buscar aquí',
+                      filled: true,
+                      fillColor: Colors.greenAccent[300],
+                      contentPadding: const EdgeInsets.all(15.0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30.0),
+                      ),
+                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 16),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.search, color: Colors.white70),
+                  onPressed: () async {
+
+                    final String destino = destinoController.text;
+                    
+                    BaseService bS = BaseService();
+                    
+                    http.Response response = await bS.get('/routes/get-info/?address=$destino&apiKey=$keyApi');
+
+                    if (response.statusCode == 200) {
+                      final Map<String, dynamic> locationData = jsonDecode(response.body);
+                      _showSearchScreen(locationData);
+                      destinoController.text = '';
+
+                    } else {
+                      if (mounted) {
+                        setState(() {
+                          mostrarPopup(context, 'Error al calcular la ruta');
+                        });
+                      }
+                    }
+                  },
+                ),
+              ],
             ),
           ),
           routeCreated 
