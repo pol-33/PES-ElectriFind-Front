@@ -133,6 +133,7 @@ class FavouritesTestingScreen extends StatelessWidget {
       provinence: 'Fake provinence',
       municipi: 'Barcelona',
       muncode: '08030',
+      reported: false
     ),
     ChargingPoint(
       id: 44186154,
@@ -150,6 +151,7 @@ class FavouritesTestingScreen extends StatelessWidget {
       provinence: 'Fake provinence',
       municipi: 'BCN',
       muncode: '08001',
+      reported: false
     ),
   ];
 
