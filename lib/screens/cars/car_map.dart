@@ -42,8 +42,14 @@ class CarMapPageState extends State<CarMapPage> {
 
   final TextEditingController destinoController = TextEditingController();
 
+  List<dynamic> route = [];
+
+  List<LatLng> _pointsCovered = [];
+  List<LatLng> _pointsToCover = [];
+
   bool routeCreated = false;
   bool destinationSelected = false;
+  bool showButtonInici = true;
   String destination = '';
 
   int filterPreviousMinKW = 0;
@@ -54,6 +60,8 @@ class CarMapPageState extends State<CarMapPage> {
   
   String duration = "";
   String temps = "";
+
+  Timer? _locationUpdateTimer;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -243,6 +251,11 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void showRouteScreen(BuildContext context) async {
+    route = [];
+    _pointsCovered = [];
+    _pointsToCover = [];
+    _polylines.clear();
+
     final routeData = await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
@@ -258,7 +271,7 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   void _dibujarRuta(dynamic routeData) {
-    //routeCreated = true;
+
     setState(() {
       _markers.clear();
       temps = routeData['total_duration'];
@@ -277,14 +290,18 @@ class CarMapPageState extends State<CarMapPage> {
         ).then((value) => setState(() {}));
       }
     });
+
     routeCreated = true;
+    route = routeData['points'];
     List<LatLng> points = [];
 
-    for (dynamic point in routeData['points']) {
+    for (dynamic point in route) {
       double lat = point[0].toDouble();
       double lng = point[1].toDouble();
       points.add(LatLng(lat, lng));
     }
+
+    _pointsToCover.addAll(points);
 
     // Agregar marcador de inicio
     double startLat = routeData['start_location']['lat'];
@@ -331,6 +348,63 @@ class CarMapPageState extends State<CarMapPage> {
 
     LatLngBounds bounds = LatLngBounds(southwest: southwest, northeast: northeast);
     _controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
+  }
+
+
+  double _distanceBetween(LatLng point1, LatLng point2) {
+    double dx = point2.latitude - point1.latitude;
+    double dy = point2.longitude - point1.longitude;
+
+    return sqrt(dx * dx + dy * dy);
+  }
+
+  LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
+
+    LatLng closestPoint = LatLng(double.infinity, double.infinity);
+    double closestDistance = double.infinity;
+
+    for (LatLng point in pointsToCover) {
+      double distance = _distanceBetween(currentPosition, point);
+      if (distance < closestDistance) {
+        closestPoint = point;
+        closestDistance = distance;
+      }
+    }
+    return closestPoint;
+  }
+
+  Future<void> _updateCurrentPosition() async {
+
+    LatLng currentPosition = await _getCurrentLocation();
+
+    //Encuentra el punto más cercano en _routeToCover a currentPosition
+    LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
+
+    print('Punt més proper: $closestPoint');
+
+    // Ponemos los puntos correctamente
+    int closestPointIndex = _pointsToCover.indexOf(closestPoint);
+
+    if (_pointsCovered.isEmpty || closestPoint != _pointsCovered.last) {
+      _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
+      _pointsToCover.removeRange(0, closestPointIndex);
+    }
+
+    // Actualiza las polilíneas en el mapa
+    _updatePolylines(); 
+
+  }
+
+  void _updatePolylines() {
+    setState(() {     
+       _polylines.add(Polyline(
+        polylineId: PolylineId('ruta_recorrida'),
+        points: _pointsCovered,
+        color: Colors.orange,
+        width: 5,
+      )); 
+
+    });
   }
 
   @override
@@ -503,7 +577,7 @@ class CarMapPageState extends State<CarMapPage> {
                               ListTile(
                                 title: Row(
                           children: [
-                            const SizedBox(width: 10), 
+                            const SizedBox(width: 5), 
                             const Text(
                               "Ruta:",
                               style: TextStyle(
@@ -512,27 +586,58 @@ class CarMapPageState extends State<CarMapPage> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(width: 20),
+                            const SizedBox(width: 13),
                            
-                            const SizedBox(width: 25), 
                             ElevatedButton(
-                              style: ButtonStyle(
-                              backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
-                              minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                style: ButtonStyle(
+                                backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
+                                minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    routeCreated = !routeCreated;
+                                    showButtonInici = true;
+                                    _locationUpdateTimer?.cancel();
+                                    _createMarkers(_chargingPoints);
+                                    _polylines.clear();
+                                  });
+                                },
+                                child: const Text(
+                                  'Cancel·lar ruta',
+                                  style: TextStyle(color: Colors.white),
+                                ),
                               ),
-                              onPressed: () {
-                              setState(() {
-                                routeCreated = !routeCreated;
-                                _createMarkers(_chargingPoints);
-                                _polylines.clear();
-                              });
-                            }, child: const Text(
-                              'Cancel.lar ruta',
-                              style: TextStyle(color: Colors.white),
-                            ),)
-                          ],
-                        ),
-                        ),
+
+                              const SizedBox(width: 10), // Añade un espacio entre los botones
+
+                              Visibility (
+                                visible: showButtonInici,
+                                child: ElevatedButton(
+                                    style: ButtonStyle(
+                                      backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
+                                      minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _updateCurrentPosition();
+                                        showButtonInici = false; // Oculta el botón después de hacer clic en él
+                                        _locationUpdateTimer = Timer.periodic(
+                                          const Duration(seconds: 1),
+                                          (Timer timer) {
+                                            _updateCurrentPosition();
+                                          },
+                                        );
+                                      });
+                                    }, 
+                                    child: const Text(
+                                      'Iniciar ruta',
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
+                              )
+                                  ],
+                                ),
+                              ), 
                         Row(
                           children: [
                             const SizedBox(width: 20),
