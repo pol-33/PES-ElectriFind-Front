@@ -5,6 +5,7 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/screens/select_destination.dart';
+import 'package:electrifind/services/third_party_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
 import '../../models/cars/charging_point.dart';
+import '../../models/air_station.dart';
 import '/services/charging_point_service.dart';
 
 class CarMapPage extends StatefulWidget {
@@ -27,6 +29,7 @@ class CarMapPage extends StatefulWidget {
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
+  List<AirStation> _airStations = [];
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
@@ -81,6 +84,35 @@ class CarMapPageState extends State<CarMapPage> {
             icon: icon,
             onTap: () {
                 _showChargingPointComponent(context, chargingPoints[i]);
+              }
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> _createMarkersAir(List<AirStation> airStations) async {
+
+    // Create a MarkerGenerator
+    final markerGenerator = MarkerGenerator(90);
+
+    // Generate the BitmapDescriptor for the marker icon
+    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.cloud,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      const Color.fromARGB(255, 255, 0, 0),  // Replace with your circle color
+      const Color.fromARGB(255, 0, 147, 20),  // Replace with your background color
+    );
+      
+    setState(() {     
+
+      for (var i = 0; i < airStations.length; i++) {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(airStations[i].latitud.toString() + airStations[i].longitud.toString()),
+            position: LatLng(airStations[i].latitud, airStations[i].longitud),
+            icon: icon,
+            onTap: () {
               }
           ),
         );
@@ -318,6 +350,13 @@ class CarMapPageState extends State<CarMapPage> {
       _chargingPoints = chargingPoints;
     });
   }
+
+  _fetchAirPoints() async {
+    List<AirStation> airStations = await ThirdPartyService().get();
+    setState(() {
+      _airStations = airStations;
+    });
+  }
   
   @override
   Widget build(BuildContext context) {
@@ -338,6 +377,8 @@ class CarMapPageState extends State<CarMapPage> {
               if (!routeCreated) {
                 _createMarkers(_chargingPoints);
               }
+              await _fetchAirPoints();
+              _createMarkersAir(_airStations);
             },
             myLocationEnabled: true,
             markers: _markers,
