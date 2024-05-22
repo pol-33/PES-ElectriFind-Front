@@ -3,9 +3,11 @@ import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class Chat {
   final int id;
+  String name = 'New Chat';
+  final int createdAt;
   final List<types.Message> messages;
 
-  Chat({required this.id, required this.messages});
+  Chat({required this.id, required this.name, required this.createdAt, required this.messages});
 
   factory Chat.fromJson(Map<String, dynamic> json) {
     List<types.Message> messages = (json['messages'] as List)
@@ -28,6 +30,9 @@ class Chat {
 
     return Chat(
       id: json['id'],
+      //name: json['name'],
+      name: 'New Chat',
+      createdAt: DateTime.parse(json['created_at']).millisecondsSinceEpoch,
       messages: messages,
     );
   }
@@ -35,6 +40,8 @@ class Chat {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'name': name,
+      'createdAt': createdAt,
       'messages': messages.map((message) => message.toJson()).toList(),
     };
   }

@@ -23,15 +23,23 @@ class ChatsListScreenState extends State<ChatsListScreen> {
 
   void _loadChats() async {
     _chats = await _chatService.fetchChats();
+    _sortChatsDescending();
     setState(() {});
   }
 
   void _createNewChat() async {
     final newChat = await _chatService.createChat();
     setState(() {
-      _chats.add(newChat);
+      _chats.insert(0, newChat); // Insert new chat at the beginning
     });
     _navigateToChatScreen(newChat);
+  }
+
+  void _deleteChat(Chat chat) async {
+    //await _chatService.deleteChat(chat.id);
+    setState(() {
+      _chats.remove(chat);
+    });
   }
 
   void _navigateToChatScreen(Chat chat) {
@@ -41,6 +49,20 @@ class ChatsListScreenState extends State<ChatsListScreen> {
         builder: (context) => HelpChatScreen(chat: chat),
       ),
     ).then((_) => setState(() {}));
+  }
+
+  void _sortChatsDescending() {
+    _chats.sort((a, b) {
+      if (a.messages.isEmpty && b.messages.isEmpty) {
+        return b.createdAt.compareTo(a.createdAt);
+      } else if (a.messages.isEmpty) {
+        return b.messages.elementAt(0).createdAt!.compareTo(a.createdAt);
+      } else if (b.messages.isEmpty) {
+        return b.createdAt.compareTo(a.messages.elementAt(0).createdAt!);
+      } else {
+        return b.messages.elementAt(0).createdAt!.compareTo(a.messages.elementAt(0).createdAt!);
+      }
+    });
   }
 
   @override
@@ -70,10 +92,14 @@ class ChatsListScreenState extends State<ChatsListScreen> {
                   title: Text('Chat ${index + 1}'),
                   subtitle: Text(
                     chat.messages.isNotEmpty
-                      ? ((chat.messages.first as types.TextMessage).text.length > 50 
-                        ? '${(chat.messages.first as types.TextMessage).text.substring(0, 50)}...' 
-                        : (chat.messages.first as types.TextMessage).text)
-                      : 'No messages yet',
+                        ? ((chat.messages.first as types.TextMessage).text.length > 50 
+                            ? '${(chat.messages.first as types.TextMessage).text.substring(0, 50)}...' 
+                            : (chat.messages.first as types.TextMessage).text)
+                        : 'No messages yet',
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => _deleteChat(chat),
                   ),
                   onTap: () => _navigateToChatScreen(chat),
                 );
