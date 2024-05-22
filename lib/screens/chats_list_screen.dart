@@ -4,7 +4,6 @@ import 'package:electrifind/services/chat_service.dart';
 import 'package:electrifind/models/chat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
-
 class ChatsListScreen extends StatefulWidget {
   const ChatsListScreen({super.key});
 
@@ -14,6 +13,7 @@ class ChatsListScreen extends StatefulWidget {
 
 class ChatsListScreenState extends State<ChatsListScreen> {
   final ChatService _chatService = ChatService();
+  List<Chat> _chats = [];
 
   @override
   void initState() {
@@ -22,12 +22,15 @@ class ChatsListScreenState extends State<ChatsListScreen> {
   }
 
   void _loadChats() async {
-    await _chatService.fetchChats();
+    _chats = await _chatService.fetchChats();
     setState(() {});
   }
 
   void _createNewChat() async {
     final newChat = await _chatService.createChat();
+    setState(() {
+      _chats.add(newChat);
+    });
     _navigateToChatScreen(newChat);
   }
 
@@ -44,7 +47,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Xats'),
+        title: const Text('Chats'),
       ),
       body: Column(
         children: [
@@ -60,11 +63,11 @@ class ChatsListScreenState extends State<ChatsListScreen> {
           ),
           Expanded(
             child: ListView.builder(
-              itemCount: _chatService.chats.length,
+              itemCount: _chats.length,
               itemBuilder: (context, index) {
-                final chat = _chatService.chats[index];
+                final chat = _chats[index];
                 return ListTile(
-                  title: Text('Xat ${index + 1}'),
+                  title: Text('Chat ${index + 1}'),
                   subtitle: Text(
                     chat.messages.isNotEmpty
                       ? ((chat.messages.first as types.TextMessage).text.length > 50 

@@ -1,7 +1,7 @@
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class Chat {
-  final String id;
+  final int id;
   final List<types.Message> messages;
 
   Chat({required this.id, required this.messages});

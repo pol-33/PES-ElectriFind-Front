@@ -43,7 +43,7 @@ class HelpChatScreenState extends State<HelpChatScreen> {
       widget.chat.messages.insert(0, typingMessage);
     });
 
-    await _chatService.sendMessage(widget.chat, message.text);
+    await _chatService.sendMessage(widget.chat.id, message.text);
 
     // Simulate a delay to represent the time taken by the bot to respond
     await Future.delayed(const Duration(seconds: 1));
