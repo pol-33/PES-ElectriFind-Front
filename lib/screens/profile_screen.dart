@@ -1,5 +1,6 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
+import 'package:electrifind/screens/payment_details_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
@@ -126,8 +127,8 @@ Widget buildUserInfo(User user) {
           ),
           title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
           trailing:  Container(
-            width: 30,
-            height: 30,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
               color: Colors.grey.withOpacity(0.1),
@@ -148,13 +149,21 @@ Widget buildUserInfo(User user) {
           ),
           title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
           trailing:  Container(
-            width: 30,
-            height: 30,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
               color: Colors.grey.withOpacity(0.1),
             ),
-            child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            child: IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const PaymentDetailsScreen()),
+                );
+              },
+              icon: const Icon(Icons.arrow_right)
+            ),
           ),
         ),
         const SizedBox(height: 10,),
@@ -170,8 +179,8 @@ Widget buildUserInfo(User user) {
           ),
           title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
           trailing:  Container(
-            width: 30,
-            height: 30,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
               color: Colors.grey.withOpacity(0.1),
@@ -192,8 +201,8 @@ Widget buildUserInfo(User user) {
           ),
           title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
           trailing:  Container(
-            width: 30,
-            height: 30,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
               color: Colors.grey.withOpacity(0.1),
@@ -214,8 +223,8 @@ Widget buildUserInfo(User user) {
           ),
           title: const Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
           trailing:  Container(
-            width: 30,
-            height: 30,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
               color: Colors.grey.withOpacity(0.1),

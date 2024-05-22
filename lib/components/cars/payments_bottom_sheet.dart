@@ -44,6 +44,14 @@ class _PaymentsBottomSheetState extends State<PaymentsBottomSheet> {
           }
           else if (snapshot.hasData) {
             ChargingPoint chargingPoint = snapshot.data;
+            String stateMessage = '';
+            if (chargingPoint.occupiedByYou) {
+              stateMessage = 'Ocupado por ti';
+            } else if (chargingPoint.occupied){
+              stateMessage = 'Ocupado por otro usuario';
+            } else {
+              stateMessage = 'Libre';
+            }
             return Column(
               children: [
                 const SizedBox(width: 10, height: 20),
@@ -74,9 +82,9 @@ class _PaymentsBottomSheetState extends State<PaymentsBottomSheet> {
                           child: Text('Tipo: ${chargingPoint.connection}', overflow: TextOverflow.ellipsis),
                         ),
                         const SizedBox(height: 5, width: 5),
-                        const SizedBox(
+                        SizedBox(
                           width: 300,
-                          child: Text('Estado: ', overflow: TextOverflow.ellipsis),
+                          child: Text('Estado: $stateMessage', overflow: TextOverflow.ellipsis),
                         )
                       ],
                     )
@@ -86,17 +94,42 @@ class _PaymentsBottomSheetState extends State<PaymentsBottomSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FilledButton.icon(
-                      icon: const Icon(Icons.flag, color: Colors.black),
-                      label: const Text('Iniciar carga', style: TextStyle(color: Colors.black),),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.greenAccent,
-                        minimumSize: const Size(370, 37)
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    )
+                    if (chargingPoint.occupiedByYou)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.payment, color: Colors.black),
+                        label: const Text('Pagar carga', style: TextStyle(color: Colors.black),),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.greenAccent,
+                          minimumSize: const Size(370, 37)
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      )
+                    else if (chargingPoint.occupied)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.cancel, color: Colors.black),
+                        label: const Text('Salir', style: TextStyle(color: Colors.black),),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.grey,
+                          minimumSize: const Size(370, 37)
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        }
+                      )
+                    else
+                      FilledButton.icon(
+                          icon: const Icon(Icons.payment, color: Colors.black),
+                          label: const Text('Iniciar carga', style: TextStyle(color: Colors.black),),
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.greenAccent,
+                              minimumSize: const Size(370, 37)
+                          ),
+                          onPressed: () {
+                            Navigator.pop(context);
+                          }
+                      )
                   ],
                 )
               ],

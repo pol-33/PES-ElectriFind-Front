@@ -16,6 +16,8 @@ class ChargingPoint {
   final String provinence;
   final String municipi;
   final String muncode;
+  final bool occupied;
+  final bool occupiedByYou;
 
   ChargingPoint({
     required this.id,
@@ -33,6 +35,8 @@ class ChargingPoint {
     required this.provinence,
     required this.municipi,
     required this.muncode,
+    required this.occupied,
+    required this.occupiedByYou,
   });
 
   int get getId => id;
@@ -50,6 +54,8 @@ class ChargingPoint {
     String muncode = json['muncode'] ?? '';
     String chargerType = json['connexio'] ?? '';
     double price = json['preu'] is double ? json['preu'] : 0.5;
+    bool occupied = json['occupied'];
+    bool occupiedByYou = json['occupied_by_you'];
     return ChargingPoint(
       id: id,
       isVisible: true,
@@ -66,6 +72,8 @@ class ChargingPoint {
       provinence: provinence,
       municipi: municipi,
       muncode: muncode,
+      occupied: occupied,
+      occupiedByYou: occupiedByYou
     );
   }
 }
