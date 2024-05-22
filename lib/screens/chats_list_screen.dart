@@ -36,7 +36,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
   }
 
   void _deleteChat(Chat chat) async {
-    //await _chatService.deleteChat(chat.id);
+    await _chatService.deleteChat(chat.id);
     setState(() {
       _chats.remove(chat);
     });

@@ -37,6 +37,14 @@ class ChatService extends BaseService {
     }
   }
 
+  Future<void> deleteChat(int chatId) async {
+    final response = await super.delete('/chats/$chatId/delete_chat/');
+
+    if (response.statusCode != 204) {
+      throw Exception('Error deleting chat: ${response.statusCode}');
+    }
+  }
+
   Future<void> sendMessage(int chatId, String text, String authorType) async {
     final response = await super.post('/chats/$chatId/create_message/', {'text': text, 'author_type': authorType});
     
