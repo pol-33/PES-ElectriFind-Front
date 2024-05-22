@@ -25,8 +25,8 @@ class ChatService extends BaseService {
     }
   }
 
-  Future<Chat> createChat() async {
-    final response = await super.post('/chats/create_chat/', {});
+  Future<Chat> createChat(String name) async {
+    final response = await super.post('/chats/create_chat/', {'name': name});
     
     if (response.statusCode == 201) {
       final decodedResponse = utf8.decode(response.bodyBytes);

@@ -30,8 +30,7 @@ class Chat {
 
     return Chat(
       id: json['id'],
-      //name: json['name'],
-      name: 'New Chat',
+      name: json['name'],
       createdAt: DateTime.parse(json['created_at']).millisecondsSinceEpoch,
       messages: messages,
     );

@@ -3,6 +3,7 @@ import 'package:electrifind/screens/help_chat_screen.dart';
 import 'package:electrifind/services/chat_service.dart';
 import 'package:electrifind/models/chat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:uuid/uuid.dart';
 
 class ChatsListScreen extends StatefulWidget {
   const ChatsListScreen({super.key});
@@ -28,7 +29,18 @@ class ChatsListScreenState extends State<ChatsListScreen> {
   }
 
   void _createNewChat() async {
-    final newChat = await _chatService.createChat();
+    final newChat = await _chatService.createChat('New Chat');
+
+    // Send a welcome message
+    final firstMessage = types.TextMessage(
+      author: const types.User(id: 'bot-id'),
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      id: const Uuid().v4(),
+      text: 'Hello! My name is Trini. How can I help you today?',
+    );
+    newChat.messages.insert(0, firstMessage);
+    await _chatService.sendMessage(newChat.id, firstMessage.text, 'bot');
+    
     setState(() {
       _chats.insert(0, newChat); // Insert new chat at the beginning
     });
@@ -89,7 +101,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
               itemBuilder: (context, index) {
                 final chat = _chats[index];
                 return ListTile(
-                  title: Text('Chat ${index + 1}'),
+                  title: Text(chat.name),
                   subtitle: Text(
                     chat.messages.isNotEmpty
                         ? ((chat.messages.first as types.TextMessage).text.length > 50 
