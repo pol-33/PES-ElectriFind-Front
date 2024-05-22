@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/screens/help_chat_screen.dart';
 import 'package:electrifind/services/chat_service.dart';
 import 'package:electrifind/models/chat.dart';
-
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 
@@ -15,6 +14,17 @@ class ChatsListScreen extends StatefulWidget {
 
 class ChatsListScreenState extends State<ChatsListScreen> {
   final ChatService _chatService = ChatService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadChats();
+  }
+
+  void _loadChats() async {
+    await _chatService.fetchChats();
+    setState(() {});
+  }
 
   void _createNewChat() async {
     final newChat = await _chatService.createChat();
