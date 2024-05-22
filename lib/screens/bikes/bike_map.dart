@@ -39,6 +39,9 @@ class BikeMapPageState extends State<BikeMapPage> {
   List<LatLng> _pointsCovered = [];
   List<LatLng> _pointsToCover = [];
 
+  Map<String, dynamic> origenRuta = {};
+  Map<String, dynamic> destiRuta = {};
+
   late GoogleMapController _controller;
   late String keyApi;
 
@@ -47,6 +50,8 @@ class BikeMapPageState extends State<BikeMapPage> {
   bool routeCreated = false;
   bool destinationSelected = false;
   bool showButtonInici = true;
+  bool showArrivalButton = false;
+
   String destination = '';
   String origen = '';
   String desti = '';
@@ -223,6 +228,8 @@ class BikeMapPageState extends State<BikeMapPage> {
     route = [];
     _pointsCovered = [];
     _pointsToCover = [];
+    origenRuta = {};
+    destiRuta = {};
     _polylines.clear();
 
     final routeData = await Navigator.push(
@@ -273,17 +280,17 @@ class BikeMapPageState extends State<BikeMapPage> {
           destinationStation = BikeStation.fromJson(routesData['destination_station']);
           desti = destinationStation.address;
 
-          Map<String, dynamic> origenRuta = {
+          origenRuta = {
             'lat': routesData['route_to_origin_station']['start_location']['lat'],
             'lng': routesData['route_to_origin_station']['start_location']['lng'],
           };
 
-          Map<String, dynamic> destiRuta = {
+          destiRuta = {
             'lat': routesData['route_from_destination_station']['end_location']['lat'],
             'lng': routesData['route_from_destination_station']['end_location']['lng'],
           };
 
-          _drawRoute(route, c, originStation, destinationStation, origenRuta, destiRuta);
+          _drawRoute(route, c, originStation, destinationStation);
    
         }
       }      
@@ -307,7 +314,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     return points;
   }
 
-  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination, Map<String, dynamic> origenRuta, Map<String, dynamic> destiRuta) async {
+  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination) async {
     List<LatLng> points = _extractPointsFromRoute(route);
 
     _pointsToCover.addAll(points);
@@ -372,7 +379,7 @@ class BikeMapPageState extends State<BikeMapPage> {
 
   LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
 
-    LatLng closestPoint = LatLng(double.infinity, double.infinity);
+    LatLng closestPoint = const LatLng(double.infinity, double.infinity);
     double closestDistance = double.infinity;
 
     for (LatLng point in pointsToCover) {
@@ -382,6 +389,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         closestDistance = distance;
       }
     }
+
     return closestPoint;
   }
 
@@ -399,6 +407,8 @@ class BikeMapPageState extends State<BikeMapPage> {
     _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
     _pointsToCover.removeRange(0, closestPointIndex);
 
+    LatLng destinationCord = LatLng(destiRuta['lat'], destiRuta['lng']);
+
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
 
@@ -408,7 +418,7 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     setState(() {     
       _polylines.add(Polyline(
-        polylineId: PolylineId('ruta_recorrida'),
+        polylineId: const PolylineId('ruta_recorrida'),
         points: _pointsCovered,
         color: Colors.orange,
         width: 5,
@@ -601,6 +611,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                         setState(() {
                                           routeCreated = !routeCreated;
                                           showButtonInici = true;
+                                          showArrivalButton = false;
                                           _locationUpdateTimer?.cancel();
                                           _createMarkers(_bikeStations);
                                           _polylines.clear();
@@ -625,8 +636,9 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             setState(() {
                                               _updateCurrentPosition();
                                               showButtonInici = false; // Oculta el botón después de hacer clic en él
+                                              showArrivalButton = true; // Muestra el botón de llegada después de hacer clic en el botón de inicio
                                               _locationUpdateTimer = Timer.periodic(
-                                                const Duration(seconds: 1),
+                                                const Duration(milliseconds: 100),
                                                 (Timer timer) {
                                                   _updateCurrentPosition();
                                                 },
@@ -638,7 +650,30 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             style: TextStyle(color: Colors.white),
                                           ),
                                         ),
-                                    )
+                                      ),
+
+                                      Visibility (
+                                        visible: showArrivalButton,
+                                        child: ElevatedButton(
+                                          style: ButtonStyle(
+                                            backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
+                                            minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                          ),
+                                          onPressed: () {
+                                            routeCreated = !routeCreated;
+                                            showButtonInici = true;
+                                            showArrivalButton = false;
+                                            _locationUpdateTimer?.cancel();
+                                            _createMarkers(_bikeStations);
+                                            _polylines.clear();
+                                          }, 
+
+                                          child: const Text(
+                                            'Destino',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      )
                                   ],
                                 ),
                               ),  
@@ -798,6 +833,8 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 destinationSelected = !destinationSelected;
                                 _createMarkers(_bikeStations);
                                 _polylines.clear();
+                                showButtonInici = true;
+                                showArrivalButton = false;
                               });
                             },
                             child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
