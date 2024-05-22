@@ -44,13 +44,19 @@ class HelpChatScreenState extends State<HelpChatScreen> {
     });
 
     await _chatService.sendMessage(widget.chat.id, message.text, 'user');
+    String responseIA = await _chatService.getLLMResponse(message.text);
 
-    // Simulate a delay to represent the time taken by the bot to respond
-    await Future.delayed(const Duration(seconds: 1));
+    final responseMessageIA = types.TextMessage(
+      author: _bot,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      id: const Uuid().v4(),
+      text: responseIA,
+    );
 
     setState(() {
-      // Remove typing indicator
+      // Remove typing indicator message and insert the response message
       widget.chat.messages.remove(typingMessage);
+      widget.chat.messages.insert(0, responseMessageIA);
     });
   }
 

@@ -52,4 +52,16 @@ class ChatService extends BaseService {
       throw Exception('Error sending message: ${response.statusCode}');
     }
   }
+
+  Future<String> getLLMResponse(String text) async {
+    final response = await super.post('/chats/get_llm_response/', {'text': text});
+
+    if (response.statusCode == 200) {
+      final decodedResponse = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(decodedResponse);
+      return responseBody['response'] as String;
+    } else {
+      throw Exception('Error getting LLM response: ${response.statusCode}');
+    }
+  }
 }
