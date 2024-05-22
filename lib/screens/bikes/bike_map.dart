@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:electrifind/components/bikes/bike_stations_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
-import 'package:electrifind/screens/select_destination.dart';
+import 'package:electrifind/services/base_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 
 import '/components/marker_icon_generator.dart';
@@ -37,6 +40,9 @@ class BikeMapPageState extends State<BikeMapPage> {
   List<LatLng> _pointsToCover = [];
 
   late GoogleMapController _controller;
+  late String keyApi;
+
+  final TextEditingController destinoController = TextEditingController();
 
   bool routeCreated = false;
   bool destinationSelected = false;
@@ -185,12 +191,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
-  void _showSearchScreen(BuildContext context) async {
-    
-    final locationData = await Navigator.push(
-    context,
-    MaterialPageRoute(builder: (context) => const SelectDestination()),
-    );
+  void _showSearchScreen(locationData) async {
 
     if (locationData != null) {
       destination = locationData['name'];
@@ -205,7 +206,8 @@ class BikeMapPageState extends State<BikeMapPage> {
       _controller.animateCamera(
         CameraUpdate.newCameraPosition(cameraPosition),
       );
-      setState(() {
+
+      setState(() async{
         _markers.add(
           Marker(
             markerId: MarkerId(destination),
@@ -425,6 +427,11 @@ class BikeMapPageState extends State<BikeMapPage> {
         _mapStyleString = string;
       });
     });
+    dotenv.load().then((value) {
+      setState(() {
+        keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
+      });
+    });
   }
 
   _fetchBikeStations() async {
@@ -432,6 +439,26 @@ class BikeMapPageState extends State<BikeMapPage> {
     setState(() {
       _bikeStations = bikeStations;
     });
+  }
+
+  void mostrarPopup(BuildContext context, String mensaje) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Cuidado!'),
+          content: Text(mensaje),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
   
   @override
@@ -483,16 +510,53 @@ class BikeMapPageState extends State<BikeMapPage> {
           ),
 
           Positioned(
-            top: 50,
-            left: 100,
+            top: 30,
+            left: 10,
             right: 10,
-            child: ElevatedButton(
-              onPressed: () {
-                _showSearchScreen(context);
-              },
-              child: const Text('Buscar aquí'),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: destinoController,
+                    decoration: InputDecoration(
+                      hintText: 'Buscar aquí',
+                      filled: true,
+                      fillColor: Colors.greenAccent[300],
+                      contentPadding: const EdgeInsets.all(15.0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30.0),
+                      ),
+                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 16),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.search, color: Colors.white70),
+                  onPressed: () async {
+
+                    final String destino = destinoController.text;
+                    
+                    BaseService bS = BaseService();
+                    
+                    http.Response response = await bS.get('/routes/get-info/?address=$destino&apiKey=$keyApi');
+
+                    if (response.statusCode == 200) {
+                      final Map<String, dynamic> locationData = jsonDecode(response.body);
+                      _showSearchScreen(locationData);
+                      destinoController.text = '';
+
+                    } else {
+                      if (mounted) {
+                        setState(() {
+                          mostrarPopup(context, 'Error al calcular la ruta');
+                        });
+                      }
+                    }
+                  },
+                ),
+              ],
             ),
-          ), 
+          ),
           // replace this with your actual condition     
           routeCreated ? 
             Align(

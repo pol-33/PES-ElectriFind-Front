@@ -36,13 +36,13 @@ class BikeMainPageState extends State<BikeMainPage> {
           Positioned(
 
         
-            top: 50,
-            left: 20,
+            top: 100,
+            left: 10,
             child: CircleAvatar(
               radius: 25,
-              backgroundColor: Colors.grey[900],
+              backgroundColor: Colors.greenAccent[800],
               child: IconButton(
-                color: Colors.white,
+                color: Colors.black,
                 icon: const Icon(Icons.home, size: 25),
                 onPressed: () {
                   Navigator.pop(context);
