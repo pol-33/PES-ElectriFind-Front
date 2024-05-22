@@ -8,20 +8,27 @@ class Chat {
   Chat({required this.id, required this.messages});
 
   factory Chat.fromJson(Map<String, dynamic> json) {
+    List<types.Message> messages = (json['messages'] as List)
+        .map((message) {
+          try {
+            return types.TextMessage.fromJson(transformMessageKeys(message));
+          } catch (e) {
+            debugPrint('Error parsing message: $e, json: $message');
+            return null;
+          }
+        })
+        .where((message) => message != null)
+        .cast<types.Message>()
+        .toList();
+
+    // Sort messages by createdAt
+    messages.sort((a, b) {
+      return b.createdAt!.compareTo(a.createdAt!);
+    });
+
     return Chat(
       id: json['id'],
-      messages: (json['messages'] as List)
-          .map((message) {
-            try {
-              return types.TextMessage.fromJson(transformMessageKeys(message));
-            } catch (e) {
-              debugPrint('Error parsing message: $e, json: $message');
-              return null;
-            }
-          })
-          .where((message) => message != null)
-          .cast<types.Message>()
-          .toList(),
+      messages: messages,
     );
   }
 
@@ -38,7 +45,6 @@ class Chat {
       'createdAt': DateTime.parse(message['created_at']).millisecondsSinceEpoch,
       'id': message['id'].toString(),
       'text': message['text'],
-      // Add other key transformations as needed
     };
   }
 }
