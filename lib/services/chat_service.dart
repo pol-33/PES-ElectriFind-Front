@@ -4,7 +4,7 @@ import 'base_service.dart';
 
 class ChatService extends BaseService {
   Future<List<Chat>> fetchChats() async {
-    final response = await super.get('/chats/');
+    final response = await super.get('/chats/all_chats/');
     
     if (response.statusCode == 200) {
       final decodedResponse = utf8.decode(response.bodyBytes);
@@ -16,7 +16,7 @@ class ChatService extends BaseService {
   }
 
   Future<Chat> createChat() async {
-    final response = await super.post('/chats/', {});
+    final response = await super.post('/chats/create_chat/', {});
     
     if (response.statusCode == 201) {
       final decodedResponse = utf8.decode(response.bodyBytes);
@@ -27,8 +27,8 @@ class ChatService extends BaseService {
     }
   }
 
-  Future<void> sendMessage(int chatId, String text) async {
-    final response = await super.post('/chats/$chatId/messages/', {'text': text});
+  Future<void> sendMessage(int chatId, String text, String authorType) async {
+    final response = await super.post('/chats/$chatId/create_message/', {'text': text, 'author_type': authorType});
     
     if (response.statusCode != 201) {
       throw Exception('Error sending message: ${response.statusCode}');
