@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class Chat {
@@ -9,9 +10,18 @@ class Chat {
   factory Chat.fromJson(Map<String, dynamic> json) {
     return Chat(
       id: json['id'],
-      messages: (json['messages'] as List).map((message) {
-        return types.TextMessage.fromJson(message);
-      }).toList(),
+      messages: (json['messages'] as List)
+          .map((message) {
+            try {
+              return types.TextMessage.fromJson(message);
+            } catch (e) {
+              debugPrint('Error parsing message: $e, json: $message');
+              return null;
+            }
+          })
+          .where((message) => message != null)
+          .cast<types.Message>()
+          .toList(),
     );
   }
 
