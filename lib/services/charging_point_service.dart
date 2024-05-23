@@ -89,18 +89,21 @@ class ChargingPointService extends BaseService {
 
         if (response.statusCode == 201) {
           print('Successfully uploaded');
-        } else {
+        } else if (response.statusCode == 400){
+          throw Exception('Ja heu valorat aquest carregador');
+        }
+        else {
           print('Failed to upload: ${response.statusCode}');
           throw Exception('Failed to upload');
         }
-      } else {
-        // Handle case where picture is null
-        print('Picture is null, skipping upload');
-        throw Exception('Picture is null, skipping upload');
-      }
+      } 
     } catch (e) {
-      print('Exception caught: $e');
-      throw Exception('Failed to send request');
+      if (e == 'Ja heu valorat aquest carregador') {
+        throw Exception('Ja heu valorat aquest carregador');
+      }
+      else {
+        throw Exception(e);
+      }
     }
   }
   Future<double> getAverageRating(int chargingPointId) async {
