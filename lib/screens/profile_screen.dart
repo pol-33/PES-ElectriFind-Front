@@ -1,6 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
 import 'package:electrifind/screens/payment_details_screen.dart';
+import 'package:electrifind/screens/payments_history_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
@@ -175,9 +176,9 @@ Widget buildUserInfo(User user) {
               borderRadius: BorderRadius.circular(100),
               color: altreTurquesa.withOpacity(0.1),
             ),
-            child: const Icon(Icons.info_sharp, color: altreTurquesa,),
+            child: const Icon(Icons.history, color: altreTurquesa,),
           ),
-          title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
+          title: const Text("Payments history", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white,fontSize: 18,)),
           trailing:  Container(
             width: 40,
             height: 40,
@@ -185,7 +186,15 @@ Widget buildUserInfo(User user) {
               borderRadius: BorderRadius.circular(100),
               color: Colors.grey.withOpacity(0.1),
             ),
-            child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            child: IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const PaymentsHistoryScreen()),
+                  );
+                },
+                icon: const Icon(Icons.arrow_right)
+            ),
           ),
         ),
         const SizedBox(height: 10,),
