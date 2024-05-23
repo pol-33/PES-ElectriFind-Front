@@ -52,13 +52,14 @@ class HelpChatScreenState extends State<HelpChatScreen> {
 
     if (_isFirstMessage) {
       _isFirstMessage = false;  // Set the flag to false after the first message
-      String newChatName = await _chatService.getLLMResponse(
+      String newChatName = await _chatService.getLLMResponse( -1,
                                   "Express this message in less than 5 words. "
                                   "Your answer can't be longer than 5 words in any circumstance. "
                                   "Message:${message.text}"
                                 );
       newChatName = newChatName.replaceAll('"', '');
-      newChatName = newChatName.split(' ').take(4).join(' ');
+      newChatName = newChatName.split('\n').first;
+      newChatName = newChatName.split(' ').take(6).join(' ');
       setState(() {
         widget.chat.name = newChatName;
       });
@@ -66,7 +67,7 @@ class HelpChatScreenState extends State<HelpChatScreen> {
     }
 
     await _chatService.sendMessage(widget.chat.id, message.text, 'user');
-    String responseIA = await _chatService.getLLMResponse(message.text);
+    String responseIA = await _chatService.getLLMResponse(widget.chat.id, message.text);
     await _chatService.sendMessage(widget.chat.id, responseIA, 'bot');
 
     final responseMessageIA = types.TextMessage(

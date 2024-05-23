@@ -62,8 +62,8 @@ class ChatService extends BaseService {
     }
   }
 
-  Future<String> getLLMResponse(String text) async {
-    final response = await super.post('/chats/get_llm_response/', {'text': text});
+  Future<String> getLLMResponse(int chatId, String text) async {
+    final response = await super.post('/chats/get_llm_response/', {'chat_id': chatId.toString(), 'text': text});
 
     if (response.statusCode == 200) {
       final decodedResponse = utf8.decode(response.bodyBytes);
