@@ -329,7 +329,7 @@ class CarMapPageState extends State<CarMapPage> {
     setState(() {
       _polylines.add(Polyline(
         polylineId: const PolylineId('ruta'),
-        points: points,
+        points: _pointsToCover,
         color: Colors.blue,
         width: 5,
         )
@@ -377,18 +377,15 @@ class CarMapPageState extends State<CarMapPage> {
 
     LatLng currentPosition = await _getCurrentLocation();
 
-    //Encuentra el punto más cercano en _routeToCover a currentPosition
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
 
-    print('Punt més proper: $closestPoint');
-
-    // Ponemos los puntos correctamente
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
 
-    if (_pointsCovered.isEmpty || closestPoint != _pointsCovered.last) {
-      _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
-      _pointsToCover.removeRange(0, closestPointIndex);
-    }
+    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex + 1));
+    //print('PUNTS COBERTS + $_pointsCovered');
+
+    _pointsToCover.removeRange(0, closestPointIndex);
+    //print('PUNTS A CUBRIR + $_pointsToCover');
 
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 

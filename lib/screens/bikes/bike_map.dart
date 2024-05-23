@@ -397,17 +397,15 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     LatLng currentPosition = await _getCurrentLocation();
 
-    //Encuentra el punto más cercano en _routeToCover a currentPosition
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
-    
-    // print('Punt més proper: $closestPoint');
 
-    // Ponemos los puntos correctamente
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
-    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
-    _pointsToCover.removeRange(0, closestPointIndex);
 
-    LatLng destinationCord = LatLng(destiRuta['lat'], destiRuta['lng']);
+    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex + 1));
+    print('PUNTS COBERTS + $_pointsCovered');
+
+    _pointsToCover.removeRange(0, closestPointIndex);
+    print('PUNTS A CUBRIR + $_pointsToCover');
 
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
@@ -638,7 +636,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                               showButtonInici = false; // Oculta el botón después de hacer clic en él
                                               showArrivalButton = true; // Muestra el botón de llegada después de hacer clic en el botón de inicio
                                               _locationUpdateTimer = Timer.periodic(
-                                                const Duration(milliseconds: 100),
+                                                const Duration(seconds: 1),
                                                 (Timer timer) {
                                                   _updateCurrentPosition();
                                                 },
