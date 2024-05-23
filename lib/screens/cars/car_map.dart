@@ -382,10 +382,8 @@ class CarMapPageState extends State<CarMapPage> {
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
 
     _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex + 1));
-    //print('PUNTS COBERTS + $_pointsCovered');
 
     _pointsToCover.removeRange(0, closestPointIndex);
-    //print('PUNTS A CUBRIR + $_pointsToCover');
 
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
