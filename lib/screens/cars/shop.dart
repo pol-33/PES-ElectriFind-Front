@@ -149,7 +149,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                         ShopService().purchaseCar(carId).then((remainingPoints) {
                                             _fetchShopCars();
                                             setState(() {
-                                                userPoints = remainingPoints as int; 
+                                                userPoints = remainingPoints; 
                                             });
                                             showDialog(
                                                 context: context,
