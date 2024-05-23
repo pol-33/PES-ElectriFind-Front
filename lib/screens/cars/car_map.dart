@@ -50,6 +50,7 @@ class CarMapPageState extends State<CarMapPage> {
   bool routeCreated = false;
   bool destinationSelected = false;
   bool showButtonInici = true;
+  bool showArrivalButton = false;
   String destination = '';
 
   int filterPreviousMinKW = 0;
@@ -360,7 +361,7 @@ class CarMapPageState extends State<CarMapPage> {
 
   LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
 
-    LatLng closestPoint = LatLng(double.infinity, double.infinity);
+    LatLng closestPoint = const LatLng(double.infinity, double.infinity);
     double closestDistance = double.infinity;
 
     for (LatLng point in pointsToCover) {
@@ -393,7 +394,7 @@ class CarMapPageState extends State<CarMapPage> {
   void _updatePolylines() {
     setState(() {     
        _polylines.add(Polyline(
-        polylineId: PolylineId('ruta_recorrida'),
+        polylineId: const PolylineId('ruta_recorrida'),
         points: _pointsCovered,
         color: Colors.orange,
         width: 5,
@@ -616,6 +617,7 @@ class CarMapPageState extends State<CarMapPage> {
                                       setState(() {
                                         _updateCurrentPosition();
                                         showButtonInici = false; // Oculta el botón después de hacer clic en él
+                                        showArrivalButton = false;
                                         _locationUpdateTimer = Timer.periodic(
                                           const Duration(seconds: 1),
                                           (Timer timer) {
@@ -629,6 +631,28 @@ class CarMapPageState extends State<CarMapPage> {
                                       style: TextStyle(color: Colors.white),
                                     ),
                                   ),
+                              ),
+                              Visibility (
+                                visible: showArrivalButton,
+                                child: ElevatedButton(
+                                  style: ButtonStyle(
+                                    backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
+                                    minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                  ),
+                                  onPressed: () {
+                                    routeCreated = !routeCreated;
+                                    showButtonInici = true;
+                                    showArrivalButton = false;
+                                    _locationUpdateTimer?.cancel();
+                                    _createMarkers(_chargingPoints);
+                                    _polylines.clear();
+                                  }, 
+
+                                  child: const Text(
+                                    'Destino',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                ),
                               )
                                   ],
                                 ),
@@ -717,6 +741,8 @@ class CarMapPageState extends State<CarMapPage> {
                                 destinationSelected = !destinationSelected;
                                 _createMarkers(_chargingPoints);
                                 _polylines.clear();
+                                showButtonInici = true;
+                                showArrivalButton = false;
                               });
                             },
                             child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
