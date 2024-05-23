@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
@@ -15,6 +16,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:label_marker/label_marker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:confetti/confetti.dart';
+
 
 import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
@@ -38,6 +41,7 @@ class CarMapPageState extends State<CarMapPage> {
   List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
+  late ConfettiController _confettiController;
   late String keyApi; 
 
   final TextEditingController destinoController = TextEditingController();
@@ -406,6 +410,7 @@ class CarMapPageState extends State<CarMapPage> {
   @override
   void initState() {
     super.initState();
+    _confettiController = ConfettiController(duration: Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteChargingPoints();
     rootBundle.loadString('assets/map_style.json').then((string) {
@@ -418,6 +423,12 @@ class CarMapPageState extends State<CarMapPage> {
         keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
       });
     });
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
   }
 
   _fetchChargingPoints() async {
@@ -641,6 +652,7 @@ class CarMapPageState extends State<CarMapPage> {
                                           minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
                                         onPressed: () {
+                                          _confettiController.play();
                                           routeCreated = !routeCreated;
                                           showButtonInici = true;
                                           showArrivalButton = false;
@@ -757,6 +769,22 @@ class CarMapPageState extends State<CarMapPage> {
               ),
             )
           : Container(),
+          Positioned(
+            left: 0,
+            top: MediaQuery.of(context).size.height / 2, // Altura centrada en la pantalla
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+                Colors.purple
+              ], 
+            ),
+          ),
         ],
       ),
       floatingActionButton: Padding(
