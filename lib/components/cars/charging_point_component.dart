@@ -1,6 +1,8 @@
 import 'package:electrifind/components/cars/new_rating.dart';
 import 'package:electrifind/models/cars/rating.dart';
+import 'package:electrifind/screens/cars/reservar_cargador.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '/services/charging_point_service.dart';
 import 'package:electrifind/screens/cars/ratings_screen.dart';
@@ -175,7 +177,13 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
                             children: [
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => ReservarScreen(chargerId: widget.id, chargerdirection: widget.direction)),
+                                    );
+                                    
+                                  },
                                 style: const ButtonStyle(
                                   backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF3CE3AA)),
                                 ),
