@@ -410,7 +410,7 @@ class CarMapPageState extends State<CarMapPage> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: Duration(seconds: 5));
+    _confettiController = ConfettiController(duration: const Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteChargingPoints();
     rootBundle.loadString('assets/map_style.json').then((string) {

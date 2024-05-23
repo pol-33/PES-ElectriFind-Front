@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
+import 'package:confetti/confetti.dart';
 
 import '/components/marker_icon_generator.dart';
 import '/components/bikes/bike_station_component.dart';
@@ -43,6 +44,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   Map<String, dynamic> destiRuta = {};
 
   late GoogleMapController _controller;
+  late ConfettiController _confettiController;
   late String keyApi;
 
   final TextEditingController destinoController = TextEditingController();
@@ -426,6 +428,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   @override
   void initState() {
     super.initState();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteBikeStations();
     rootBundle.loadString('assets/map_style.json').then((string) {
@@ -438,6 +441,12 @@ class BikeMapPageState extends State<BikeMapPage> {
         keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
       });
     });
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
   }
 
   _fetchBikeStations() async {
@@ -656,6 +665,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
                                           onPressed: () {
+                                            _confettiController.play();
                                             routeCreated = !routeCreated;
                                             showButtonInici = true;
                                             showArrivalButton = false;
@@ -843,6 +853,22 @@ class BikeMapPageState extends State<BikeMapPage> {
               ),
             )
           : Container(),
+          Positioned(
+            left: 0,
+            top: MediaQuery.of(context).size.height / 2, // Altura centrada en la pantalla
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+                Colors.purple
+              ], 
+            ),
+          ),
         ],
       ),
       floatingActionButton: Padding(
