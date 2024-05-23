@@ -37,6 +37,15 @@ class ChatService extends BaseService {
     }
   }
 
+  Future<void> updateChatName(int chatId, String newName) async {
+    final response = await super.put('/chats/$chatId/update_chat_name/', {'name': newName});
+
+    if (response.statusCode != 200) {
+      throw Exception('Error updating chat name: ${response.statusCode}');
+    }
+  }
+
+
   Future<void> deleteChat(int chatId) async {
     final response = await super.delete('/chats/$chatId/delete_chat/');
 

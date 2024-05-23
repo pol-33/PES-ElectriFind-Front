@@ -18,6 +18,13 @@ class HelpChatScreenState extends State<HelpChatScreen> {
   final types.User _user = const types.User(id: 'user-id');
   final types.User _bot = const types.User(id: 'bot-id');
   final ChatService _chatService = ChatService();
+  bool _isFirstMessage = false;  // Flag to track the first message
+
+  @override
+  void initState() {
+    super.initState();
+    _isFirstMessage = widget.chat.messages.length < 2;
+  }
 
   void _sendMessage(types.PartialText message) async {
     final textMessage = types.TextMessage(
@@ -42,6 +49,21 @@ class HelpChatScreenState extends State<HelpChatScreen> {
     setState(() {
       widget.chat.messages.insert(0, typingMessage);
     });
+
+    if (_isFirstMessage) {
+      _isFirstMessage = false;  // Set the flag to false after the first message
+      String newChatName = await _chatService.getLLMResponse(
+                                  "Express this message in less than 5 words. "
+                                  "Your answer can't be longer than 5 words in any circumstance. "
+                                  "Message:${message.text}"
+                                );
+      newChatName = newChatName.replaceAll('"', '');
+      newChatName = newChatName.split(' ').take(4).join(' ');
+      setState(() {
+        widget.chat.name = newChatName;
+      });
+      await _chatService.updateChatName(widget.chat.id, newChatName);
+    }
 
     await _chatService.sendMessage(widget.chat.id, message.text, 'user');
     String responseIA = await _chatService.getLLMResponse(message.text);
