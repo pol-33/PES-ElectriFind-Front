@@ -45,6 +45,7 @@ class HelpChatScreenState extends State<HelpChatScreen> {
 
     await _chatService.sendMessage(widget.chat.id, message.text, 'user');
     String responseIA = await _chatService.getLLMResponse(message.text);
+    await _chatService.sendMessage(widget.chat.id, responseIA, 'bot');
 
     final responseMessageIA = types.TextMessage(
       author: _bot,
@@ -64,7 +65,7 @@ class HelpChatScreenState extends State<HelpChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Xat d\'ajuda'),
+        title: Text(widget.chat.name),
       ),
       body: chat_ui.Chat(
         messages: widget.chat.messages,

@@ -60,7 +60,11 @@ class ChatsListScreenState extends State<ChatsListScreen> {
       MaterialPageRoute(
         builder: (context) => HelpChatScreen(chat: chat),
       ),
-    ).then((_) => setState(() {}));
+    ).then((_) {
+      // Re-sort the chats list and update the state when returning from HelpChatScreen
+      _sortChatsDescending();
+      setState(() {});
+    });
   }
 
   void _sortChatsDescending() {
@@ -81,7 +85,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chats'),
+        title: const Text('Assistance Chats'),
       ),
       body: Column(
         children: [
