@@ -23,7 +23,6 @@ class ShopService extends BaseService {
         throw Exception('Error al realizar la compra: ${response.statusCode} ${response.body}');
       }
     } catch (e) {
-      print('Error en la compra: $e');
       throw Exception('Network Error: $e');
     }
   }
