@@ -142,27 +142,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 30),
           const Divider(),
           const SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: () {
-              UserService().deleteUserCars().then((_) {
-                UserService().deleteUser(user.email).then((_) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  );
-                });
-              });
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red, // Change the color as needed
-              side: BorderSide.none,
-              shape: const StadiumBorder(),
-            ),
-            child: const Text("Delete Account"),
-          ),
-          const SizedBox(height: 30),
-          const Divider(),
-          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -332,6 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
+            title: const Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
             trailing: const Icon(
               Icons.arrow_right,
               color: Colors.grey,
@@ -342,6 +322,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 MaterialPageRoute(builder: (context) => const WelcomeScreen()),
               );
             },
+          ),
+          const SizedBox(height: 30),
+          const Divider(),
+          const SizedBox(height: 10),
+          ElevatedButton(
+            onPressed: () {
+              UserService().deleteUserCars().then((_) {
+                UserService().deleteUser(user.email).then((_) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  );
+                });
+              });
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red, // Change the color as needed
+              side: BorderSide.none,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text("Delete Account"),
           ),
         ],
       ),
