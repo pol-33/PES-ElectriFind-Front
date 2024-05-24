@@ -1,4 +1,5 @@
 
+import 'package:electrifind/screens/payment_screen.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -103,7 +104,10 @@ class _PaymentsBottomSheetState extends State<PaymentsBottomSheet> {
                           minimumSize: const Size(370, 37)
                         ),
                         onPressed: () {
-                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => PaymentScreen(chargerId: widget.chargerId,)),
+                          );
                         },
                       )
                     else if (chargingPoint.occupied)

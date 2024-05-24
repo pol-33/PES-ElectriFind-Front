@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:electrifind/models/payment_details.dart';
 import 'package:electrifind/services/base_service.dart';
 
+import '../models/charging_session.dart';
 import '../models/payment.dart';
 
 class PaymentsService extends BaseService {
@@ -56,6 +57,17 @@ class PaymentsService extends BaseService {
       return paymentsHistory;
     } else {
       throw Exception('Unable to get user payments history');
+    }
+  }
+
+  Future<ChargingSession> getChargingSession(String chargerId) async {
+    final response = await super.get('/payments/charging-sessions/$chargerId/');
+    if (response.statusCode == 200) {
+      dynamic jsonBody = jsonDecode(response.body);
+      ChargingSession chargingSession = ChargingSession.fromJson(jsonBody);
+      return chargingSession;
+    } else {
+      throw Exception('Unable to get charging session');
     }
   }
 }
