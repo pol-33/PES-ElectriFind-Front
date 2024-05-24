@@ -99,4 +99,26 @@ class AuthenticationService extends BaseService {
       throw Exception('Invalid credentials');
     }
   }
+
+  Future<void> refreshToken() async {
+    String? refreshToken = await SessionService.getRefreshToken();
+    if (refreshToken == null) {
+      throw Exception('Refresh token not found');
+    }
+
+    Map<String, String> refreshData = {
+      'refresh': refreshToken,
+    };
+
+    Response response = await super.post('/users/refresh/', refreshData);
+
+    if (response.statusCode == 200) {
+      var jsonBody = jsonDecode(response.body);
+      String newToken = jsonBody['access'];
+      SessionService.setTokens(newToken, refreshToken);
+    } else {
+      throw Exception('Failed to refresh token');
+    }
+  }
+
 }
