@@ -41,6 +41,7 @@ class CarMapPageState extends State<CarMapPage> {
   List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
+  Key _mapKey = UniqueKey();
   late ConfettiController _confettiController;
   late String keyApi; 
 
@@ -203,9 +204,10 @@ class CarMapPageState extends State<CarMapPage> {
             );
           },
         );
-      }
-      else {
-        _setMapLocation();
+      } else {
+        setState(() {
+          _mapKey = UniqueKey();
+        });
       }
     }
   }
@@ -216,10 +218,10 @@ class CarMapPageState extends State<CarMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
-        if(!destinationSelected){
-        _controller.animateCamera(
-          CameraUpdate.newCameraPosition(_initialCameraPosition),
-        );
+        if (!destinationSelected) {
+          _controller.animateCamera(
+            CameraUpdate.newCameraPosition(_initialCameraPosition),
+          );
         }
       }
     });
@@ -471,6 +473,7 @@ class CarMapPageState extends State<CarMapPage> {
       body: Stack (
         children: [
           GoogleMap(
+            key: _mapKey,
             initialCameraPosition: _initialCameraPosition,
             style: _mapStyleString,
             mapToolbarEnabled: false,
