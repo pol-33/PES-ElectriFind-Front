@@ -1,6 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
 import 'package:electrifind/screens/login_screen.dart';
+import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
@@ -225,7 +226,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: const Icon(Icons.arrow_right, color: Colors.grey,),
             ),
-          ),
+            onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ChatsListScreen()),
+            );
+          },
+        ),
           const SizedBox(height: 10,),
           ListTile(
             leading: Container(
@@ -247,18 +254,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: const Icon(Icons.logout, color: altreTurquesa,),
               ),
             ),
-            trailing: GestureDetector(
-              onTap: () {
+            trailing: const Icon(Icons.arrow_right, color: Colors.grey,),
+            //child: const Icon(Icons.arrow_right, color: Colors.grey,),
+          ),
+          onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const WelcomeScreen()),
                 );
               },
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
+
 }

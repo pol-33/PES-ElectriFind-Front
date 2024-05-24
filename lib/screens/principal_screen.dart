@@ -5,16 +5,13 @@ import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/services.dart';
-
-
+import 'package:electrifind/screens/chats_list_screen.dart';
 
 Future main() async {
   // To load the .env file contents into dotenv.
   await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
-
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -28,7 +25,7 @@ class MyApp extends StatelessWidget {
       systemNavigationBarColor: Colors.transparent, // Set navigation bar color
       systemNavigationBarIconBrightness: Brightness.light, // Set navigation bar icon color
     ));
-    
+
     return MaterialApp(
       title: 'ElectriFind',
       theme: ThemeData(
@@ -62,115 +59,96 @@ class MyApp extends StatelessWidget {
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.title});
   final String title;
-  
-  get userObject => null;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(title),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24)),
         leading: IconButton(
           icon: const Icon(Icons.person),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const ProfileScreen(),),
-              );
+              MaterialPageRoute(builder: (context) => const ProfileScreen()),
+            );
           },
-          ),
+        ),
       ),
-
-
       body: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildOptionCard(
+                context,
+                title: "Trobar rutes",
+                image: routes,
+                destination: const CarMainPage(),
+              ),
+              const SizedBox(height: 20),
+              _buildOptionCard(
+                context,
+                title: "Trobar bicis",
+                image: bikes,
+                destination: const BikeMainPage(),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ChatsListScreen()),
+          );
+        },
+        backgroundColor: Colors.green,
+        child: const Icon(Icons.chat),
+      ),
+    );
+  }
+
+  Widget _buildOptionCard(BuildContext context, {required String title, required String image, required Widget destination}) {
+    return Material(
+      elevation: 5,
+      borderRadius: BorderRadius.circular(28),
+      shadowColor: Colors.black26,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        splashColor: Colors.black26,
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => destination),
+          );
+        },
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Material(
+            ClipRRect(
               borderRadius: BorderRadius.circular(28),
-              child: InkWell (
-                splashColor: Colors.black26,
-                onTap: (){
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const CarMainPage()),
-                    );
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Ink.image(
-                      image: const AssetImage(routes),
-                      height: 200,
-                      width: 200,
-                      fit: BoxFit.cover,
-                    ),
-                    const SizedBox(height: 6,),
-                    const Text("Trobar rutes"),
-                    const SizedBox(height: 20,),
-                  ],
-                ),
+              child: Image.asset(
+                image,
+                height: 275,
+                width: 350,
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 20,),
-            Material(
-              borderRadius: BorderRadius.circular(28),
-              child: InkWell (
-                splashColor: Colors.black26,
-                onTap: (){
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const BikeMainPage()),
-                    );
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Ink.image(
-                      image: const AssetImage(bikes),
-                      height: 200,
-                      width: 200,
-                      fit: BoxFit.cover,
-                    ),
-                    const SizedBox(height: 6,),
-                    const Text("Trobar bicis"),
-                    const SizedBox(height: 20,),
-                  ],
-                ),
+            const SizedBox(height: 6),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
               ),
             ),
+            const SizedBox(height: 20),
           ],
         ),
-          ),
-          /*child: InkWell (
-            splashColor: Colors.black26,
-            onTap: (){},
-            child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Ink.image(
-              image: AssetImage(bikes),
-              height: 200,
-              width: 200,
-              fit: BoxFit.cover,
-              
-              ),
-              SizedBox(height: 6,),
-              Text("Trobar bicis", )
-            ],*/
-      /*
-      body: const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: <Widget>[
-            MainPageButton(text: "Car", imgSrc: routes, 
-              widget: CarMainPage()),
-            MainPageButton(text: "Bike", imgSrc: bikes, 
-              widget: CarMainPage() ),
-          ],
-        ),
-      ),*/
+      ),
     );
   }
 }
@@ -181,22 +159,27 @@ class MainPageButton extends StatelessWidget {
   final String imgSrc;
   final Widget widget;
 
-  @override 
+  @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
         color: Color.fromARGB(255, 59, 59, 59),
         borderRadius: BorderRadius.all(Radius.circular(15)),
       ),
-      child: TextButton( 
+      child: TextButton(
         onPressed: () {
           Navigator.push(context, MaterialPageRoute(builder: (context) {
             return widget;
           }));
         },
         child: Column(
-          children: [ Image(image: AssetImage(imgSrc), width: 200,), 
-          Text(text, style: const TextStyle(color: Colors.white),)],
+          children: [
+            Image(image: AssetImage(imgSrc), width: 200),
+            Text(
+              text,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ],
         ),
       ),
     );
