@@ -229,7 +229,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
-  void _showSearchScreen(locationData) async {
+  void _showSearchScreen(locationData){
 
     if (locationData != null) {
       destination = locationData['name'];
@@ -245,7 +245,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         CameraUpdate.newCameraPosition(cameraPosition),
       );
 
-      setState(() async{
+      setState((){
         _markers.add(
           Marker(
             markerId: MarkerId(destination),
@@ -310,11 +310,8 @@ class BikeMapPageState extends State<BikeMapPage> {
           destinationSelected = false;
            _processRoutesData(routeData);
         });
-        int contaminacio = calculateContamination(origenRuta['lat'], origenRuta['lng']);
+        int contaminacio = calculateContamination(destiRuta['lat'], destiRuta['lng']);
         if(contaminacio < 50){
-          setState((){
-            mostrarPopup(context, 'El teu destí te un index de contaminació del aire aproximat de $contaminacio, no hi ha risc per la salut');
-          });
         }
         else if(contaminacio < 100){
           setState((){
