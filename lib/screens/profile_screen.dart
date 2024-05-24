@@ -30,7 +30,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const MyApp()), // Adjust as needed
+              MaterialPageRoute(builder: (context) => const HomePage(title: 'ElectriFind')), // Adjust as needed
             );
           },
         ),
@@ -42,7 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                  child: CircularProgressIndicator()
+                child: CircularProgressIndicator(),
               );
             } else if (snapshot.hasData) {
               User user = snapshot.data!;
@@ -56,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             }
           },
-        )
+        ),
       ),
     );
   }
@@ -72,16 +72,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         children: [
           SizedBox(
-            width: 120, height: 120,
+            width: 120,
+            height: 120,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(100),
-              child: const Image(image: AssetImage('assets/images/user.jpg'),),
+              child: const Image(
+                image: AssetImage('assets/images/user.jpg'),
+              ),
             ),
           ),
-          const SizedBox(height: 10,),
-          Text(user.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 24,)),
-          Text(user.email, style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
-          const SizedBox(height: 3,),
+          const SizedBox(height: 10),
+          Text(
+            user.name,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              fontSize: 24,
+            ),
+          ),
+          Text(
+            user.email,
+            style: const TextStyle(
+              fontWeight: FontWeight.normal,
+              color: Colors.white,
+              fontSize: 18,
+            ),
+          ),
+          const SizedBox(height: 3),
           Center(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -95,12 +112,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 Text(
                   user.punts.toString(),
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20,),
+          const SizedBox(height: 20),
           SizedBox(
             width: 200,
             child: ElevatedButton(
@@ -111,21 +132,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: turquesa, side: BorderSide.none, shape: const StadiumBorder()
+                backgroundColor: turquesa,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
               ),
               child: const Text("Edit Profile"),
             ),
           ),
-          const SizedBox(height: 30,),
+          const SizedBox(height: 30),
           const Divider(),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ElevatedButton(
             onPressed: () {
               UserService().deleteUserCars().then((_) {
                 UserService().deleteUser(user.email).then((_) {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen())
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 });
               });
@@ -137,9 +160,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: const Text("Delete Account"),
           ),
-          const SizedBox(height: 30,),
+          const SizedBox(height: 30),
           const Divider(),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -148,9 +171,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.settings, color: altreTurquesa,),
+              child: const Icon(
+                Icons.settings,
+                color: altreTurquesa,
+              ),
             ),
-            title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: const Text(
+              "Settings",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
             trailing: Container(
               width: 30,
               height: 30,
@@ -158,10 +191,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: Colors.grey.withOpacity(0.1),
               ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
             ),
           ),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -170,9 +206,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.payment, color: altreTurquesa,),
+              child: const Icon(
+                Icons.payment,
+                color: altreTurquesa,
+              ),
             ),
-            title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: const Text(
+              "Payment Details",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
             trailing: Container(
               width: 30,
               height: 30,
@@ -180,10 +226,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: Colors.grey.withOpacity(0.1),
               ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
             ),
           ),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -192,9 +241,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.info_sharp, color: altreTurquesa,),
+              child: const Icon(
+                Icons.info_sharp,
+                color: altreTurquesa,
+              ),
             ),
-            title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: const Text(
+              "Information",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
             trailing: Container(
               width: 30,
               height: 30,
@@ -202,10 +261,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: Colors.grey.withOpacity(0.1),
               ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
             ),
           ),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -214,9 +276,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.chat, color: altreTurquesa,),
+              child: const Icon(
+                Icons.chat,
+                color: altreTurquesa,
+              ),
             ),
-            title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: const Text(
+              "Chat",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
             trailing: Container(
               width: 30,
               height: 30,
@@ -224,16 +296,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: Colors.grey.withOpacity(0.1),
               ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
             ),
             onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const ChatsListScreen()),
-            );
-          },
-        ),
-          const SizedBox(height: 10,),
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ChatsListScreen()),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -251,22 +326,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 },
-                child: const Icon(Icons.logout, color: altreTurquesa,),
+                child: const Icon(
+                  Icons.logout,
+                  color: altreTurquesa,
+                ),
               ),
             ),
-            trailing: const Icon(Icons.arrow_right, color: Colors.grey,),
-            //child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            trailing: const Icon(
+              Icons.arrow_right,
+              color: Colors.grey,
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+              );
+            },
           ),
-          onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const WelcomeScreen()),
-                );
-              },
-        ),
-      ],
-    ),
-  );
-}
-
+        ],
+      ),
+    );
+  }
 }
