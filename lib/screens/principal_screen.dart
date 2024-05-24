@@ -81,6 +81,7 @@ class HomePage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const SizedBox(height: 40),
               _buildOptionCard(
                 context,
                 title: "Trobar rutes",
@@ -94,6 +95,7 @@ class HomePage extends StatelessWidget {
                 image: bikes,
                 destination: const BikeMainPage(),
               ),
+              const SizedBox(height: 20),
             ],
           ),
         ),

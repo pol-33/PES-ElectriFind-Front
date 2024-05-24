@@ -48,10 +48,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               User user = snapshot.data!;
               return buildUserInfo(user);
             } else {
-              return const Center(
-                child: Text(
-                  'No user logged in',
-                  style: TextStyle(color: Colors.white70),
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Text(
+                      'No user logged in',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    ElevatedButton(
+                      child: const Text('Go to Welcome Screen', style: TextStyle(color: Colors.blue)),
+                      onPressed: () {
+                        AuthenticationService().logoutUser();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               );
             }
@@ -317,6 +332,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: Colors.grey,
             ),
             onTap: () {
+              //_googleSignOut();
+              AuthenticationService().logoutUser();
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const WelcomeScreen()),
