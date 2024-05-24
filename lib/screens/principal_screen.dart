@@ -132,8 +132,8 @@ class HomePage extends StatelessWidget {
               borderRadius: BorderRadius.circular(28),
               child: Image.asset(
                 image,
-                height: 275,
-                width: 350,
+                height: 250,
+                width: 340,
                 fit: BoxFit.cover,
               ),
             ),
