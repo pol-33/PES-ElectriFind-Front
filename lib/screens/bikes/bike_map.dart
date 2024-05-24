@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:math';
 
 import 'package:electrifind/components/bikes/bike_stations_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/models/air_station.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
 import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/third_party_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -31,6 +34,7 @@ class BikeMapPage extends StatefulWidget {
 class BikeMapPageState extends State<BikeMapPage> {
   String _mapStyleString = '';
   List<BikeStation> _bikeStations = [];
+  List<AirStation> _airStations = [];
   Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<BikeStation> _favouriteBikeStations = [];
@@ -107,6 +111,35 @@ class BikeMapPageState extends State<BikeMapPage> {
             onTap: () {
               _showBikeStationComponent(context, bikeStations[i]);
             },
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> _createMarkersAir(List<AirStation> airStations) async {
+
+    // Create a MarkerGenerator
+    final markerGenerator = MarkerGenerator(90);
+
+    // Generate the BitmapDescriptor for the marker icon
+    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.cloud,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      const Color.fromARGB(255, 255, 0, 0),  // Replace with your circle color
+      const Color.fromARGB(255, 0, 147, 20),  // Replace with your background color
+    );
+      
+    setState(() {     
+
+      for (var i = 0; i < airStations.length; i++) {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(airStations[i].latitud.toString() + airStations[i].longitud.toString()),
+            position: LatLng(airStations[i].latitud, airStations[i].longitud),
+            icon: icon,
+            onTap: () {
+              }
           ),
         );
       }
@@ -194,7 +227,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
-  void _showSearchScreen(locationData) async {
+  void _showSearchScreen(locationData){
 
     if (locationData != null) {
       destination = locationData['name'];
@@ -210,7 +243,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         CameraUpdate.newCameraPosition(cameraPosition),
       );
 
-      setState(() async{
+      setState((){
         _markers.add(
           Marker(
             markerId: MarkerId(destination),
@@ -220,6 +253,41 @@ class BikeMapPageState extends State<BikeMapPage> {
         );
       });
     }
+  }
+
+  double haversine(double lat1, double lon1, double lat2, double lon2) {
+    double R = 6371; // Radio de la Tierra en kilómetros
+    double dLat = _toRadians(lat2 - lat1);
+    double dLon = _toRadians(lon2 - lon1);
+    double a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_toRadians(lat1)) * cos(_toRadians(lat2)) * sin(dLon / 2) * sin(dLon / 2);
+    double c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return R * c;
+  }
+
+  // Función para convertir grados a radianes
+  double _toRadians(double degrees) {
+    return degrees * pi / 180;
+  }
+
+  int calculateContamination(double lat, double lng){
+    // Calcular distancias y pesos
+    List<double> distancias = _airStations.map((estacion) =>
+        haversine(lat, lng, estacion.latitud, estacion.longitud)).toList();
+    List<double> pesos = distancias.map((distancia) => 1 / distancia).toList();
+
+    // Calcular el ICA ponderado
+    double icaPunto = 0;
+    double sumaPesos = 0;
+
+    for (int i = 0; i < _airStations.length; i++) {
+      icaPunto += _airStations[i].ica * pesos[i];
+      sumaPesos += pesos[i];
+    }
+
+    icaPunto /= sumaPesos;
+    
+    return icaPunto.toInt();
   }
 
   void showRouteScreen(BuildContext context) async {
@@ -240,6 +308,24 @@ class BikeMapPageState extends State<BikeMapPage> {
           destinationSelected = false;
            _processRoutesData(routeData);
         });
+        int contaminacio = calculateContamination(destiRuta['lat'], destiRuta['lng']);
+        if(contaminacio < 50){
+        }
+        else if(contaminacio < 100){
+          setState((){
+            mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
+          });
+        }
+        else if(contaminacio < 150){
+          setState((){
+            mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
+          });
+        }
+        else{
+          setState((){
+            mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
+          });
+        }
     }
   }
 
@@ -452,6 +538,13 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
+  _fetchAirPoints() async {
+    List<AirStation> airStations = await ThirdPartyService().get();
+    setState(() {
+      _airStations = airStations;
+    });
+  }
+
   void mostrarPopup(BuildContext context, String mensaje) {
     showDialog(
       context: context,
@@ -491,6 +584,8 @@ class BikeMapPageState extends State<BikeMapPage> {
               if (!routeCreated) {
                 _createMarkers(_bikeStations);
               }
+              await _fetchAirPoints();
+              _createMarkersAir(_airStations);
             },
             myLocationEnabled: true,
             markers: _markers,
@@ -555,7 +650,6 @@ class BikeMapPageState extends State<BikeMapPage> {
                       final Map<String, dynamic> locationData = jsonDecode(response.body);
                       _showSearchScreen(locationData);
                       destinoController.text = '';
-
                     } else {
                       if (mounted) {
                         setState(() {
