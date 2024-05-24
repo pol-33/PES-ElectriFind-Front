@@ -62,42 +62,39 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _onTileTapped(int row, int col) async {
+
     int? newValue = await _showNumberPickerDialog(row, col);
+
     setState(() {
       if (newValue == board[row][col]) {
         board[row][col] = null;
       } else {
         board[row][col] = newValue;
       }
-      _validateBoard();
-      if (_isBoardComplete()) {
-        print('Board is complete!');
+      if (_validateAndCheckCompletion()) {
         _confettiController.play();
       }
     });
   }
 
-  bool _isBoardComplete() {
-    for (int i = 0; i < gridSize; i++) {
-      for (int j = 0; j < gridSize; j++) {
-        if (board[i][j] != solvedBoard[i][j]) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
+  bool _validateAndCheckCompletion() {
+    bool isComplete = true;
 
-  void _validateBoard() {
     for (int i = 0; i < gridSize; i++) {
       for (int j = 0; j < gridSize; j++) {
         if (board[i][j] != null) {
           errors[i][j] = board[i][j] != solvedBoard[i][j];
+          if (errors[i][j]) {
+            isComplete = false;
+          }
         } else {
           errors[i][j] = false;
+          isComplete = false;
         }
       }
     }
+
+    return isComplete;
   }
 
   Future<int?> _showNumberPickerDialog(int row, int col) {
@@ -122,6 +119,24 @@ class _GameScreenState extends State<GameScreen> {
       left: col % 3 == 0 ? thick : thin,
       right: (col + 1) % 3 == 0 ? thick : thin,
       bottom: (row + 1) % 3 == 0 ? thick : thin,
+    );
+  }
+
+  Widget _buildConfettiWidget({required Alignment alignment}) {
+    return Align(
+      alignment: alignment,
+      child: ConfettiWidget(
+        confettiController: _confettiController,
+        blastDirectionality: BlastDirectionality.explosive,
+        shouldLoop: false,
+        colors: const [
+          Colors.green,
+          Colors.blue,
+          Colors.pink,
+          Colors.orange,
+          Colors.purple
+        ], 
+      ),
     );
   }
 
@@ -175,40 +190,8 @@ class _GameScreenState extends State<GameScreen> {
               ],
             ),
           ),
-          Positioned(
-            left: 0,
-            top: MediaQuery.of(context).size.height / 2, // Altura centrada en la pantalla
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                Colors.green,
-                Colors.blue,
-                Colors.pink,
-                Colors.orange,
-                Colors.purple
-              ], 
-            ),
-          ),
-
-          Positioned(
-            right: 0,
-            top: MediaQuery.of(context).size.height / 2, // Altura centrada en la pantalla
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                Colors.green,
-                Colors.blue,
-                Colors.pink,
-                Colors.orange,
-                Colors.purple
-              ], 
-            ),
-          ),
-
+          _buildConfettiWidget(alignment: Alignment.centerLeft),
+          _buildConfettiWidget(alignment: Alignment.centerRight),
         ],
       ),
     );
