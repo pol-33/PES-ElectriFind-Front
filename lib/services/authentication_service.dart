@@ -48,15 +48,15 @@ class AuthenticationService extends BaseService {
     }
   }
 
-  Future<bool> logoutUser() async{
-    Response response = await super.post('/users/logout/', {});
+  Future<bool> logoutUser() async {
+    //Response response = await super.post('/users/logout/', {});
     
-    if (response.statusCode == 200) {
-      SessionService.deleteTokens();
+    SessionService.deleteTokens();
+    //if (response.statusCode == 200) {
       return true;
-    } else {
+    /*} else {
       throw Exception('Logout Error');
-    }
+    }*/
   }
   
   Future<bool> changePassword(
@@ -117,6 +117,10 @@ class AuthenticationService extends BaseService {
     if (response.statusCode == 200) {
       var jsonBody = jsonDecode(response.body);
       String newToken = jsonBody['access'];
+
+      if (newToken == null) {
+        return false;
+      }
       SessionService.setTokens(newToken, refreshToken);
       return true;
     } else {
