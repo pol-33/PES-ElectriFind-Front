@@ -208,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             title: const Text(
-              "Payment Details",
+              "Payment details",
               style: TextStyle(
                 fontWeight: FontWeight.normal,
                 color: Colors.white,
@@ -227,6 +227,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.grey,
               ),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PaymentDetailsScreen()),
+              );
+            },
           ),
           const SizedBox(height: 10),
           ListTile(
@@ -238,12 +244,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa.withOpacity(0.1),
               ),
               child: const Icon(
-                Icons.info_sharp,
+                Icons.history,
                 color: altreTurquesa,
               ),
             ),
             title: const Text(
-              "Information",
+              "Payments history",
               style: TextStyle(
                 fontWeight: FontWeight.normal,
                 color: Colors.white,
@@ -262,6 +268,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.grey,
               ),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PaymentsHistoryScreen()),
+              );
+            },
           ),
           const SizedBox(height: 10),
           ListTile(
