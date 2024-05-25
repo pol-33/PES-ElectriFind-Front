@@ -1,5 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
+import 'package:electrifind/screens/payment_details_screen.dart';
+import 'package:electrifind/screens/payments_history_screen.dart';
 import 'package:electrifind/screens/login_screen.dart';
 import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
