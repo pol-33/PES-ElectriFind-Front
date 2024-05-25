@@ -56,7 +56,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // can call the REST API.
       if (isAuthorized) {
         //unawaited(_handleGetContact(account!));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+        
+        if (await _googleLogin(_googleSignIn)){
+          Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+        }
+
       }
     });
 
@@ -68,7 +72,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _googleSignIn.signInSilently();
   }
 
-  _handleRegister() async {
+  Future<void> _handleRegister() async {
     if (_passwordController != _repeatpasswordController) {
 
     }
@@ -119,6 +123,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     }
   }
+  Future<void> _googleRegister(GoogleSignIn googleSignIn) async {
+      String email = googleSignIn.currentUser!.email;
+      String name = googleSignIn.currentUser!.displayName!;
+      String password = googleSignIn.currentUser!.email;
+      await _authenticationService.registerUser(name, email , password);
+  }
+  Future<bool> _googleLogin(GoogleSignIn googleSignIn) async{
+      String email = googleSignIn.currentUser!.email;
+      String password = googleSignIn.currentUser!.email;
+
+      bool logged = await _authenticationService.loginUser(email, password);    
+      return logged;
+  }
+  Future<void> _handleSignIn() async {
+    try {
+       _googleSignIn.signOut();
+       _googleSignIn.signIn();
+
+       _googleRegister(_googleSignIn);
+       _googleLogin(_googleSignIn);
+
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('An error occurred while signing in: $error'),
+          ),
+        );
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +230,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: (){
+                  onPressed: () async {
                     if (_repeatpasswordController.text != _passwordController.text) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -212,7 +248,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       );
                     }
                     else {
-                      _handleRegister();
+                      await _handleRegister();
                     }
                   }, 
                   style: OutlinedButton.styleFrom(
@@ -257,19 +293,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _handleSignIn() async {
-    try {
-      await _googleSignIn.signIn();
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('An error occurred while signing in: $error'),
-          ),
-        );
-      }
-    }
   }
 }

@@ -1,18 +1,15 @@
-
 import 'dart:convert';
-
+import 'dart:io';
 import 'package:flutter/foundation.dart';
-
+import 'package:http/http.dart' as http;
+import 'package:path/path.dart';
 import 'base_service.dart';
-
 import '../models/cars/charging_point.dart';
 import '../models/cars/rating.dart';
 
 class ChargingPointService extends BaseService {
-
   Future<ChargingPoint> getChargingPoint(id) async {
     final response = await super.get('/charging_points/info/$id');
-    
     if (response.statusCode == 200) {
       final response2 = utf8.decode(response.bodyBytes);
       final responseBody = jsonDecode(response2);
@@ -76,32 +73,41 @@ class ChargingPointService extends BaseService {
     }
   }
 
-
-    Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
-
-      Map<String, String> body = {
+  Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
+    try {
+      final String endpoint = '/charging_points/evaluation/${evaluation.chargingPointId}/';
+      final Map<String, String> fields = {
         'charging_point_id': evaluation.chargingPointId.toString(),
         'rating': evaluation.rating.toString(),
         'comment': evaluation.comment ?? '',
-        'picture_path': evaluation.picturePath ?? '',
-        'username': evaluation.username
+        'username': evaluation.username,
       };
-      final response = await super.post(
-        '/charging_points/evaluation/${evaluation.chargingPointId}/',
-        body
-      );
 
+      if (evaluation.picture != null) {
+        File imageFile = File(evaluation.picture!);
+        http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
 
-    if (response.statusCode == 201) {
-
-    } else {
-      throw Exception('Error posting charging point evaluation: ${response.statusCode}');
+        if (response.statusCode == 201) {
+          print('Successfully uploaded');
+        } else if (response.statusCode == 400){
+          throw Exception('Ja heu valorat aquest carregador');
+        }
+        else {
+          print('Failed to upload: ${response.statusCode}');
+          throw Exception('Failed to upload');
+        }
+      } 
+    } catch (e) {
+      if (e == 'Ja heu valorat aquest carregador') {
+        throw Exception('Ja heu valorat aquest carregador');
+      }
+      else {
+        throw Exception(e);
+      }
     }
-  } 
-
+  }
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
-    
     if (response.statusCode == 200) {
       final jsonResponse = jsonDecode(response.body);
       final averageRating = jsonResponse['average_rating'];
@@ -113,25 +119,33 @@ class ChargingPointService extends BaseService {
     } else {
       throw Exception('Error fetching average rating: ${response.statusCode}');
     }
+  }
+
+  Future<List<ChargingPointEvaluation>> getChargingPointEvaluations(int chargingPointId) async {
+  final response = await super.get('/charging_points/evaluations/$chargingPointId');
+  if (response.statusCode == 200) {
+    final List<dynamic> jsonResponse = jsonDecode(response.body);
+    List<ChargingPointEvaluation> evaluations = jsonResponse.map((json) {
+      ChargingPointEvaluation evaluation = ChargingPointEvaluation.fromJson(json);
+      // Adjust the image URL
+      if (evaluation.picture != null && evaluation.picture!.isNotEmpty) {
+        if (evaluation.picture!.startsWith('/')) {
+          evaluation.picture = 'http://10.0.2.2:8080${evaluation.picture}';
+        } else if (!evaluation.picture!.startsWith('http')) {
+          evaluation.picture = 'http://10.0.2.2:8080/${evaluation.picture}';
+        }
+      }
+      return evaluation;
+    }).toList();
+    return evaluations;
+  } else {
+    throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
+  }
 }
 
 
-  Future<List<ChargingPointEvaluation>> getChargingPointEvaluations(int chargingPointId) async {
-    final response = await super.get('/charging_points/evaluations/$chargingPointId');
-    
-    if (response.statusCode == 200) {
-      final List<dynamic> jsonResponse = jsonDecode(response.body);
-      List<ChargingPointEvaluation> evaluations = jsonResponse.map((json) => ChargingPointEvaluation.fromJson(json)).toList();
-      return evaluations;
-    } else {
-      throw Exception('Error fetching charging point evaluations: ${response.statusCode}');
-    }
-
-  }  
-
   Future<String?> getUserName(int chargingPointId) async {
     final response = await super.get('/charging_points/user_name/$chargingPointId');
-    
     if (response.statusCode == 200) {
       final jsonResponse = jsonDecode(response.body);
       return jsonResponse['user_name'];
@@ -141,20 +155,17 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> deleteChargingPointEvaluation(int chargingPointId, int evaluationId) async {
-  final response = await super.delete('/charging_points/evaluation/delete/$chargingPointId/$evaluationId');
-  if (response.statusCode == 204) {
-    debugPrint('Evaluation deleted successfully');
-  } else if (response.statusCode == 403) {
-    debugPrint('User does not have permission to delete this evaluation');
-  } else if (response.statusCode == 404) {
-    debugPrint('Evaluation not found');
-  } else {
-    debugPrint('Error: ${response.statusCode}');
+    final response = await super.delete('/charging_points/evaluation/delete/$chargingPointId/$evaluationId');
+    if (response.statusCode == 204) {
+      debugPrint('Evaluation deleted successfully');
+    } else if (response.statusCode == 403) {
+      debugPrint('User does not have permission to delete this evaluation');
+    } else if (response.statusCode == 404) {
+      debugPrint('Evaluation not found');
+    } else {
+      debugPrint('Error: ${response.statusCode}');
+    }
   }
-}
-
-
- 
 
   Future<List<String>> getChargerTypes() async {
     final response = await super.get('/charging_points/types/');
@@ -169,5 +180,34 @@ class ChargingPointService extends BaseService {
     }
   }
 
+  Future<void> reportChargingPoint(int chargingPointId, String issueDescription) async {
+  Map<String, String> body = {
+    'charging_point_id': chargingPointId.toString(),
+    'comment': issueDescription, // changed 'description' to 'comment'
+  };
+  try {
+    final response = await super.post('/charging_points/report/$chargingPointId', body);
+    if (response.statusCode != 201) {
+      throw Exception('Error reporting charging point: ${response.statusCode}');
+    }
+  } catch (error) {
+    throw Exception('Failed to report charging point: $error');
+  }
 }
 
+  Future<bool> isPointReported(int chargingPointId) async {
+    try {
+      final response = await super.get('/charging_points/check_reported/$chargingPointId/');
+      if (response.statusCode == 200) {
+        final response2 = utf8.decode(response.bodyBytes);
+        final responseBody = jsonDecode(response2);
+        bool isReported = responseBody['reported'];
+        return isReported;
+      } else {
+        throw Exception('Error checking report status: ${response.statusCode}');
+      }
+    } catch (error) {
+      throw Exception('Failed to check report status: $error');
+    }
+  }
+}

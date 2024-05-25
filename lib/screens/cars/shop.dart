@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
+import 'package:electrifind/services/user_service.dart';  
+import 'package:electrifind/models/user.dart';
 
 class BotigaScreen extends StatefulWidget {
   const BotigaScreen({super.key, Key? screenKey});
@@ -9,9 +11,9 @@ class BotigaScreen extends StatefulWidget {
 }
 
 class _BotigaScreenState extends State<BotigaScreen> {
-  int userPoints = 100; // por ahora num fijo, luego vendrá de los que tenga el usuario en su perfil
-
+  
   late Future<List<Map<String, dynamic>>> carsFuture; 
+  int userPoints = 0;
 
   Map<String, Color> colorMap = {
     'rojo': Colors.red,
@@ -29,11 +31,19 @@ class _BotigaScreenState extends State<BotigaScreen> {
   void initState() {
     super.initState();
     _fetchShopCars();
+    _fetchUserInfo();
   }
 
   void _fetchShopCars() {
     setState(() {
       carsFuture =  ShopService().getShopCars();
+    });
+  }
+
+  void _fetchUserInfo() async {
+    User user = await UserService().getUserInfo();
+    setState(() {
+      userPoints = user.punts;
     });
   }
 
@@ -136,10 +146,10 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                       int carId = cars[index]['id'];
                                       
                                       if (userPoints >= carPrice) { 
-                                        ShopService().purchaseCar(carId).then((_) {
+                                        ShopService().purchaseCar(carId).then((remainingPoints) {
                                             _fetchShopCars();
                                             setState(() {
-                                                userPoints -= carPrice; 
+                                                userPoints = remainingPoints; 
                                             });
                                             showDialog(
                                                 context: context,
