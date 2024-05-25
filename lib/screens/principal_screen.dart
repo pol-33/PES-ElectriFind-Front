@@ -105,32 +105,34 @@ class HomePage extends StatelessWidget {
           Align(
             alignment: Alignment.bottomLeft,
             child: Padding(
-              padding: EdgeInsets.only(left: 30),
+              padding: const EdgeInsets.only(left: 30),
               child: FloatingActionButton(
+                heroTag: 'playButton',
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => GameScreen()),
+                    MaterialPageRoute(builder: (context) => const GameScreen()),
                   );
                 },
-                backgroundColor: Color.fromARGB(255, 218, 118, 255),
+                backgroundColor: const Color.fromARGB(255, 218, 118, 255),
                 child: const Text('PLAY'),
               ),
             ),
           ),
           Align(
             alignment: Alignment.bottomRight,
-              child: FloatingActionButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const ChatsListScreen()),
-                  );
-                },
-                backgroundColor: Color.fromARGB(255, 149, 245, 153),
-                child: const Icon(Icons.chat),
-              ),
+            child: FloatingActionButton(
+              heroTag: 'chatButton',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ChatsListScreen()),
+                );
+              },
+              backgroundColor: const Color.fromARGB(255, 149, 245, 153),
+              child: const Icon(Icons.chat),
             ),
+          ),
         ],
       ),
     );

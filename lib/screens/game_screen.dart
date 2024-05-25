@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 
 import 'package:electrifind/services/game_service.dart';  
+import 'package:electrifind/constants/colors.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -19,11 +20,8 @@ class _GameScreenState extends State<GameScreen> {
   final ConfettiController _confettiController = ConfettiController(duration: const Duration(seconds: 5));
 
 
-  // A sample Sudoku puzzle (0 represents empty cells)
-  List<List<int>> puzzle = [];
-
-  // Solved Sudoku board for validation
-  List<List<int>> solution = [];
+  List<List<int>> puzzle = List.generate(9, (_) => List.filled(9, 0));
+  List<List<int>> solution = List.generate(9, (_) => List.filled(9, 0));
 
   @override
   void initState() {
@@ -39,7 +37,9 @@ class _GameScreenState extends State<GameScreen> {
 
     setState(() {
       puzzle = puzzleData.map((row) => row.map((cell) => cell as int).toList()).toList();
+
       solution = solutionData.map((row) => row.map((cell) => cell as int).toList()).toList();
+
       _initializeBoard();
     });
   }
@@ -171,7 +171,7 @@ class _GameScreenState extends State<GameScreen> {
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: puzzle[i][j] == 0 ? Colors.black : Colors.blue,
+                                  color: puzzle[i][j] == 0 ? Colors.black : altreTurquesa,
                                 ),
                               ),
                             ),
@@ -179,15 +179,43 @@ class _GameScreenState extends State<GameScreen> {
                         ),
                     ],
                   ),
-              ],
+
+                  const SizedBox(height: 30), 
+
+                  ElevatedButton(
+                    style: ButtonStyle(
+                      backgroundColor: MaterialStateProperty.all<Color>(altreTurquesa),
+                      padding: MaterialStateProperty.all<EdgeInsets>(
+                        EdgeInsets.symmetric(horizontal: 70, vertical: 10),
+                      ),
+                    ),
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return const AlertDialog(
+                            title: Text('HOLA'),
+                          );
+                        },
+                      );
+                    },
+                    child: const Text(
+                      'Generar nuevo!',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          _buildConfettiWidget(alignment: Alignment.centerLeft),
-          _buildConfettiWidget(alignment: Alignment.centerRight),
-        ],
-      ),
-    );
-  }
+            _buildConfettiWidget(alignment: Alignment.centerLeft),
+            _buildConfettiWidget(alignment: Alignment.centerRight),
+          ],
+        ),
+      );
+    }
 }
 
 class NumberPickerDialog extends StatefulWidget {
@@ -236,7 +264,7 @@ class _NumberPickerDialogState extends State<NumberPickerDialog> {
               child: Container(
                 margin: const EdgeInsets.all(4.0),
                 decoration: BoxDecoration(
-                  color: selectedNumber == number ? Colors.blue : Colors.grey[800],
+                  color: selectedNumber == number ? altreTurquesa : Colors.grey[800],
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Colors.black),
                 ),
