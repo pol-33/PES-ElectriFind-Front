@@ -9,7 +9,7 @@ class BaseService {
   final String _baseUrl = 'http://10.0.2.2:8080/api';
   // final String _baseUrl = 'http://nattech.fib.upc.edu:40440/api';
 
-  Future<http.Response> post(String endpoint, Map<String, dynamic> body) async {
+  Future<http.Response> post(String endpoint, Map<String, dynamic> body, {required Map headers}) async {
     try {
       return await _retryOn401(() async {
         String uri = _baseUrl + endpoint;
