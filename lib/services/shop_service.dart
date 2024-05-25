@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:electrifind/services/base_service.dart';
 
 class ShopService extends BaseService {
+  
   Future<List<Map<String, dynamic>>> getShopCars() async {
     final response = await super.get('/shop/cars_shop/');
     if (response.statusCode == 200) {

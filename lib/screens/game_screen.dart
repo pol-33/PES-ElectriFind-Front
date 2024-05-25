@@ -1,7 +1,7 @@
-// ignore_for_file: library_private_types_in_public_api
-
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
+
+import 'package:electrifind/services/game_service.dart';  
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -20,42 +20,35 @@ class _GameScreenState extends State<GameScreen> {
 
 
   // A sample Sudoku puzzle (0 represents empty cells)
-  final List<List<int>> initialBoard = [
-    [5, 3, 0, 0, 7, 0, 0, 0, 0],
-    [6, 0, 0, 1, 9, 5, 0, 0, 0],
-    [0, 9, 8, 0, 0, 0, 0, 6, 0],
-    [8, 0, 0, 0, 6, 0, 0, 0, 3],
-    [4, 0, 0, 8, 0, 3, 0, 0, 1],
-    [7, 0, 0, 0, 2, 0, 0, 0, 6],
-    [0, 6, 0, 0, 0, 0, 2, 8, 0],
-    [0, 0, 0, 4, 1, 9, 0, 0, 5],
-    [0, 0, 0, 0, 8, 0, 0, 7, 9],
-  ];
+  List<List<int>> puzzle = [];
 
   // Solved Sudoku board for validation
-  final List<List<int>> solvedBoard = [
-    [5, 3, 4, 6, 7, 8, 9, 1, 2],
-    [6, 7, 2, 1, 9, 5, 3, 4, 8],
-    [1, 9, 8, 3, 4, 2, 5, 6, 7],
-    [8, 5, 9, 7, 6, 1, 4, 2, 3],
-    [4, 2, 6, 8, 5, 3, 7, 9, 1],
-    [7, 1, 3, 9, 2, 4, 8, 5, 6],
-    [9, 6, 1, 5, 3, 7, 2, 8, 4],
-    [2, 8, 7, 4, 1, 9, 6, 3, 5],
-    [3, 4, 5, 2, 8, 6, 1, 7, 9],
-  ];
+  List<List<int>> solution = [];
 
   @override
   void initState() {
     super.initState();
-    _initializeBoard();
+    _fetchSudoku();
+  }
+
+  Future<void> _fetchSudoku() async {
+
+    final Map<String, dynamic> data = await GameService().getNewSudoku();
+    final List<List<dynamic>> puzzleData = List<List<dynamic>>.from(data['puzzle']);
+    final List<List<dynamic>> solutionData = List<List<dynamic>>.from(data['solution']);
+
+    setState(() {
+      puzzle = puzzleData.map((row) => row.map((cell) => cell as int).toList()).toList();
+      solution = solutionData.map((row) => row.map((cell) => cell as int).toList()).toList();
+      _initializeBoard();
+    });
   }
 
   void _initializeBoard() {
     for (int i = 0; i < gridSize; i++) {
       for (int j = 0; j < gridSize; j++) {
-        if (initialBoard[i][j] != 0) {
-          board[i][j] = initialBoard[i][j];
+        if (puzzle[i][j] != 0) {
+          board[i][j] = puzzle[i][j];
         }
       }
     }
@@ -83,7 +76,7 @@ class _GameScreenState extends State<GameScreen> {
     for (int i = 0; i < gridSize; i++) {
       for (int j = 0; j < gridSize; j++) {
         if (board[i][j] != null) {
-          errors[i][j] = board[i][j] != solvedBoard[i][j];
+          errors[i][j] = board[i][j] != solution[i][j];
           if (errors[i][j]) {
             isComplete = false;
           }
@@ -93,7 +86,6 @@ class _GameScreenState extends State<GameScreen> {
         }
       }
     }
-
     return isComplete;
   }
 
@@ -159,7 +151,7 @@ class _GameScreenState extends State<GameScreen> {
                       for (int j = 0; j < gridSize; j++)
                         GestureDetector(
                           onTap: () {
-                            if (initialBoard[i][j] == 0) {
+                            if (puzzle[i][j] == 0) {
                               _onTileTapped(i, j);
                             }
                           },
@@ -170,7 +162,7 @@ class _GameScreenState extends State<GameScreen> {
                             decoration: BoxDecoration(
                               color: errors[i][j]
                                   ? Colors.red
-                                  : (initialBoard[i][j] == 0 ? Colors.white : Colors.grey[300]),
+                                  : (puzzle[i][j] == 0 ? Colors.white : Colors.grey[300]),
                               border: _getBorder(i, j),
                             ),
                             child: Center(
@@ -179,7 +171,7 @@ class _GameScreenState extends State<GameScreen> {
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: initialBoard[i][j] == 0 ? Colors.black : Colors.blue,
+                                  color: puzzle[i][j] == 0 ? Colors.black : Colors.blue,
                                 ),
                               ),
                             ),
