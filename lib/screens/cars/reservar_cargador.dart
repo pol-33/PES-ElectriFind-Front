@@ -24,24 +24,30 @@ class ReservarScreenState extends State<ReservarScreen> {
   DateTime today = DateTime.now();
   DateTime? _selectedDay;
 
-  void _showReserveDialog(BuildContext context) {
+  void _showReserveDialog(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Reservar'),
-          content: Text('¿Deseas reservar?'),
+          content: Text('Desitjes reservar aquest carregador?'),
           actions: <Widget>[
             TextButton(
-              child: Text('Cancelar'),
+              child: Text('Cancel.lar'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
               child: Text('Reservar'),
-              onPressed: () {
+              onPressed: () async {
                 // Acción a realizar cuando se pulsa el botón "Reservar"
+                /*try {
+                  await ChargingPointService.postChargingPointReservation(focusedDay, startTime, endTime, chargerId);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Reserva realizada con éxito')));
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error realizando la reserva: $e')));
+                }*/
                 Navigator.of(context).pop();
               },
             ),
@@ -123,7 +129,7 @@ class ReservarScreenState extends State<ReservarScreen> {
 
                                 return ElevatedButton(
                                   onPressed: () {
-                                    _showReserveDialog(context);
+                                    _showReserveDialog(context, focusedDay, startTime, endTime, widget.chargerId);
                                   },
                                   style: ElevatedButton.styleFrom(
                                     foregroundColor: Colors.white, 
