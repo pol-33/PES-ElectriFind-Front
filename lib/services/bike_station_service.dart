@@ -60,14 +60,14 @@ class BikeStationService extends BaseService {
   }
 
   Future<void> saveFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_save/', {'bikeStation_id': id.toString()});
+    final response = await super.post('/bike_stations/fav_save/', {'bikeStation_id': id.toString()}, headers: {});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_delete/', {'bikeStation_id': id.toString()});
+    final response = await super.post('/bike_stations/fav_delete/', {'bikeStation_id': id.toString()}, headers: {});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }

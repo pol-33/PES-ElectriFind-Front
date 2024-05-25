@@ -65,7 +65,7 @@ class CarService extends BaseService {
       'car_name': carName,
       'car_description': carDescription
     };
-    final response = await super.post('/cars/saved-cars/save/', body);
+    final response = await super.post('/cars/saved-cars/save/', body, headers: {});
     if (response.statusCode == 201) {
       Map<String, dynamic> responseBody = jsonDecode(response.body);
       return SavedCar.fromJson(responseBody);

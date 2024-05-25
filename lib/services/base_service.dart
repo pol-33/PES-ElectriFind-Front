@@ -6,7 +6,7 @@ class BaseService {
   final String _baseUrl = 'http://10.0.2.2:8080/api';
   //final String _baseUrl = 'http://nattech.fib.upc.edu:40440/api';
 
-  Future<http.Response> post(String endpoint, Map<String, String> body) async {
+  Future<http.Response> post(String endpoint, Map<String, String> body, {required Map<String, String> headers}) async {
     try {
       String uri = _baseUrl + endpoint;
       String token = await SessionService.getAuthToken();

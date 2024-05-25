@@ -1,7 +1,9 @@
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/models/cars/reservation.dart';
+import 'package:electrifind/services/charging_point_service.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:intl/intl.dart';
 
 class ReservarScreen extends StatefulWidget {
   final int chargerId;
@@ -18,14 +20,137 @@ class ReservarScreen extends StatefulWidget {
 }
 
 class ReservarScreenState extends State<ReservarScreen> {
-  CalendarFormat _calendarFormat = CalendarFormat.month;
+  final CalendarFormat _calendarFormat = CalendarFormat.month;
   DateTime today = DateTime.now();
   DateTime? _selectedDay;
+
+  void _showReserveDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Reservar'),
+          content: Text('¿Deseas reservar?'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancelar'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: Text('Reservar'),
+              onPressed: () {
+                // Acción a realizar cuando se pulsa el botón "Reservar"
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   void _onDaySelected(DateTime day, DateTime focusedDay){
     setState(() {
       today = day;
     });
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return DraggableScrollableSheet(
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              color: const Color.fromARGB(255, 35, 35, 35),
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: Container(
+                  width: MediaQuery.of(context).size.width,
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Horari:  ${focusedDay.toLocal()}'.split(' ')[0],
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Dia seleccionat: ${DateFormat('yyyy-MM-dd').format(focusedDay.toLocal())}',
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                      const SizedBox(height: 16),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 2,
+                        ),
+                        itemCount: 48,
+                        itemBuilder: (context, index) {
+                          // Calculate start and end time for the 30-minute interval
+                          int startHour = index ~/ 2;
+                          int startMinute = (index % 2) * 30;
+                          int endHour = startMinute == 30 ? startHour + 1 : startHour;
+                          int endMinute = startMinute == 30 ? 0 : 30;
+
+                          // Format time in HH:mm format
+                          String startTime = '${startHour.toString().padLeft(2, '0')}:${startMinute.toString().padLeft(2, '0')}';
+                          String endTime = '${endHour.toString().padLeft(2, '0')}:${endMinute.toString().padLeft(2, '0')}';
+
+                          return FutureBuilder<bool>(
+                            future: ChargingPointService().reservat(
+                              widget.chargerId,
+                              DateFormat('yyyy-MM-dd').format(focusedDay!),
+                              startTime,
+                              endTime,
+                            ),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
+                                return CircularProgressIndicator(); // Show a loading indicator while waiting for the response
+                              } else if (snapshot.hasError) {
+                                return Text('Error: ${snapshot.error}');
+                              } else {
+                                bool isAvailable = snapshot.data ?? true; // Default to true if no data is available
+
+                                return ElevatedButton(
+                                  onPressed: () {
+                                    _showReserveDialog(context);
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white, 
+                                    backgroundColor: isAvailable ? Colors.teal : Colors.red, // Button color
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8.0), // Rounded corners
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$startTime  $endTime',
+                                    style: const TextStyle(fontSize: 14),
+                                  ),
+                                );
+                              }
+                            },
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -42,6 +167,16 @@ class ReservarScreenState extends State<ReservarScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 20),
+                Positioned(
+                  left: 20,
+                  top: 20, // Ajusta la posición vertical si es necesario
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
                 const Center(
                   child: Text(
                     "Reservar carregador:",
@@ -53,7 +188,8 @@ class ReservarScreenState extends State<ReservarScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                const SizedBox(height: 20),
+                
+                const SizedBox(height: 25),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -79,7 +215,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Color.fromARGB(255, 247, 223, 223),
-                            fontSize: 15,
+                            fontSize: 12,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -87,7 +223,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 30),
                 TableCalendar(
                   headerStyle: const HeaderStyle(formatButtonVisible: false, titleCentered: true),
                   selectedDayPredicate: (day) => isSameDay(day, today),
