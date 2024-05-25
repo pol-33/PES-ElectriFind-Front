@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class BikeStation {
   final int stationId;
   final double latitud;
@@ -7,6 +9,9 @@ class BikeStation {
   final String postalCode;
   final int capacity;
   final int stars;
+  final int mechanicalAvailability;
+  final int electricalAvailability;
+  final int docksAvailable;
 
   BikeStation({
     required this.stationId,
@@ -17,6 +22,9 @@ class BikeStation {
     required this.postalCode,
     required this.capacity,
     required this.stars,
+    required this.mechanicalAvailability,
+    required this.electricalAvailability,
+    required this.docksAvailable,
   });
 
   static BikeStation fromJson(dynamic json) {
@@ -27,7 +35,11 @@ class BikeStation {
     String address = json['adreca'] ?? '';
     String postalCode = json['codi_postal'] is String ? json['codi_postal'] : json['codi_postal'].toString();
     int capacity = json['capacitat'] is int ? json['capacitat'] : 0;
-    
+    //int totalAvailability = json['num_bikes_available'] is int ? json['num_bikes_available'] : 0;
+    int mechanicalAvailability = json['num_bikes_available_mechanical'] is int ? json['num_bikes_available_mechanical'] : 0;
+    int electricalAvailability = json['num_bikes_available_electrical'] is int ? json['num_bikes_available_electrical'] : 0;
+    int docksAvailable = json['num_docks_available'] is int ? json['num_docks_available'] : 0;
+
     return BikeStation(
       stationId: stationId,
       latitud: latitud,
@@ -37,6 +49,9 @@ class BikeStation {
       postalCode: postalCode,
       capacity: capacity,
       stars: 4,
+      mechanicalAvailability: mechanicalAvailability,
+      electricalAvailability: electricalAvailability,
+      docksAvailable: docksAvailable,
     );
   }
 }
