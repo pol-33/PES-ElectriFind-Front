@@ -30,18 +30,26 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _fetchSudoku() async {
-
+    
     final Map<String, dynamic> data = await GameService().getNewSudoku();
     final List<List<dynamic>> puzzleData = List<List<dynamic>>.from(data['puzzle']);
     final List<List<dynamic>> solutionData = List<List<dynamic>>.from(data['solution']);
 
     setState(() {
       puzzle = puzzleData.map((row) => row.map((cell) => cell as int).toList()).toList();
-
+      
       solution = solutionData.map((row) => row.map((cell) => cell as int).toList()).toList();
-
+      print(solution);
+      
       _initializeBoard();
     });
+  }
+
+  void resetAll() {
+    puzzle  = List.generate(9, (_) => List.filled(9, 0));
+    solution = List.generate(9, (_) => List.filled(9, 0));
+    board = List.generate(9, (_) => List.filled(9, null));
+    errors = List.generate(9, (_) => List.filled(9, false));
   }
 
   void _initializeBoard() {
@@ -186,18 +194,12 @@ class _GameScreenState extends State<GameScreen> {
                     style: ButtonStyle(
                       backgroundColor: MaterialStateProperty.all<Color>(altreTurquesa),
                       padding: MaterialStateProperty.all<EdgeInsets>(
-                        EdgeInsets.symmetric(horizontal: 70, vertical: 10),
+                        const EdgeInsets.symmetric(horizontal: 70, vertical: 10),
                       ),
                     ),
                     onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return const AlertDialog(
-                            title: Text('HOLA'),
-                          );
-                        },
-                      );
+                      resetAll();
+                       _fetchSudoku();
                     },
                     child: const Text(
                       'Generar nuevo!',
