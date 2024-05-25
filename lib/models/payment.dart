@@ -5,7 +5,7 @@ class Payment {
   String amount;
   String date;
   String chargerName;
-  String cardNumber;
+  String? cardNumber;
 
   Payment({
     required this.id,
@@ -13,7 +13,7 @@ class Payment {
     required this.amount,
     required this.date,
     required this.chargerName,
-    required this.cardNumber,
+    this.cardNumber,
   });
 
   static Payment fromJson(dynamic json) {
@@ -22,7 +22,7 @@ class Payment {
     String amount = json['amount'];
     String date = json['date'];
     String chargerName = json['charger_name'];
-    String cardNumber = json['payment_details']['card_number'];
+    String? cardNumber = json['payment_details'] != null ? json['payment_details']['card_number'] : null;
     return Payment(
         id: id,
         duration: duration,

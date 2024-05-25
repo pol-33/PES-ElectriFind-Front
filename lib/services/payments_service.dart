@@ -70,4 +70,22 @@ class PaymentsService extends BaseService {
       throw Exception('Unable to get charging session');
     }
   }
+
+  Future<void> endChargingSession(int paymentDetailsId, String chargingPointID) async {
+    Map<String, int> body = {
+      'payment_details_id': paymentDetailsId,
+    };
+    final response = await super.post('/payments/charging-sessions/$chargingPointID/end/', body);
+    if (response.statusCode != 200) {
+      throw Exception('Unable to end charging session');
+    }
+  }
+
+  Future<void> startChargingSession(String chargingPointID) async {
+    Map<String, int> body = {};
+    final response = await super.post('/payments/charging-sessions/$chargingPointID/start/', body);
+    if (response.statusCode != 201) {
+      throw Exception('Unable to end charging session');
+    }
+  }
 }

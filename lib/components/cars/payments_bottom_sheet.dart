@@ -1,6 +1,7 @@
 
 import 'package:electrifind/screens/payment_screen.dart';
 import 'package:electrifind/services/charging_point_service.dart';
+import 'package:electrifind/services/payments_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/painting.dart';
@@ -131,6 +132,7 @@ class _PaymentsBottomSheetState extends State<PaymentsBottomSheet> {
                               minimumSize: const Size(370, 37)
                           ),
                           onPressed: () {
+                            PaymentsService().startChargingSession(widget.chargerId);
                             Navigator.pop(context);
                           }
                       )

@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../models/charging_session.dart';
+import 'cars/main_car.dart';
 
 class PaymentScreen extends StatefulWidget {
   String chargerId;
@@ -79,7 +80,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     onChanged: (int? newValue) {
                       setState(() {
                         _selectedMethodId = newValue!;
-                        print(_selectedMethodId);
                       });
                     },
                   ),
@@ -124,8 +124,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       child: SizedBox()
                   ),
                   FilledButton.icon(
-                    onPressed: () {
-
+                    onPressed: () async {
+                      await PaymentsService().endChargingSession(_selectedMethodId, widget.chargerId);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const CarMainPage()),
+                      );
                     },
                     icon: const Icon(Icons.payment,),
                     label: const Text('Confirmar',),

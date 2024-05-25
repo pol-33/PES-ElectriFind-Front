@@ -44,7 +44,7 @@ class _PaymentsHistoryScreenState extends State<PaymentsHistoryScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(left: 10),
                   child: ListTile(
-                    title: Text(payment.cardNumber),
+                    title: Text(payment.cardNumber ?? 'Método de pago eliminado'),
                     subtitle: Text('Tiempo: ${double.parse(payment.duration)~/60}min   Fecha: ${payment.date}', style: const TextStyle(fontSize: 12),),
                     trailing: Text('${payment.amount}€', style: const TextStyle(fontSize: 20),),
                   ),
