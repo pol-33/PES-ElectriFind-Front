@@ -76,7 +76,7 @@ class ChargingPoint {
       municipi: municipi,
       muncode: muncode,
       occupied: occupied,
-      occupiedByYou: occupiedByYou
+      occupiedByYou: occupiedByYou,
       reported: reported
     );
   }
