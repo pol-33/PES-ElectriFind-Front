@@ -614,7 +614,8 @@ class BikeMapPageState extends State<BikeMapPage> {
       _polylines.clear();
     });
 
-    showDialog(
+    if (mounted) {
+      showDialog(
       context: context,
       builder: (BuildContext context) {
         Future.delayed(const Duration(seconds: 4), () {
@@ -633,6 +634,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         );
       },
     );
+    }
   }
   
   @override

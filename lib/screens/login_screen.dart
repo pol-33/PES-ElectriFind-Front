@@ -71,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const MyApp()),
+          MaterialPageRoute(builder: (context) => const HomePage()),
         );
       }
     } on Exception { 
@@ -103,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted && logged) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const MyApp()),
+          MaterialPageRoute(builder: (context) => const HomePage()),
         );
       }
       

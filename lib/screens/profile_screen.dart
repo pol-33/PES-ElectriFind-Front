@@ -32,7 +32,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const HomePage(title: 'ElectriFind')), // Adjust as needed
+              MaterialPageRoute(builder: (context) => const HomePage()), // Adjust as needed
             );
           },
         ),

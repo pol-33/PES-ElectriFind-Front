@@ -3,12 +3,11 @@ import 'package:electrifind/screens/bikes/main_bike.dart';
 import 'package:electrifind/screens/cars/main_car.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter/services.dart';
 
 import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/game_screen.dart';  
 
+/*
 Future main() async {
   // To load the .env file contents into dotenv.
   await dotenv.load(fileName: ".env");
@@ -56,11 +55,11 @@ class MyApp extends StatelessWidget {
       home: const HomePage(title: 'ElectriFind'),
     );
   }
-}
+}*/
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.title});
-  final String title;
+  const HomePage({super.key});
+  final String title = 'ElectriFind';
 
   @override
   Widget build(BuildContext context) {

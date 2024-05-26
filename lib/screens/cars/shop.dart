@@ -83,7 +83,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                       child: Row(
                         children: [
                           IconButton(
-                            icon: Icon(Icons.garage),   // icono provisional
+                            icon: const Icon(Icons.garage),   // icono provisional
                             onPressed: () {
                               // Acción a realizar cuando el botón es presionado
                               Navigator.push(
