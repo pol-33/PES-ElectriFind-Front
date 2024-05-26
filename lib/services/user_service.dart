@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/session_service.dart';
 
 import '../models/user.dart';
 
@@ -27,10 +28,11 @@ class UserService extends BaseService {
   Future<void> deleteUser(String email) async {
     final response = await super.delete('/users/delete/?email=$email' );
     if (response.statusCode == 200) {
+      SessionService.deleteTokens();
     } else {
       throw Exception('Unable to delete user account');
-    }
   }
+
 
   Future<void> updateUserPoints(String email, int points) async {
     Map<String, String> body = {
@@ -42,5 +44,4 @@ class UserService extends BaseService {
       throw Exception('Unable to update user points');
     }
   }
-
 }

@@ -1,11 +1,9 @@
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:electrifind/services/base_service.dart';
 
-class SessionService extends BaseService {
+class SessionService {
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
-  static Future<bool> isLoggedIn() {
+  static Future<bool> isLoggedIn() async {
     return _storage.containsKey(key: 'Token');
   }
 
@@ -13,17 +11,17 @@ class SessionService extends BaseService {
     return await _storage.read(key: 'Token') ?? "";
   }
 
-  static Future<String?> getRefreshToken() {
-    return _storage.read(key: 'RefreshToken');
+  static Future<String?> getRefreshToken() async {
+    return await _storage.read(key: 'RefreshToken');
   }
 
-  static void setTokens(String token, String refreshToken) {
-    _storage.write(key: 'Token', value: token);
-    _storage.write(key: 'RefreshToken', value: refreshToken);
+  static Future<void> setTokens(String token, String refreshToken) async {
+    await _storage.write(key: 'Token', value: token);
+    await _storage.write(key: 'RefreshToken', value: refreshToken);
   }
 
-  static void deleteTokens() {
-    _storage.delete(key: 'Token');
-    _storage.delete(key: 'RefreshToken');
+  static Future<void> deleteTokens() async {
+    await _storage.delete(key: 'Token');
+    await _storage.delete(key: 'RefreshToken');
   }
 }

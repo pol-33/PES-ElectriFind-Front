@@ -1,5 +1,7 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
+import 'package:electrifind/screens/payment_details_screen.dart';
+import 'package:electrifind/screens/payments_history_screen.dart';
 import 'package:electrifind/screens/login_screen.dart';
 import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
@@ -48,10 +50,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               User user = snapshot.data!;
               return buildUserInfo(user);
             } else {
-              return const Center(
-                child: Text(
-                  'No user logged in',
-                  style: TextStyle(color: Colors.white70),
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Text(
+                      'No user logged in',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    ElevatedButton(
+                      child: const Text('Go to Welcome Screen', style: TextStyle(color: Colors.blue)),
+                      onPressed: () {
+                        AuthenticationService().logoutUser();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               );
             }
@@ -191,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             title: const Text(
-              "Payment Details",
+              "Payment details",
               style: TextStyle(
                 fontWeight: FontWeight.normal,
                 color: Colors.white,
@@ -210,6 +227,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.grey,
               ),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PaymentDetailsScreen()),
+              );
+            },
           ),
           const SizedBox(height: 10),
           ListTile(
@@ -221,12 +244,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa.withOpacity(0.1),
               ),
               child: const Icon(
-                Icons.info_sharp,
+                Icons.history,
                 color: altreTurquesa,
               ),
             ),
             title: const Text(
-              "Information",
+              "Payments history",
               style: TextStyle(
                 fontWeight: FontWeight.normal,
                 color: Colors.white,
@@ -245,6 +268,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.grey,
               ),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PaymentsHistoryScreen()),
+              );
+            },
           ),
           const SizedBox(height: 10),
           ListTile(
@@ -317,6 +346,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: Colors.grey,
             ),
             onTap: () {
+              //_googleSignOut();
+              AuthenticationService().logoutUser();
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const WelcomeScreen()),

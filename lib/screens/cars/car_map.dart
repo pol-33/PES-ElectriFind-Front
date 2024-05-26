@@ -92,6 +92,13 @@ class CarMapPageState extends State<CarMapPage> {
       const Color(0xFFFDFF00),  // Replace with your circle color
       const Color(0xFF006493),  // Replace with your background color
     );
+
+    final occupiedIcon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.electric_car,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      Colors.red,  // Replace with your circle color
+      const Color(0xFF006493),  // Replace with your background color
+    );
       
     setState(() {
       _markers.clear();      
@@ -101,7 +108,7 @@ class CarMapPageState extends State<CarMapPage> {
           Marker(
             markerId: MarkerId(chargingPoints[i].id.toString()),
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
-            icon: icon,
+            icon: chargingPoints[i].occupied ? occupiedIcon : icon,
             onTap: () {
                 _showChargingPointComponent(context, chargingPoints[i]);
               }
@@ -231,7 +238,9 @@ class CarMapPageState extends State<CarMapPage> {
 
     if (locationData != null) {
       destination = locationData['name'];
-      destinationSelected = true;
+      setState(() {
+        destinationSelected = true;
+      });
       final Map<String, dynamic> location = locationData['location'];
 
       final CameraPosition cameraPosition = CameraPosition(
