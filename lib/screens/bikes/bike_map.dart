@@ -608,8 +608,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        // Cierra el cuadro de diálogo después de 3 segundos
-        Future.delayed(const Duration(seconds: 3), () {
+        Future.delayed(const Duration(seconds: 4), () {
           Navigator.of(context).pop();
         });
 
