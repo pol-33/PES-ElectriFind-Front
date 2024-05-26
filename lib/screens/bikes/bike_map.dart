@@ -508,9 +508,10 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     _pointsToCover.removeRange(0, closestPointIndex);
 
-    if (closestPoint == _pointsToCover.last) {
+    if (_pointsToCover.length <= 3) {
       showArrivalButton = true;
     }
+    
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
 

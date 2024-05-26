@@ -433,7 +433,7 @@ class CarMapPageState extends State<CarMapPage> {
 
     _pointsToCover.removeRange(0, closestPointIndex);
 
-    if (closestPoint == _pointsToCover.last) {
+    if (_pointsToCover.length <= 3) {
       showArrivalButton = true;
     }
     // Actualiza las polilíneas en el mapa
