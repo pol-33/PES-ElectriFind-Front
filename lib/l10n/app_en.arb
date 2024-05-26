@@ -1,0 +1,74 @@
+{
+    "idioma": "English",
+    "@language":{
+        "description": "Pantalla de Welcome"
+    },
+    "benvinguts": "Welcome to ElectriFind",
+    "loginwelcome": "LOG IN",
+    "signinwelcome": "SIGN IN",
+
+
+    "loginerror": "LOGIN ERROR",
+    "@language":{
+        "description": "Pantalla de login"
+    },
+    "email": "E-mail",
+    "password": "Password",
+    "forgotpassword": "Did you forget your password?",
+    "donthaveanaccount": "Still don't have an account?",
+
+
+    "accountcreatedsuccessfully": "Account created successfully",
+    "@language":{
+        "description": "Pantalla de signin"
+    },
+    "createanaccountandbeginyourjourney": "Create your profile and begin your journey!",
+    "user": "User",
+    "repeatpassword": "Repeat password",
+    "passwordsnomatch": "Passwords do not match!",
+    "or": "or",
+    "signinwithgoogle": "Sign in with Google",
+    "alreadyhaveanaccount": "Already have an account? Log in!",
+
+
+    "findroutes": "Find routes",
+    "@language":{
+        "description": "Principal_screen"
+    },
+    "findbikes": "Find bicycles",
+
+
+    "noUserLogged": "No user logged in",
+    "@language": {
+      "description": "Profile_screen"
+    },
+    "editProfile": "Edit Profile",
+    "deleteAccount": "Delete Account",
+    "settings": "Settings",
+    "paymentDetails": "Payment Details",
+    "information": "Information",
+    "chat": "Chat",
+    
+    "noUserLogged": "No user logged in",
+    "@language": {
+      "description": "Edit_password"
+    },
+    "checkNoEmpyFields": "CHECK THAT THERE ARE NO EMPTY FIELDS",
+    "passwordsDoNotMatch": "PASSWORDS DO NOT MATCH",
+    "error": "ERROR",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "changePassword": "Change Password",
+    
+    "selectDestination": "Select Destination",
+    "@language": {
+      "description": "select_destination"
+    },
+    "destination": "Destination",
+    "introduceDestination": "Enter Destination",
+    "routeCalcError": "Error calculating route",
+    "search": "Search",
+    "careful": "Careful!",
+    "ok": "Okay"
+
+}

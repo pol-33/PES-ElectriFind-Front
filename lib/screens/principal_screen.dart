@@ -5,6 +5,8 @@ import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 
@@ -13,7 +15,6 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
-
 
 
 class MyApp extends StatelessWidget {
@@ -31,6 +32,17 @@ class MyApp extends StatelessWidget {
     
     return MaterialApp(
       title: 'ElectriFind',
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+         Locale('ca'),
+         Locale('en'),
+         Locale('es'),
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2B7259),
@@ -107,7 +119,8 @@ class HomePage extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                     const SizedBox(height: 6,),
-                    const Text("Trobar rutes"),
+                    //const Text("Find routes")
+                    Text(AppLocalizations.of(context)?.findRoutes ?? "Troba rutes"),                   
                     const SizedBox(height: 20,),
                   ],
                 ),
@@ -134,7 +147,8 @@ class HomePage extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                     const SizedBox(height: 6,),
-                    const Text("Trobar bicis"),
+                    //const Text("Find bikes"),
+                    Text(AppLocalizations.of(context)?.findBikes ?? "Trobar bicicletes"),
                     const SizedBox(height: 20,),
                   ],
                 ),

@@ -6,6 +6,7 @@ import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/services/authentication_service.dart';
 //import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 //import '../models/user.dart';
 
@@ -48,7 +49,8 @@ class EditPasswordState extends State<EditPassword> {
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("COMPROVA QUE NO HI HAGUI CAMPS BUITS")
+              //child: const Text("COMPROVA QUE NO HI HAGUI CAMPS BUITS")
+              child: Text(AppLocalizations.of(context)?.checkNoEmpyFields ?? "COMPROVA QUE NO HI HAGUI CAMPS BUITS"),
             ),
           )
         );
@@ -65,7 +67,8 @@ class EditPasswordState extends State<EditPassword> {
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("LES CONTRASSENYES NO COINCIDEIXEN")
+              //child: const Text("LES CONTRASSENYES NO COINCIDEIXEN")
+              child: Text(AppLocalizations.of(context)?.passwordsDoNotMatch ?? "LES CONTRASSENYES NO COINCIDEIXEN"),
             ),
             )
         );
@@ -93,12 +96,13 @@ class EditPasswordState extends State<EditPassword> {
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("ERROR")
+              //child: const Text("ERROR")
+              child: Text(AppLocalizations.of(context)?.error ?? "ERROR"),
             ),
             )
         );
       }
-      debugPrint("Error al obtener el texto de los controladores de contraseña: $e");
+      //debugPrint("Error al obtenir el text dels controladors de contrassenya: $e");
     }
   }
 
@@ -137,11 +141,13 @@ class EditPasswordState extends State<EditPassword> {
                       obscureText: true,
                       controller: _actualpasswordController,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
+                      decoration:  InputDecoration(
                         prefixIcon: Icon(Icons.person_outline_outlined),
-                        labelText: "Contrassenya actual",
-                        hintText: "Contrassenya actual",
-                        border: OutlineInputBorder(),
+                        //labelText: "Contrassenya actual",
+                        //hintText: "Contrassenya actual",
+                        labelText: AppLocalizations.of(context)?.currentPassword ?? "Contrassenya actual",
+                        hintText: AppLocalizations.of(context)?.currentPassword ?? "Contrassenya actual",
+                        border: const OutlineInputBorder(),
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                       ),
@@ -153,15 +159,17 @@ class EditPasswordState extends State<EditPassword> {
                       controller: _newpasswordController,
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.fingerprint),
-                        labelText: "Nova contrassenya",
-                        hintText: "Nova contrassenya",
+                      decoration:  InputDecoration(
+                        prefixIcon: const Icon(Icons.fingerprint),
+                        //labelText: "Nova contrassenya",
+                        //hintText: "Nova contrassenya",
+                        labelText: AppLocalizations.of(context)?.newPassword ?? "Nova Contrassenya",
+                        hintText: AppLocalizations.of(context)?.newPassword ?? "Nova Contrassenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const IconButton(
                           onPressed: null,
                           icon: Icon(Icons.remove_red_eye_sharp),
                           )
@@ -174,15 +182,17 @@ class EditPasswordState extends State<EditPassword> {
                       controller: _repeatpasswordController,
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.fingerprint),
-                        labelText: "Repeteix contrassenya",
-                        hintText: "Repeteix contrassenya",
+                      decoration:  InputDecoration(
+                        prefixIcon: const Icon(Icons.fingerprint),
+                        //labelText: "Repeteix contrassenya",
+                        //hintText: "Repeteix contrassenya",
+                        labelText: AppLocalizations.of(context)?.repeatpassword ?? "Repeteix contrassenya",
+                        hintText: AppLocalizations.of(context)?.repeatpassword ?? "Repeteix contrassenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const IconButton(
                           onPressed: null,
                           icon: Icon(Icons.remove_red_eye_sharp),
                           )
@@ -201,7 +211,8 @@ class EditPasswordState extends State<EditPassword> {
                           foregroundColor: Colors.white,
                           backgroundColor: altreTurquesa,
                         ),  
-                        child: const Text("Canviar contrassenya")),
+                        //child: const Text("Canviar contrassenya")),
+                        child: Text (AppLocalizations.of(context)?.changePassword ?? "Canviar contrassenya")),
                       
                     ),
                     const SizedBox(height: 10),

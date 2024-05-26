@@ -1,0 +1,74 @@
+{
+    "idioma": "Català",
+    "@language":{
+        "description": "Welcome_screen"
+    },
+    "benvinguts": "Benvinguts a ElectriFind",
+    "loginwelcome": "Accedeix",
+    "signinwelcome": "Registra't",
+
+
+    "loginerror": "ERROR EN EL LOGIN",
+    "@language":{
+        "description": "Login_screen"
+    },
+    "email": "Correu electrònic",
+    "password": "Contrassenya",
+    "forgotpassword": "T'has oblidat de la contrassenya?",
+    "donthaveanaccount": "Encara no tens compte? Registra't!",
+
+
+    "accountcreatedsuccessfully": "Compte creat correctament",
+    "@language":{
+        "description": "Signup_screen"
+    },
+    "createanaccountandbeginyourjourney": "Crea el teu perfil i comença el teu viatge!",
+    "user": "Usuari",
+    "repeatpassword": "Repeteix contrassenya",
+    "passwordsnomatch": "Les contrassenyes no coincideixen!",
+    "or": "o",
+    "signinwithgoogle": "Registra't amb Google",
+    "alreadyhaveanaccount": "Ja tens un compte? Accedeix!",
+
+
+    "findRoutes": "Trobar rutes",
+    "@language":{
+        "description": "Principal_screen"
+    },
+    "findBikes": "Trobar bicicletes",
+
+    "noUserLogged": "No hi ha ningú loggejat",
+    "@language":{
+        "description": "Profile_screen"
+    },
+    "editProfile": "Editar Perfil",
+    "deleteAccount": "Esborrar conta",
+    "settings": "Configuració",
+    "paymentDetails": "Pagaments",
+    "information": "Informació",
+    "chat": "Xat",
+
+
+    "@language":{
+        "description": "Edit_password"
+    },
+    "checkNoEmpyFields": "COMPROVA QUE NO HI HAGUIN CAMPS BUITS",
+    "passwordsDoNotMatch": "LES CONTRASSENYES NO COINCIDEIXEN",
+    "error": "ERROR",
+    "currentPassword": "Contrassenya actual",
+    "newPassword": "Nova contrassenya",
+    "changePassword": "Canviar contrassenya",
+
+
+    "selectDestination": "Selecciona destí",
+    "@language":{
+        "description": "select_destination"
+    },
+    "destination": "Destí",
+    "introduceDestination": "Introdueix destí",
+    "routeCalcError": "Error al calcular la ruta",
+    "search": "Buscar",
+    "careful": "Compte!",
+    "ok": "Ok"
+
+}

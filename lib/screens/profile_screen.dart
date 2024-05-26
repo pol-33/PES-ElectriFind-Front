@@ -5,6 +5,7 @@ import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../models/user.dart';
 import '../services/authentication_service.dart';
@@ -48,10 +49,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               return buildUserInfo(user);
             } else {
               return const Center(
-                child: Text(
-                  'No user logged in',
-                  style: TextStyle(color: Colors.white70),
-                ),
+                child: Text( 'No user logged in',style: TextStyle(color: Colors.white70),),
+ 
               );
             }
           },
@@ -112,7 +111,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: turquesa, side: BorderSide.none, shape: const StadiumBorder()
               ),
-              child: const Text("Edit Profile"),
+              //child: const Text("Edit Profile"),
+              child: Text(AppLocalizations.of(context)?.editProfile ?? "Editar Perfil"),
             ),
           ),
           const SizedBox(height: 30,),
@@ -134,7 +134,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               side: BorderSide.none,
               shape: const StadiumBorder(),
             ),
-            child: const Text("Delete Account"),
+            //child: const Text("Delete Account"),
+            child: Text(AppLocalizations.of(context)?.deleteAccount ?? "Esborrar conta"),
           ),
           const SizedBox(height: 30,),
           const Divider(),
@@ -149,7 +150,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: const Icon(Icons.settings, color: altreTurquesa,),
             ),
-            title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            //title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: Text(AppLocalizations.of(context)?.settings ?? "Configuració "),
             trailing: Container(
               width: 30,
               height: 30,
@@ -171,7 +173,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: const Icon(Icons.payment, color: altreTurquesa,),
             ),
-            title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: Text(AppLocalizations.of(context)?.paymentDetails ?? "Pagaments"),
+            //const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
             trailing: Container(
               width: 30,
               height: 30,
@@ -193,7 +196,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: const Icon(Icons.info_sharp, color: altreTurquesa,),
             ),
-            title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: Text(AppLocalizations.of(context)?.information ?? "Informació"),
+            //const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
             trailing: Container(
               width: 30,
               height: 30,
@@ -215,7 +219,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: const Icon(Icons.chat, color: altreTurquesa,),
             ),
-            title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: Text(AppLocalizations.of(context)?.chat ?? "Xat"),
+            //const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
             trailing: Container(
               width: 30,
               height: 30,
@@ -239,9 +244,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () {
                   _googleSignOut();
                   AuthenticationService().logoutUser();
-                  Navigator.push(
+                  Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    (Route<dynamic> route) => false,
                   );
                 },
                 child: const Icon(Icons.logout, color: altreTurquesa,),
@@ -249,9 +255,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             trailing: GestureDetector(
               onTap: () {
-                Navigator.push(
+                Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+                  (Route<dynamic> route) => false,
                 );
               },
               child: const Icon(Icons.arrow_right, color: Colors.grey,),

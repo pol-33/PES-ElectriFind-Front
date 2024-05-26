@@ -1,0 +1,73 @@
+{
+    "idioma": "Español",    
+    "@language":{
+        "description": "Pantalla de Welcome"
+    },
+    "benvinguts": "Bienvenidos a ElectriFind",
+    "loginwelcome": "Accede",
+    "signinwelcome": "Registrate",
+
+
+    "loginerror": "ERROR EN EL LOGIN",
+    "@language":{
+        "description": "Pantalla de login"
+    },
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "forgotpassword": "Te has olvidado de la contraseña?",
+    "donthaveanaccount": "Aun no tienes cuenta? Registrate!",
+
+    "accountcreatedsuccessfully": "Cuenta creada con éxito",
+    "@language":{
+        "description": "Pantalla de signin"
+    },
+    "createanaccountandbeginyourjourney": "Crea tu perfil y comienza tu viaje!",
+    "user": "Usuario",
+    "repeatpassword": "Repite contraseña",
+    "passwordsnomatch": "Las contraseñas no coinciden!",
+    "or": "o",
+    "signinwithgoogle": "Regístrate con Google",
+    "alreadyhaveanaccount": "Ya tienes una cuenta? Accede!",
+
+    "findroutes": "Encontrar rutas",
+    "@language":{
+        "description": "Principal_screen"
+    },
+    "findbikes":  "Encontrar bicicletas",
+    
+
+    "noUserLogged": "No hay ningún usuario conectado",
+    "@language": {
+      "description": "Profile_screen"
+    },
+    "editProfile": "Editar Perfil",
+    "deleteAccount": "Eliminar Cuenta",
+    "settings": "Configuración",
+    "paymentDetails": "Detalles de Pago",
+    "information": "Información",
+    "chat": "Chat",
+    
+
+    "noUserLogged": "No hay ningún usuario conectado",
+    "@language": {
+      "description": "Edit_password"
+    },
+    "checkNoEmpyFields": "VERIFICA QUE NO HAYA CAMPOS VACÍOS",
+    "passwordsDoNotMatch": "LAS CONTRASEÑAS NO COINCIDEN",
+    "error": "ERROR",
+    "currentPassword": "Contraseña Actual",
+    "newPassword": "Nueva Contraseña",
+    "changePassword": "Cambiar Contraseña",
+    
+    "selectDestination": "Seleccionar Destino",
+    "@language": {
+      "description": "select_destination"
+    },
+    "destination": "Destino",
+    "introduceDestination": "Introduce el Destino",
+    "routeCalcError": "Error al calcular la ruta",
+    "search": "Buscar",
+    "careful": "¡Cuidado!",
+    "ok": "Ok"
+
+}
