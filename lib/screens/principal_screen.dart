@@ -5,7 +5,9 @@ import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/services.dart';
+
 import 'package:electrifind/screens/chats_list_screen.dart';
+import 'package:electrifind/screens/game_screen.dart';  
 
 Future main() async {
   // To load the .env file contents into dotenv.
@@ -100,15 +102,40 @@ class HomePage extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const ChatsListScreen()),
-          );
-        },
-        backgroundColor: Colors.green,
-        child: const Icon(Icons.chat),
+      floatingActionButton: Stack(
+        children: <Widget>[
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 30),
+              child: FloatingActionButton(
+                heroTag: 'playButton',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const GameScreen()),
+                  );
+                },
+                backgroundColor: const Color.fromARGB(255, 218, 118, 255),
+                child: const Text('PLAY'),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: FloatingActionButton(
+              heroTag: 'chatButton',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ChatsListScreen()),
+                );
+              },
+              backgroundColor: const Color.fromARGB(255, 149, 245, 153),
+              child: const Icon(Icons.chat),
+            ),
+          ),
+        ],
       ),
     );
   }
