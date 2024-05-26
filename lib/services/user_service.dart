@@ -23,12 +23,24 @@ class UserService extends BaseService {
       throw Exception('Unable to delete user cars');
     }
   }
-  Future<void> deleteUser(String email) async {
 
-  final response = await super.delete('/users/delete/?email=$email' );
-  if (response.statusCode == 200) {
-  } else {
-    throw Exception('Unable to delete user account');
+  Future<void> deleteUser(String email) async {
+    final response = await super.delete('/users/delete/?email=$email' );
+    if (response.statusCode == 200) {
+    } else {
+      throw Exception('Unable to delete user account');
+    }
   }
-}
+
+  Future<void> updateUserPoints(String email, int points) async {
+    Map<String, String> body = {
+      'email': email,
+      'points': points.toString(),
+    };
+    final response = await super.put('/users/updatePoints/', body);
+    if (response.statusCode != 200) {
+      throw Exception('Unable to update user points');
+    }
+  }
+
 }

@@ -1,8 +1,14 @@
+// ignore_for_file: library_private_types_in_public_api
+
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 
 import 'package:electrifind/services/game_service.dart';  
 import 'package:electrifind/constants/colors.dart';
+import 'package:electrifind/services/user_service.dart';
+
+import 'package:electrifind/models/user.dart';
+
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -19,14 +25,16 @@ class _GameScreenState extends State<GameScreen> {
 
   final ConfettiController _confettiController = ConfettiController(duration: const Duration(seconds: 5));
 
-
   List<List<int>> puzzle = List.generate(9, (_) => List.filled(9, 0));
   List<List<int>> solution = List.generate(9, (_) => List.filled(9, 0));
+
+  late User user;
 
   @override
   void initState() {
     super.initState();
     _fetchSudoku();
+    _fetchUserInfo();
   }
 
   Future<void> _fetchSudoku() async {
@@ -39,10 +47,13 @@ class _GameScreenState extends State<GameScreen> {
       puzzle = puzzleData.map((row) => row.map((cell) => cell as int).toList()).toList();
       
       solution = solutionData.map((row) => row.map((cell) => cell as int).toList()).toList();
-      print(solution);
-      
+
       _initializeBoard();
     });
+  }
+
+  void _fetchUserInfo() async {
+    user = await UserService().getUserInfo();
   }
 
   void resetAll() {
@@ -62,7 +73,7 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  void _onTileTapped(int row, int col) async {
+  void handleSelectedCell(int row, int col) async {
 
     int? newValue = await _showNumberPickerDialog(row, col);
 
@@ -72,8 +83,28 @@ class _GameScreenState extends State<GameScreen> {
       } else {
         board[row][col] = newValue;
       }
+
       if (_validateAndCheckCompletion()) {
         _confettiController.play();
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return const AlertDialog(
+              title: Column(
+                children: [
+                  Text('¡Enhorabuena!'),
+                  Text('Has ganado 5 puntos'),
+                ],
+              ),
+            );
+          },
+        );
+
+        UserService().updateUserPoints(user.email, user.punts + 5);
+
+        Future.delayed(const Duration(seconds: 5), () {
+          Navigator.of(context).pop();
+        });
       }
     });
   }
@@ -160,7 +191,7 @@ class _GameScreenState extends State<GameScreen> {
                         GestureDetector(
                           onTap: () {
                             if (puzzle[i][j] == 0) {
-                              _onTileTapped(i, j);
+                              handleSelectedCell(i, j);
                             }
                           },
                           child: Container(
