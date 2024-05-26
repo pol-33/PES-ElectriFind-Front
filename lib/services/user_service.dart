@@ -37,10 +37,10 @@ class UserService extends BaseService {
   }
 
 
-  Future<void> updateUserPoints(String email, int points) async {
+  Future<void> updateUserPoints(String email, String action) async {
     Map<String, String> body = {
       'email': email,
-      'points': points.toString(),
+      'action': action,
     };
     final response = await super.put('/users/updatePoints/', body);
     if (response.statusCode != 200) {
