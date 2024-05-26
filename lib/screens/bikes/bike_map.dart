@@ -19,6 +19,9 @@ import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:confetti/confetti.dart';
 
+import 'package:electrifind/services/user_service.dart';
+import 'package:electrifind/models/user.dart';
+
 import '/components/marker_icon_generator.dart';
 import '/components/bikes/bike_station_component.dart';
 import '/models/bikes/bike_station.dart';
@@ -74,6 +77,10 @@ class BikeMapPageState extends State<BikeMapPage> {
   int filterPreviousMinCapacity = 1;
 
   Timer? _locationUpdateTimer;
+
+  late User user;
+  String action = 'rute_bike_short';
+  int puntsGuanyats = 0;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -351,6 +358,17 @@ class BikeMapPageState extends State<BikeMapPage> {
     
     temps = it3 + it2 + it1;
 
+    if (temps < 20) {
+      action = "rute_bike_short";
+      puntsGuanyats = 1;
+    } else if (temps >= 20 && temps <= 60) {
+      action = "rute_bike_medium";
+      puntsGuanyats = 3;
+    } else if (temps > 60) {
+      action = "rute_bike_long";
+      puntsGuanyats = 5;
+    }
+
     for (String key in keys) {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];
@@ -373,6 +391,7 @@ class BikeMapPageState extends State<BikeMapPage> {
             'lat': routesData['route_from_destination_station']['end_location']['lat'],
             'lng': routesData['route_from_destination_station']['end_location']['lng'],
           };
+
 
           _drawRoute(route, c, originStation, destinationStation);
    
@@ -402,7 +421,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     List<LatLng> points = _extractPointsFromRoute(route);
 
     _pointsToCover.addAll(points);
-
+    
     final markerGenerator = MarkerGenerator(90);
 
     _markers = {
@@ -489,6 +508,9 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     _pointsToCover.removeRange(0, closestPointIndex);
 
+    if (closestPoint == _pointsToCover.last) {
+      showArrivalButton = true;
+    }
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
 
@@ -510,6 +532,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   @override
   void initState() {
     super.initState();
+    _fetchUserInfo();
     _confettiController = ConfettiController(duration: const Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteBikeStations();
@@ -545,6 +568,10 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
+  Future<void> _fetchUserInfo() async {
+    user = await UserService().getUserInfo();
+  }
+
   void mostrarPopup(BuildContext context, String mensaje) {
     showDialog(
       context: context,
@@ -560,6 +587,41 @@ class BikeMapPageState extends State<BikeMapPage> {
               },
             ),
           ],
+        );
+      },
+    );
+  }
+
+  Future<void> _arribadaDesti() async {
+
+    await UserService().updateUserPoints(user.email, action);
+    setState(() {
+      _confettiController.play();
+      routeCreated = !routeCreated;
+      showButtonInici = true;
+      showArrivalButton = false;
+      _locationUpdateTimer?.cancel();
+      _createMarkers(_bikeStations);
+      _polylines.clear();
+    });
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        // Cierra el cuadro de diálogo después de 3 segundos
+        Future.delayed(const Duration(seconds: 3), () {
+          Navigator.of(context).pop();
+        });
+
+        return AlertDialog(
+          title: const Center(child: const Text('¡Enhorabuena!')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text('Has ganado $puntsGuanyats puntos'),
+              Text('Tus puntos: ${user.punts}'),
+            ],
+          ),
         );
       },
     );
@@ -731,7 +793,6 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             setState(() {
                                               _updateCurrentPosition();
                                               showButtonInici = false; // Oculta el botón después de hacer clic en él
-                                              showArrivalButton = true; // Muestra el botón de llegada después de hacer clic en el botón de inicio
                                               _locationUpdateTimer = Timer.periodic(
                                                 const Duration(seconds: 1),
                                                 (Timer timer) {
@@ -755,13 +816,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
                                           onPressed: () {
-                                            _confettiController.play();
-                                            routeCreated = !routeCreated;
-                                            showButtonInici = true;
-                                            showArrivalButton = false;
-                                            _locationUpdateTimer?.cancel();
-                                            _createMarkers(_bikeStations);
-                                            _polylines.clear();
+                                            _arribadaDesti();
                                           }, 
 
                                           child: const Text(

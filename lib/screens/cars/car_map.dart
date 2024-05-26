@@ -74,7 +74,7 @@ class CarMapPageState extends State<CarMapPage> {
 
   late User user;
   String action = ' ';
-  int punts = 0;
+  int puntsGuanyats = 0;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -314,13 +314,13 @@ class CarMapPageState extends State<CarMapPage> {
 
       if (h < 1) {
         action = "rute_car_short";
-        punts = 3;
+        puntsGuanyats = 3;
       } else if (h >= 1 && h <= 3) {
         action = "rute_car_medium";
-        punts = 5;
+        puntsGuanyats = 5;
       } else if (h > 3) {
         action = "rute_car_long";
-        punts = 8;
+        puntsGuanyats = 8;
       }
 
       for (dynamic stop in routeData['stops']) {
@@ -538,8 +538,14 @@ class CarMapPageState extends State<CarMapPage> {
         });
 
         return AlertDialog(
-          title: const Text('¡Enhorabuena!'),
-          content: Text('Has ganado $punts puntos'),
+          title: const Center(child: Text('¡Enhorabuena!')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text('Has ganado $puntsGuanyats puntos'),
+              Text('Tus puntos: ${user.punts}'),
+            ],
+          ),
         );
       },
     );
