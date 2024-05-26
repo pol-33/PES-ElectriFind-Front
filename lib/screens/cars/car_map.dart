@@ -293,7 +293,7 @@ class CarMapPageState extends State<CarMapPage> {
     }
   }
 
-  double convertir_temps(String temps) {
+  double _convertirTemps(String temps) {
     double hours;
       if (temps.contains('h')) {
         List<String> parts = temps.split(' ');
@@ -310,7 +310,7 @@ class CarMapPageState extends State<CarMapPage> {
       _markers.clear();
       temps = routeData['total_duration'];
 
-      double h = convertir_temps(temps);
+      double h = _convertirTemps(temps);
 
       if (h < 1) {
         action = "rute_car_short";
@@ -433,6 +433,9 @@ class CarMapPageState extends State<CarMapPage> {
 
     _pointsToCover.removeRange(0, closestPointIndex);
 
+    if (closestPoint == _pointsToCover.last) {
+      showArrivalButton = true;
+    }
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
 
@@ -513,7 +516,7 @@ class CarMapPageState extends State<CarMapPage> {
     );
   }
 
-  Future<void> arribada_desti() async {
+  Future<void> _arribadaDesti() async {
 
     await UserService().updateUserPoints(user.email, action);
     setState(() {
@@ -535,7 +538,7 @@ class CarMapPageState extends State<CarMapPage> {
         });
 
         return AlertDialog(
-          title: const Text('Enhorabuena'),
+          title: const Text('¡Enhorabuena!'),
           content: Text('Has ganado $punts puntos'),
         );
       },
@@ -705,8 +708,7 @@ class CarMapPageState extends State<CarMapPage> {
                                           onPressed: () {
                                             setState(() {
                                               _updateCurrentPosition();
-                                              showButtonInici = false; // Oculta el botón después de hacer clic en él
-                                              showArrivalButton = true;
+                                              showButtonInici = false; 
                                               _locationUpdateTimer = Timer.periodic(
                                                 const Duration(seconds: 1),
                                                 (Timer timer) {
@@ -730,7 +732,7 @@ class CarMapPageState extends State<CarMapPage> {
                                           minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
                                         onPressed: () {
-                                          arribada_desti();
+                                          _arribadaDesti();
                                         }, 
                                         child: const Text(
                                           'Destino',
