@@ -2,7 +2,6 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/merda.dart';
 import 'package:electrifind/screens/principal_screen.dart';
-import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/authentication_service.dart';

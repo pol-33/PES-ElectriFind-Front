@@ -1,5 +1,4 @@
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/models/cars/reservation.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -29,17 +28,17 @@ class ReservarScreenState extends State<ReservarScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Reservar'),
-          content: Text('Desitjes reservar aquest carregador?'),
+          title: const Text('Reservar'),
+          content: const Text('Desitjes reservar aquest carregador?'),
           actions: <Widget>[
             TextButton(
-              child: Text('Cancel.lar'),
+              child: const Text('Cancel.lar'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: Text('Reservar'),
+              child: const Text('Reservar'),
               onPressed: () async {
                 // Acción a realizar cuando se pulsa el botón "Reservar"
                 /*try {
@@ -121,7 +120,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                             ),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return CircularProgressIndicator(); // Show a loading indicator while waiting for the response
+                                return const CircularProgressIndicator(); // Show a loading indicator while waiting for the response
                               } else if (snapshot.hasError) {
                                 return Text('Error: ${snapshot.error}');
                               } else {

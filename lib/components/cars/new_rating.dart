@@ -1,3 +1,5 @@
+  // ignore_for_file: unused_import
+
   import 'dart:io';
   import 'package:electrifind/models/cars/rating.dart';
   import 'package:electrifind/models/user.dart';
@@ -7,7 +9,6 @@
   import 'package:electrifind/screens/cars/take_picture_screen.dart';
   import 'package:camera/camera.dart';
   import 'package:path_provider/path_provider.dart';
-  import 'dart:io';
 
   import 'package:electrifind/services/charging_point_service.dart';
 

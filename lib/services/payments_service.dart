@@ -33,7 +33,7 @@ class PaymentsService extends BaseService {
       'expiration_year': expirationYear,
       'cvc': cvc
     };
-    final response = await super.post('/payments/payment-details/upload/', body);
+    final response = await super.post('/payments/payment-details/upload/', body, headers: {});
     if (response.statusCode == 201) {
       Map<String, dynamic> responseBody = jsonDecode(response.body);
       return PaymentDetails.fromJson(responseBody);
@@ -75,7 +75,7 @@ class PaymentsService extends BaseService {
     Map<String, int> body = {
       'payment_details_id': paymentDetailsId,
     };
-    final response = await super.post('/payments/charging-sessions/$chargingPointID/end/', body);
+    final response = await super.post('/payments/charging-sessions/$chargingPointID/end/', body, headers: {});
     if (response.statusCode != 200) {
       throw Exception('Unable to end charging session');
     }
@@ -83,7 +83,7 @@ class PaymentsService extends BaseService {
 
   Future<void> startChargingSession(String chargingPointID) async {
     Map<String, int> body = {};
-    final response = await super.post('/payments/charging-sessions/$chargingPointID/start/', body);
+    final response = await super.post('/payments/charging-sessions/$chargingPointID/start/', body, headers: {});
     if (response.statusCode != 201) {
       throw Exception('Unable to end charging session');
     }

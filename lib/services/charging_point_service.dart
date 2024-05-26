@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:core';
-import 'dart:ffi';
 
 import 'package:electrifind/models/cars/reservation.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart';
 import 'base_service.dart';
 import '../models/cars/charging_point.dart';
 import '../models/cars/rating.dart';
@@ -119,12 +117,12 @@ class ChargingPointService extends BaseService {
         http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
 
         if (response.statusCode == 201) {
-          print('Successfully uploaded');
+          debugPrint('Successfully uploaded');
         } else if (response.statusCode == 400){
           throw Exception('Ja heu valorat aquest carregador');
         }
         else {
-          print('Failed to upload: ${response.statusCode}');
+          debugPrint('Failed to upload: ${response.statusCode}');
           throw Exception('Failed to upload');
         }
       } 

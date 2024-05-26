@@ -3,7 +3,6 @@ import 'package:electrifind/components/cars/report_charger.dart';
 import 'package:electrifind/models/cars/rating.dart';
 import 'package:electrifind/screens/cars/reservar_cargador.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 
 import '/services/charging_point_service.dart';
 import 'package:electrifind/screens/cars/ratings_screen.dart';

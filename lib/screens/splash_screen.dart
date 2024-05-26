@@ -27,18 +27,24 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (token != null) {
       bool tokenValid = await AuthenticationService().refreshToken();
       if (tokenValid) {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
+        if (mounted) {
+          Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) => const MyApp(),
         ));
+        }
       } else {
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
+        if (mounted) {
+          Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) => const WelcomeScreen(),
         ));
+        }
       }
     } else {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
+      if (mounted) {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
         builder: (_) => const WelcomeScreen(),
       ));
+      }
     }
   }
 
