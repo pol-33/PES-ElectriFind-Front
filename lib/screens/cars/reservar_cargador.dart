@@ -24,6 +24,26 @@ class ReservarScreenState extends State<ReservarScreen> {
   DateTime today = DateTime.now();
   DateTime? _selectedDay;
 
+  void _showJaReservatDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('No es pot reservar'),
+          content: Text('Aquest carregador ja està reservat. No es pot fer una nova reserva.'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Tancar'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _showReserveDialog(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {
     showDialog(
       context: context,
@@ -42,12 +62,12 @@ class ReservarScreenState extends State<ReservarScreen> {
               child: Text('Reservar'),
               onPressed: () async {
                 // Acción a realizar cuando se pulsa el botón "Reservar"
-                /*try {
-                  await ChargingPointService.postChargingPointReservation(focusedDay, startTime, endTime, chargerId);
+                try {
+                  await ChargingPointService.postChargingPointReservation(focusedDay as String, startTime, endTime, chargerId as String);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Reserva realizada con éxito')));
                 } catch (e) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error realizando la reserva: $e')));
-                }*/
+                }
                 Navigator.of(context).pop();
               },
             ),
@@ -121,21 +141,70 @@ class ReservarScreenState extends State<ReservarScreen> {
                             ),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return CircularProgressIndicator(); // Show a loading indicator while waiting for the response
+                                return CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
                               } else if (snapshot.hasError) {
                                 return Text('Error: ${snapshot.error}');
                               } else {
-                                bool isAvailable = snapshot.data ?? true; // Default to true if no data is available
+                                bool isAvailable = snapshot.data ?? true; // Predeterminar a true si no hay datos disponibles
 
+                                // Si no está disponible, verificar si la reserva es mía
+                                if (!isAvailable) {
+                                  return FutureBuilder<bool>(
+                                    future: ChargingPointService().esMeva(
+                                      widget.chargerId,
+                                      DateFormat('yyyy-MM-dd').format(focusedDay!),
+                                      startTime,
+                                      endTime,
+                                    ),
+                                    builder: (context, snapshot) {
+                                      if (snapshot.connectionState == ConnectionState.waiting) {
+                                        return CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
+                                      } else if (snapshot.hasError) {
+                                        return Text('Error: ${snapshot.error}');
+                                      } else {
+                                        bool isMine = snapshot.data ?? false; // Predeterminar a false si no hay datos disponibles
+
+                                        return ElevatedButton(
+                                          onPressed: () {
+                                            if (isAvailable == true) {
+                                              _showReserveDialog(context, focusedDay, startTime, endTime, widget.chargerId);
+                                            }
+                                            else if (isMine) {
+                                              //fer un que sigui cancelar reserva
+                                            }
+                                            else {
+                                              //fer que digui que ja esta reservat
+                                              _showJaReservatDialog(context);
+                                            }
+                                            
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            foregroundColor: Colors.white,
+                                            backgroundColor: isMine ? Colors.purple : Colors.red, // Color del botón
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8.0), // Bordes redondeados
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '$startTime  $endTime',
+                                            style: const TextStyle(fontSize: 14),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  );
+                                }
+
+                                // Si está disponible, simplemente mostrar el botón en verde
                                 return ElevatedButton(
                                   onPressed: () {
                                     _showReserveDialog(context, focusedDay, startTime, endTime, widget.chargerId);
                                   },
                                   style: ElevatedButton.styleFrom(
-                                    foregroundColor: Colors.white, 
-                                    backgroundColor: isAvailable ? Colors.teal : Colors.red, // Button color
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: Colors.teal, // Color del botón
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8.0), // Rounded corners
+                                      borderRadius: BorderRadius.circular(8.0), // Bordes redondeados
                                     ),
                                   ),
                                   child: Text(

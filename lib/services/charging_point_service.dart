@@ -51,6 +51,20 @@ class ChargingPointService extends BaseService {
   }
 }
 
+Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
+  final response = await super.get('/charger_reservation/reserva_meva/$id/$day/$horaIni/$horaFi');
+      
+  if (response.statusCode == 200) {
+    final response2 = utf8.decode(response.bodyBytes);
+    final responseBody = jsonDecode(response2);
+
+    bool reservat = responseBody['is_mine'] as bool;
+    return reservat;
+  } else {
+    throw Exception('Unable to load charging point data${response.statusCode}');
+  }
+}
+
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
     final response = await super.get('/charging_points/all/');
     if (response.statusCode == 200) {
@@ -137,6 +151,41 @@ class ChargingPointService extends BaseService {
       }
     }
   }
+
+  Future<void> postChargingPointReservation(String focusedDay, String startTime, String endTime,String chargerId) async {
+  const String endpoint = '/charger_reservation/new/';
+  
+  final Map<String, dynamic> body = {
+    'charging_point_id': chargerId,
+    'day': focusedDay,
+    'horaIni': startTime,
+    'horaFi': endTime,
+  };
+
+  try {
+    final http.Response response = await http.post(
+      Uri.parse(endpoint),
+      
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 201) {
+      print('Reservation created successfully');
+    } else if (response.statusCode == 400) {
+      throw Exception('Todos los campos son obligatorios o algún otro error de validación');
+    } else if (response.statusCode == 404) {
+      throw Exception('Usuario no encontrado');
+    } else {
+      throw Exception('Failed to upload: ${response.statusCode}');
+    }
+  } catch (e) {
+    print('There was an error: $e');
+    throw Exception(e.toString());
+  }
+}
+
+
+
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
     if (response.statusCode == 200) {

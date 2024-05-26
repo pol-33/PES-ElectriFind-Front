@@ -113,7 +113,7 @@ class AuthenticationService extends BaseService {
     };
 
     try {
-      Response response = await super.post('/users/login/refresh/', refreshData);
+      Response response = await super.post('/users/login/refresh/', refreshData, headers: {});
 
       if (response.statusCode == 200) {
         var jsonBody = jsonDecode(response.body);

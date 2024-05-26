@@ -26,7 +26,7 @@ class ChatService extends BaseService {
   }
 
   Future<Chat> createChat(String name) async {
-    final response = await super.post('/chats/create_chat/', {'name': name});
+    final response = await super.post('/chats/create_chat/', {'name': name}, headers: {});
     
     if (response.statusCode == 201) {
       final decodedResponse = utf8.decode(response.bodyBytes);
@@ -55,7 +55,7 @@ class ChatService extends BaseService {
   }
 
   Future<void> sendMessage(int chatId, String text, String authorType) async {
-    final response = await super.post('/chats/$chatId/create_message/', {'text': text, 'author_type': authorType});
+    final response = await super.post('/chats/$chatId/create_message/', {'text': text, 'author_type': authorType}, headers: {});
     
     if (response.statusCode != 201) {
       throw Exception('Error sending message: ${response.statusCode}');
@@ -63,7 +63,7 @@ class ChatService extends BaseService {
   }
 
   Future<String> getLLMResponse(int chatId, String text) async {
-    final response = await super.post('/chats/get_llm_response/', {'chat_id': chatId.toString(), 'text': text});
+    final response = await super.post('/chats/get_llm_response/', {'chat_id': chatId.toString(), 'text': text}, headers: {});
 
     if (response.statusCode == 200) {
       final decodedResponse = utf8.decode(response.bodyBytes);
