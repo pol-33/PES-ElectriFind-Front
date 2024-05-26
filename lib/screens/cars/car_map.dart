@@ -577,7 +577,7 @@ class CarMapPageState extends State<CarMapPage> {
 
     await UserService().updateUserPoints(user.email, action);
     await _fetchUserInfo();
-    print('Punts guanyats: ${user.punts}');
+
     setState(() {
       _confettiController.play();
       routeCreated = !routeCreated;
