@@ -595,6 +595,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   Future<void> _arribadaDesti() async {
 
     await UserService().updateUserPoints(user.email, action);
+    await _fetchUserInfo();
     setState(() {
       _confettiController.play();
       routeCreated = !routeCreated;

@@ -1,4 +1,4 @@
-import 'package:electrifind/screens/cars/myCars.dart';
+import 'package:electrifind/screens/cars/my_cars.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';  
@@ -83,7 +83,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                       child: Row(
                         children: [
                           IconButton(
-                            icon: Icon(Icons.garage),   // icono provisional
+                            icon: const Icon(Icons.garage),   // icono provisional
                             onPressed: () {
                               // Acción a realizar cuando el botón es presionado
                               Navigator.push(

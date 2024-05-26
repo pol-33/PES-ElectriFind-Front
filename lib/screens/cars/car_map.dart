@@ -20,6 +20,7 @@ import 'package:http/http.dart' as http;
 import 'package:label_marker/label_marker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:confetti/confetti.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 import '/components/marker_icon_generator.dart';
@@ -75,6 +76,19 @@ class CarMapPageState extends State<CarMapPage> {
   late User user;
   String action = ' ';
   int puntsGuanyats = 0;
+
+  Map<String, Color> colorMap = {
+    'rojo': Colors.red,
+    'azul': Colors.blue,
+    'verde': Colors.green,
+    'amarillo': Colors.yellow,
+    'naranja': Colors.orange,
+    'rosa': const Color.fromARGB(255, 227, 125, 159),
+    'lila': const Color.fromARGB(255, 155, 31, 176),
+    'plateado': const Color.fromARGB(255, 191, 190, 190),
+    'dorado':  const Color.fromARGB(255, 243, 202, 66),
+  };
+
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -151,6 +165,40 @@ class CarMapPageState extends State<CarMapPage> {
           ),
         );
       }
+    });
+  }
+
+  Future<void> _createCustomIcon() async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? selectedColorName = prefs.getString('selectedColor');
+
+    Color carColor;
+    if (selectedColorName != null && colorMap.containsKey(selectedColorName)) {
+      carColor = colorMap[selectedColorName]!;
+    } else {
+      carColor = Colors.black;  // color por defecto si no hay un coche seleccionado
+    }
+
+    final markerGenerator = MarkerGenerator(90);
+
+    LatLng currentPosition = await _getCurrentLocation();
+
+    final customCarIcon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.directions_car,
+      carColor,
+      Colors.black,
+      Colors.white,
+    );
+
+    final marker = Marker(
+      markerId: const MarkerId('custom_marker'),
+      position: currentPosition,
+      icon: customCarIcon,
+    );
+
+    setState(() {
+      _markers.add(marker);
     });
   }
 
@@ -308,8 +356,9 @@ class CarMapPageState extends State<CarMapPage> {
 
     setState(() {
       _markers.clear();
-      temps = routeData['total_duration'];
+      _createCustomIcon();
 
+      temps = routeData['total_duration'];
       double h = _convertirTemps(temps);
 
       if (h < 1) {
@@ -425,6 +474,8 @@ class CarMapPageState extends State<CarMapPage> {
 
     LatLng currentPosition = await _getCurrentLocation();
 
+    _createCustomIcon();
+
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
 
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
@@ -492,7 +543,7 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  Future<void> _fetchUserInfo() async {
+  _fetchUserInfo() async {
     user = await UserService().getUserInfo();
   }
 
@@ -519,6 +570,8 @@ class CarMapPageState extends State<CarMapPage> {
   Future<void> _arribadaDesti() async {
 
     await UserService().updateUserPoints(user.email, action);
+    await _fetchUserInfo();
+    print('Punts guanyats: ${user.punts}');
     setState(() {
       _confettiController.play();
       routeCreated = !routeCreated;
@@ -542,13 +595,14 @@ class CarMapPageState extends State<CarMapPage> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text('Has ganado $puntsGuanyats puntos'),
-              Text('Tus puntos: ${user.punts}'),
+              Text('Tus puntos: ${user.punts}'),  
             ],
           ),
         );
       },
     );
   }
+
   
   @override
   Widget build(BuildContext context) {
@@ -572,8 +626,9 @@ class CarMapPageState extends State<CarMapPage> {
               }
               await _fetchAirPoints();
               _createMarkersAir(_airStations);
+              await _createCustomIcon();
             },
-            myLocationEnabled: true,
+            myLocationEnabled: false,
             markers: _markers,
           ),
           Positioned(
