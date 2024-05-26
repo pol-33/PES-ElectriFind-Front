@@ -51,6 +51,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   Map<String, dynamic> destiRuta = {};
 
   late GoogleMapController _controller;
+  Key _mapKey = UniqueKey();
   late ConfettiController _confettiController;
   late String keyApi;
 
@@ -212,9 +213,10 @@ class BikeMapPageState extends State<BikeMapPage> {
             );
           },
         );
-      }
-      else {
-        _setMapLocation();
+      } else {
+        setState(() {
+          _mapKey = UniqueKey();
+        });
       }
     }
   }
@@ -225,10 +227,10 @@ class BikeMapPageState extends State<BikeMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
-        if(!destinationSelected){
-        _controller.animateCamera(
-          CameraUpdate.newCameraPosition(_initialCameraPosition),
-        );
+        if (!destinationSelected){
+          _controller.animateCamera(
+            CameraUpdate.newCameraPosition(_initialCameraPosition),
+          );
         }
       }
     });
@@ -632,6 +634,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       body: Stack (
         children: [
           GoogleMap(
+            key: _mapKey,
             initialCameraPosition: _initialCameraPosition,
             style: _mapStyleString,
             mapToolbarEnabled: false,
@@ -1013,17 +1016,24 @@ class BikeMapPageState extends State<BikeMapPage> {
               ], 
             ),
           ),
+          Positioned(
+            bottom: _calculateFabPosition(), // Use the function to calculate the position
+            left: 16.0, // Fixed position from the left
+            child: FloatingActionButton(
+              onPressed: _setMapLocation,
+              child: const Icon(Icons.location_on),
+            ),
+          ),
         ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0),
-        child: FloatingActionButton(
-          onPressed:_setMapLocation,
-          child: const Icon(Icons.location_on),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
+  }
+
+  double _calculateFabPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
   }
 
   void _showFiltersDialog(BuildContext context) {
