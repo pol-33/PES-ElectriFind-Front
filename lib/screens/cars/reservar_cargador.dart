@@ -29,11 +29,11 @@ class ReservarScreenState extends State<ReservarScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('No es pot reservar'),
-          content: Text('Aquest carregador ja està reservat. No es pot fer una nova reserva.'),
+          title: const Text('No es pot reservar'),
+          content: const Text('Aquest carregador ja està reservat. No es pot fer una nova reserva.'),
           actions: <Widget>[
             TextButton(
-              child: Text('Tancar'),
+              child: const Text('Tancar'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -49,22 +49,23 @@ class ReservarScreenState extends State<ReservarScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Reservar'),
-          content: Text('Desitjes reservar aquest carregador?'),
+          title: const Text('Reservar'),
+          content: const Text('Desitjes reservar aquest carregador?'),
           actions: <Widget>[
             TextButton(
-              child: Text('Cancel.lar'),
+              child: const Text('Cancel.lar'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: Text('Reservar'),
+              child: const Text('Reservar'),
               onPressed: () async {
                 // Acción a realizar cuando se pulsa el botón "Reservar"
                 try {
-                  await ChargingPointService.postChargingPointReservation(focusedDay as String, startTime, endTime, chargerId as String);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Reserva realizada con éxito')));
+                  final chargingPointService = ChargingPointService();
+                  await chargingPointService.postChargingPointReservation(focusedDay as String, startTime, endTime, chargerId as String);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reserva realizada con éxito')));
                 } catch (e) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error realizando la reserva: $e')));
                 }
@@ -141,7 +142,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                             ),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState == ConnectionState.waiting) {
-                                return CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
+                                return const CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
                               } else if (snapshot.hasError) {
                                 return Text('Error: ${snapshot.error}');
                               } else {
@@ -158,7 +159,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                                     ),
                                     builder: (context, snapshot) {
                                       if (snapshot.connectionState == ConnectionState.waiting) {
-                                        return CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
+                                        return const CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
                                       } else if (snapshot.hasError) {
                                         return Text('Error: ${snapshot.error}');
                                       } else {
