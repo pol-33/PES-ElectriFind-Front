@@ -1,5 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
+
+import 'package:electrifind/constants/colors.dart';
 
 class MyCarsScreen extends StatefulWidget {
   const MyCarsScreen({super.key, Key? screenKey});
@@ -11,6 +14,8 @@ class MyCarsScreen extends StatefulWidget {
 class _MyCarsScreenState extends State<MyCarsScreen> {
   
   late Future<List<Map<String, dynamic>>> carsFuture; 
+
+  int? selectedIndex;
 
   Map<String, Color> colorMap = {
     'rojo': Colors.red,
@@ -116,12 +121,36 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16,
                                         ),
-                                      ),
-                                      
+                                      ), 
                                     ],
                                   ),
                                   const SizedBox(height: 5),
                                   
+                                  TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        if (selectedIndex == index) {
+                                          selectedIndex = null; // Si ya está seleccionado, desmarcar
+                                        } else {
+                                          selectedIndex = index; // Si no está seleccionado, marcar
+                                        }
+                                      });
+                                    },
+                                    child: Text(
+                                      index == selectedIndex ? 'Seleccionado' : 'Seleccionar',
+                                      style: TextStyle(
+                                        color: Colors.black, // El color del texto es siempre negro
+                                      ),
+                                    ),
+                                    style: ButtonStyle(
+                                      backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                                        (Set<MaterialState> states) {
+                                          if (index == selectedIndex) return turquesa; // Si está seleccionado, el color es amarillo
+                                          return Colors.grey; // Si no está seleccionado, el color es azul
+                                        },
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
