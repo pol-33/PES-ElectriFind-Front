@@ -8,6 +8,9 @@ import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/services/third_party_service.dart';
+import 'package:electrifind/services/user_service.dart';
+import 'package:electrifind/models/user.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -68,6 +71,10 @@ class CarMapPageState extends State<CarMapPage> {
   String temps = "";
 
   Timer? _locationUpdateTimer;
+
+  late User user;
+  String action = ' ';
+  int punts = 0;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -286,11 +293,36 @@ class CarMapPageState extends State<CarMapPage> {
     }
   }
 
+  double convertir_temps(String temps) {
+    double hours;
+      if (temps.contains('h')) {
+        List<String> parts = temps.split(' ');
+        hours = int.parse(parts[0].replaceAll('h', '')) + int.parse(parts[1].replaceAll('min', '')) / 60;
+      } else {
+        hours = int.parse(temps.replaceAll('min', '')) / 60;
+      }
+    return hours;
+  }
+
   void _dibujarRuta(dynamic routeData) {
 
     setState(() {
       _markers.clear();
       temps = routeData['total_duration'];
+
+      double h = convertir_temps(temps);
+
+      if (h < 1) {
+        action = "rute_car_short";
+        punts = 3;
+      } else if (h >= 1 && h <= 3) {
+        action = "rute_car_medium";
+        punts = 5;
+      } else if (h > 3) {
+        action = "rute_car_long";
+        punts = 8;
+      }
+
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
@@ -421,6 +453,7 @@ class CarMapPageState extends State<CarMapPage> {
   @override
   void initState() {
     super.initState();
+    _fetchUserInfo();
     _confettiController = ConfettiController(duration: const Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteChargingPoints();
@@ -456,6 +489,10 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
+  Future<void> _fetchUserInfo() async {
+    user = await UserService().getUserInfo();
+  }
+
   void mostrarPopup(BuildContext context, String mensaje) {
     showDialog(
       context: context,
@@ -471,6 +508,35 @@ class CarMapPageState extends State<CarMapPage> {
               },
             ),
           ],
+        );
+      },
+    );
+  }
+
+  Future<void> arribada_desti() async {
+
+    await UserService().updateUserPoints(user.email, action);
+    setState(() {
+      _confettiController.play();
+      routeCreated = !routeCreated;
+      showButtonInici = true;
+      showArrivalButton = false;
+      _locationUpdateTimer?.cancel();
+      _createMarkers(_chargingPoints);
+      _polylines.clear();
+    });
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        // Cierra el cuadro de diálogo después de 3 segundos
+        Future.delayed(const Duration(seconds: 3), () {
+          Navigator.of(context).pop();
+        });
+
+        return AlertDialog(
+          title: const Text('Enhorabuena'),
+          content: Text('Has ganado $punts puntos'),
         );
       },
     );
@@ -664,13 +730,7 @@ class CarMapPageState extends State<CarMapPage> {
                                           minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
                                         onPressed: () {
-                                          _confettiController.play();
-                                          routeCreated = !routeCreated;
-                                          showButtonInici = true;
-                                          showArrivalButton = false;
-                                          _locationUpdateTimer?.cancel();
-                                          _createMarkers(_chargingPoints);
-                                          _polylines.clear();
+                                          arribada_desti();
                                         }, 
                                         child: const Text(
                                           'Destino',

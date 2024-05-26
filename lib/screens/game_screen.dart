@@ -23,7 +23,7 @@ class _GameScreenState extends State<GameScreen> {
   List<List<int?>> board = List.generate(9, (_) => List.filled(9, null));
   List<List<bool>> errors = List.generate(9, (_) => List.filled(9, false));
 
-  final ConfettiController _confettiController = ConfettiController(duration: const Duration(seconds: 5));
+  final ConfettiController _confettiController = ConfettiController(duration: const Duration(seconds: 3));
 
   List<List<int>> puzzle = List.generate(9, (_) => List.filled(9, 0));
   List<List<int>> solution = List.generate(9, (_) => List.filled(9, 0));
@@ -100,9 +100,9 @@ class _GameScreenState extends State<GameScreen> {
           },
         );
 
-        UserService().updateUserPoints(user.email, user.punts + 5);
+        UserService().updateUserPoints(user.email, 'sudoku_complete');
 
-        Future.delayed(const Duration(seconds: 5), () {
+        Future.delayed(const Duration(seconds: 3), () {
           Navigator.of(context).pop();
         });
       }
