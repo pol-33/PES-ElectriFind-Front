@@ -60,6 +60,7 @@ class CarMapPageState extends State<CarMapPage> {
   bool showButtonInici = true;
   bool showArrivalButton = false;
   String destination = '';
+  final FocusNode _focusNodeDesti = FocusNode();
 
   int filterPreviousMinKW = 0;
   int filterPreviousMaxKW = 500;
@@ -285,13 +286,17 @@ class CarMapPageState extends State<CarMapPage> {
     );
 
     if (routeData != null) {
-        _dibujarRuta(routeData);
-        setState((){
-          destinationSelected = false;
+      _dibujarRuta(routeData);
+      setState(() {
+        destinationSelected = false;
+      });
 
-        });
+      // Unfocus the text field
+      FocusScope.of(context).unfocus();  // Add this line
+      _focusNodeDesti.unfocus();  // Add this line
     }
   }
+
 
   double _convertirTemps(String temps) {
     double hours;
@@ -340,6 +345,7 @@ class CarMapPageState extends State<CarMapPage> {
     });
 
     routeCreated = true;
+
     route = routeData['points'];
     List<LatLng> points = [];
 
@@ -574,6 +580,7 @@ class CarMapPageState extends State<CarMapPage> {
               _createMarkersAir(_airStations);
             },
             myLocationEnabled: true,
+            zoomControlsEnabled: false,
             markers: _markers,
           ),
           Positioned(
@@ -608,6 +615,7 @@ class CarMapPageState extends State<CarMapPage> {
                 Expanded(
                   child: TextField(
                     controller: destinoController,
+                    focusNode: _focusNodeDesti,
                     decoration: InputDecoration(
                       hintText: 'Buscar aquí',
                       filled: true,
@@ -623,6 +631,8 @@ class CarMapPageState extends State<CarMapPage> {
                 IconButton(
                   icon: const Icon(Icons.search, color: Colors.white70),
                   onPressed: () async {
+                    FocusScope.of(context).unfocus(); // This line hides the keyboard and unselects the TextField
+
                     final String destino = destinoController.text;
 
                     BaseService bS = BaseService();
@@ -871,9 +881,40 @@ class CarMapPageState extends State<CarMapPage> {
               child: const Icon(Icons.location_on),
             ),
           ),
+          Positioned(
+            bottom: _calculateZoomButtonPosition(), // Use the function to calculate the position
+            right: 16.0, // Fixed position from the right
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  heroTag: "zoom_in",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomIn());
+                  },
+                  child: const Icon(Icons.add),
+                ),
+                FloatingActionButton(
+                  heroTag: "zoom_out",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomOut());
+                  },
+                  child: const Icon(Icons.remove),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  double _calculateZoomButtonPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
   }
 
   double _calculateFabPosition() {

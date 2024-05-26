@@ -70,6 +70,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   int temps = 0;
   int minMitj = 0;
   String t1 = "", t2 = "", t3 = "";
+  final FocusNode _focusNodeDesti = FocusNode();
 
   int filterPreviousMinHeight = 0;
   int filterPreviousMaxHeight = 200;
@@ -313,28 +314,33 @@ class BikeMapPageState extends State<BikeMapPage> {
     );
 
     if (routeData != null) {
+      setState((){
+        destinationSelected = false;
+        _processRoutesData(routeData);
+      });
+
+      // Unfocus the text field
+      FocusScope.of(context).unfocus();  // Add this line
+      _focusNodeDesti.unfocus();  // Add this line
+
+      int contaminacio = calculateContamination(destiRuta['lat'], destiRuta['lng']);
+      if(contaminacio < 50){
+      }
+      else if(contaminacio < 100){
         setState((){
-          destinationSelected = false;
-           _processRoutesData(routeData);
+          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
         });
-        int contaminacio = calculateContamination(destiRuta['lat'], destiRuta['lng']);
-        if(contaminacio < 50){
-        }
-        else if(contaminacio < 100){
-          setState((){
-            mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
-          });
-        }
-        else if(contaminacio < 150){
-          setState((){
-            mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
-          });
-        }
-        else{
-          setState((){
-            mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
-          });
-        }
+      }
+      else if(contaminacio < 150){
+        setState((){
+          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
+        });
+      }
+      else{
+        setState((){
+          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
+        });
+      }
     }
   }
 
@@ -652,6 +658,7 @@ class BikeMapPageState extends State<BikeMapPage> {
               _createMarkersAir(_airStations);
             },
             myLocationEnabled: true,
+            zoomControlsEnabled: false,
             markers: _markers,
           ),
 
@@ -688,6 +695,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                 Expanded(
                   child: TextField(
                     controller: destinoController,
+                    focusNode: _focusNodeDesti,
                     decoration: InputDecoration(
                       hintText: 'Buscar aquí',
                       filled: true,
@@ -703,6 +711,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                 IconButton(
                   icon: const Icon(Icons.search, color: Colors.white70),
                   onPressed: () async {
+                    FocusScope.of(context).unfocus(); // This line hides the keyboard and unselects the TextField
 
                     final String destino = destinoController.text;
                     
@@ -1024,12 +1033,43 @@ class BikeMapPageState extends State<BikeMapPage> {
               child: const Icon(Icons.location_on),
             ),
           ),
+          Positioned(
+            bottom: _calculateZoomButtonPosition(), // Use the function to calculate the position
+            right: 16.0, // Fixed position from the right
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  heroTag: "zoom_in",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomIn());
+                  },
+                  child: const Icon(Icons.add),
+                ),
+                FloatingActionButton(
+                  heroTag: "zoom_out",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomOut());
+                  },
+                  child: const Icon(Icons.remove),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
   double _calculateFabPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
+  }
+  
+  double _calculateZoomButtonPosition() {
     if (routeCreated) {
       return 340.0; // Adjust this value based on your UI
     }
