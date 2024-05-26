@@ -7,6 +7,7 @@ import 'package:electrifind/services/session_service.dart';
 import '../models/user.dart';
 
 class UserService extends BaseService {
+
   Future<User> getUserInfo() async {
     final response = await super.get('/users/info/');
     if (response.statusCode == 200) {
@@ -17,6 +18,7 @@ class UserService extends BaseService {
       throw Exception('Unable to load user info');
     }
   }
+
   Future<void> deleteUserCars() async {
     final response = await super.delete('/cars/users/delete-cars/');
     if (response.statusCode == 204) {
@@ -31,6 +33,7 @@ class UserService extends BaseService {
       SessionService.deleteTokens();
     } else {
       throw Exception('Unable to delete user account');
+    }
   }
 
 
