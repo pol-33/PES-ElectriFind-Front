@@ -614,7 +614,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         });
 
         return AlertDialog(
-          title: const Center(child: const Text('¡Enhorabuena!')),
+          title: const Center(child: Text('¡Enhorabuena!')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
