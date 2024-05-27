@@ -36,7 +36,6 @@ class UserService extends BaseService {
     }
   }
 
-
   Future<void> updateUserPoints(String email, String action) async {
     Map<String, String> body = {
       'email': email,
@@ -45,6 +44,17 @@ class UserService extends BaseService {
     final response = await super.put('/users/updatePoints/', body);
     if (response.statusCode != 200) {
       throw Exception('Unable to update user points');
+    }
+  }
+
+  Future<void> generateCode(String email) async {
+    Map<String, String> body = {
+      'email': email
+    };
+    final response = await super.put('/users/generateCode/', body);
+    if (response.statusCode == 204) {
+    } else {
+      throw Exception('Unable to generate recuperation code');
     }
   }
 }

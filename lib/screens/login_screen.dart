@@ -1,6 +1,6 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/merda.dart';
+import 'package:electrifind/screens/forgot_password.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
@@ -168,8 +168,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 5),
                     Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const Merda()),
-                      );}, child: const Text("T'has oblidat de la contrassenya?")),),
+                      MaterialPageRoute(builder: (context) => const ForgotPassword()),
+                      );}, child: const Text("T'has oblidat de la contrasenya?")),),
                     
                     const SizedBox(height: 55),
                     //const TextButton(onPressed: (){}, child: Text("T'has oblidat de la contrassenya?", style: TextStyle(color: Colors.white),)),

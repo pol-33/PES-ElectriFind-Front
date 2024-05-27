@@ -2,14 +2,14 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:flutter/material.dart';
 import '../../../../constants/image_strings.dart';
 
-class Merda extends StatefulWidget {
-  const Merda({super.key});
+class ForgotPassword extends StatefulWidget {
+  const ForgotPassword({super.key});
 
   @override
-  State<Merda> createState() => _MerdaState(); 
+  State<ForgotPassword> createState() => _ForgotPasswordState(); 
 }
 
-class _MerdaState extends State<Merda> with SingleTickerProviderStateMixin {
+class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProviderStateMixin {
 
   
   @override

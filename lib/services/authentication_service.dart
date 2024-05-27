@@ -133,4 +133,24 @@ class AuthenticationService extends BaseService {
     }
   }
 
+  Future<bool> forgotPassword(
+      //String username,
+      String code,
+      String newPassword)
+  async {
+    Map<String, String> registrationData = {
+      //'name': username,
+      'code': code,
+      'new': newPassword,
+    };
+    //canviar el path de register
+    Response response = await super.post('/users/forgotPassword/', registrationData, headers: {});
+
+    if (response.statusCode == 204) {
+      //aqui ns que hauria de posar
+      return true;
+    } else {
+      throw Exception('Invalid credentials');
+    }
+  }
 }
