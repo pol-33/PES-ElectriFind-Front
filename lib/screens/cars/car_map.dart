@@ -639,7 +639,7 @@ class CarMapPageState extends State<CarMapPage> {
             markers: _markers,
           ),
           Positioned(
-            top: 100, // 11% from the top
+            top: 130, // 11% from the top
             left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
             right: MediaQuery.of(context).size.width * 0.06, // 3% from the right
             child: ElevatedButton(
@@ -662,7 +662,7 @@ class CarMapPageState extends State<CarMapPage> {
             ),
           ),
           Positioned(
-            top: 30,
+            top: 60,
             left: 10,
             right: 10,
             child: Row(

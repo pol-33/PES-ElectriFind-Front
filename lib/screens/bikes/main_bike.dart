@@ -34,9 +34,7 @@ class BikeMainPageState extends State<BikeMainPage> {
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
           Positioned(
-
-        
-            top: 100,
+            top: _selectedIndex == 0 ? 130 : 55,
             left: 10,
             child: CircleAvatar(
               radius: 25,

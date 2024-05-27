@@ -38,9 +38,9 @@ class CarMainPageState extends State<CarMainPage> {
           Positioned.fill(
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
-          if (_selectedIndex == 0)
+          if (_selectedIndex != 3)
             Positioned(
-              top: 100,
+              top: _selectedIndex == 0 ? 130 : 55,
               left: 10,
               child: CircleAvatar(
                 radius: 25,
@@ -59,7 +59,7 @@ class CarMainPageState extends State<CarMainPage> {
             ),
           if (_selectedIndex == 0)
             Positioned(
-              top: 170,
+              top: 195,
               left: 10,
               child: CircleAvatar(
                 radius: 25,
