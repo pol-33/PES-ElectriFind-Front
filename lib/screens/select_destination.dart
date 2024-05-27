@@ -41,9 +41,11 @@ class SelectDestinationState extends State<SelectDestination> {
 
             TextField(
               controller: destinoController,
-              decoration: const InputDecoration(
-                labelText: 'Destino',
-                hintText: 'Introduce el destino',
+              decoration:  InputDecoration(
+                //labelText: 'Destino',
+                //hintText: 'Introduce el destino',
+                hintText: AppLocalizations.of(context)?.destination ?? "Destí",
+                labelText: AppLocalizations.of(context)?.introduceDestination ?? "Introdueix destí",
               ),
             ),
 

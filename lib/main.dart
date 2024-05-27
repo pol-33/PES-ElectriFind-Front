@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 Future main() async {
   // To load the .env file contents into dotenv.

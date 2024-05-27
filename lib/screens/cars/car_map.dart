@@ -29,6 +29,8 @@ import '../../models/cars/charging_point.dart';
 import '../../models/air_station.dart';
 import '/services/charging_point_service.dart';
 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 class CarMapPage extends StatefulWidget {
   const CarMapPage({super.key});
 
@@ -247,17 +249,17 @@ class CarMapPageState extends State<CarMapPage> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              title: const Text('Location permission'),
-              content: const Text('This app needs the location permission to work properly.'),
+              title: Text(AppLocalizations.of(context)?.locationPermissionTitle?? "Permís d'ubicació"),
+              content: Text(AppLocalizations.of(context)?.locationPermissionContent ?? "Aquesta aplicació necessita el permís d'ubicació per funcionar correctament."),
               actions: <Widget>[
                 TextButton(
-                  child: const Text('OK'),
+                  child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
                 ),
                 TextButton(
-                  child: const Text('Open settings'),
+                  child: Text(AppLocalizations.of(context)?.locationPermissionOpenSettingsButton ?? "Obre la configuració"),
                   onPressed: () {
                     Navigator.of(context).pop();
                     openAppSettings();
@@ -558,11 +560,11 @@ class CarMapPageState extends State<CarMapPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Cuidado!'),
+          title: Text(AppLocalizations.of(context)?.careful ?? 'Compte!'),
           content: Text(mensaje),
           actions: <Widget>[
             TextButton(
-              child: const Text('OK'),
+              child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -596,12 +598,12 @@ class CarMapPageState extends State<CarMapPage> {
         });
 
         return AlertDialog(
-          title: const Center(child: Text('¡Enhorabuena!')),
+          title: Center(child: Text(AppLocalizations.of(context)?.congratulations ?? 'Enhorabona!')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text('Has ganado $puntsGuanyats puntos'),
-              Text('Tus puntos: ${user.punts}'),  
+            Text(AppLocalizations.of(context)?.earnedPoints(puntsGuanyats) ?? 'Has guanyat $puntsGuanyats punts'),
+              Text(AppLocalizations.of(context)?.totalPoints(user.punts) ??'Tus puntos: ${user.punts}'),
             ],
           ),
         );
@@ -651,13 +653,13 @@ class CarMapPageState extends State<CarMapPage> {
               onPressed: () {
                 _showFiltersDialog(context);
               },
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(Icons.filter_alt, color: Colors.white70),
-                  SizedBox(width: 10),
-                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                  const Icon(Icons.filter_alt, color: Colors.white70),
+                  const SizedBox(width: 10),
+                  Text(AppLocalizations.of(context)?.filter ?? 'Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
                 ],
               ),
             ),
@@ -673,7 +675,7 @@ class CarMapPageState extends State<CarMapPage> {
                     controller: destinoController,
                     focusNode: _focusNodeDesti,
                     decoration: InputDecoration(
-                      hintText: 'Buscar aquí',
+                      hintText: AppLocalizations.of(context)?.searchHere ?? "Buscar aqui",
                       filled: true,
                       fillColor: Colors.greenAccent[300],
                       contentPadding: const EdgeInsets.all(15.0),
@@ -703,7 +705,7 @@ class CarMapPageState extends State<CarMapPage> {
                     } else {
                       if (mounted) {
                         setState(() {
-                          mostrarPopup(context, 'Error al calcular la ruta');
+                          mostrarPopup(context, AppLocalizations.of(context)?.routeCalculationError ?? "Error al calcular la ruta");
                         });
                       }
                     }
@@ -736,9 +738,9 @@ class CarMapPageState extends State<CarMapPage> {
                                   title: Row(
                                     children: [
                                       const SizedBox(width: 5),
-                                      const Text(
-                                        "Ruta:",
-                                        style: TextStyle(
+                                      Text(
+                                        AppLocalizations.of(context)?.route ?? "Ruta:",
+                                        style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 27,
                                           fontWeight: FontWeight.w700,
@@ -760,9 +762,9 @@ class CarMapPageState extends State<CarMapPage> {
                                             _polylines.clear();
                                           });
                                         },
-                                        child: const Text(
-                                          'Cancel·lar ruta',
-                                          style: TextStyle(color: Colors.white),
+                                        child: Text(
+                                          AppLocalizations.of(context)?.routeCanceled ?? "Cancel·la la ruta",
+                                          style: const TextStyle(color: Colors.white),
                                         ),
                                       ),
 
@@ -787,9 +789,9 @@ class CarMapPageState extends State<CarMapPage> {
                                               );
                                             });
                                           },
-                                          child: const Text(
-                                            'Iniciar ruta',
-                                            style: TextStyle(color: Colors.white),
+                                          child: Text(
+                                            AppLocalizations.of(context)?.beginRoute ?? "Iniciar ruta",
+                                            style: const TextStyle(color: Colors.white),
                                           ),
                                         ),
                                       ),
@@ -804,9 +806,9 @@ class CarMapPageState extends State<CarMapPage> {
                                           onPressed: () {
                                             _arribadaDesti();
                                           },
-                                          child: const Text(
-                                            'Destino',
-                                            style: TextStyle(color: Colors.white),
+                                          child: Text(
+                                            AppLocalizations.of(context)?.destination ?? "Destí",
+                                            style: const TextStyle(color: Colors.white),
                                           ),
                                         ),
                                       )
@@ -889,7 +891,7 @@ class CarMapPageState extends State<CarMapPage> {
                               onPressed: () {
                                 showRouteScreen(context);
                               },
-                              child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                              child: Text(AppLocalizations.of(context)?.directions ?? "Direccions", style: const TextStyle(color: Colors.white)),
                             ),
                             const SizedBox(width: 10),
                             ElevatedButton(
@@ -903,7 +905,7 @@ class CarMapPageState extends State<CarMapPage> {
                                   showArrivalButton = false;
                                 });
                               },
-                              child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                              child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel·lar', style: TextStyle(color: Colors.white)),
                             ),
                           ],
                         ),

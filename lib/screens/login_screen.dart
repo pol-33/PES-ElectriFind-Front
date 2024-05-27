@@ -124,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Image(image: const AssetImage(fotoInici), height: size.height * 0.15,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
-               Text(AppLocalizations.of(context)!.loginwelcome,  style: const TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
+              Text(AppLocalizations.of(context)?.loginwelcome ?? "Benvinguts de nou a ElectriFind",  style: const TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
 
 
               //section 2

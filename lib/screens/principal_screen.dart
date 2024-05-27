@@ -3,9 +3,9 @@ import 'package:electrifind/screens/bikes/main_bike.dart';
 import 'package:electrifind/screens/cars/main_car.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-
 import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/game_screen.dart';  
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
   final String title = 'ElectriFind';
@@ -31,17 +31,17 @@ class HomePage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 40),
+               const SizedBox(height: 40),
               _buildOptionCard(
                 context,
-                title: "Trobar rutes",
+                title: AppLocalizations.of(context)?.findRoutes ?? "Trobar rutes",
                 image: routes,
                 destination: const CarMainPage(),
               ),
               const SizedBox(height: 20),
               _buildOptionCard(
                 context,
-                title: "Trobar bicis",
+                title: AppLocalizations.of(context)?.findBikes ?? "Trobar bicis",
                 image: bikes,
                 destination: const BikeMainPage(),
               ),
@@ -65,7 +65,7 @@ class HomePage extends StatelessWidget {
                   );
                 },
                 backgroundColor: const Color.fromARGB(255, 218, 118, 255),
-                child: const Text('PLAY'),
+                child:  Text(AppLocalizations.of(context)?.play ?? 'PLAY'),
               ),
             ),
           ),

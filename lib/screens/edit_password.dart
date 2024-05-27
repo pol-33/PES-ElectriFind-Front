@@ -142,7 +142,7 @@ class EditPasswordState extends State<EditPassword> {
                       controller: _actualpasswordController,
                       style: const TextStyle(color: Colors.white),
                       decoration:  InputDecoration(
-                        prefixIcon: Icon(Icons.person_outline_outlined),
+                        prefixIcon: const Icon(Icons.person_outline_outlined),
                         //labelText: "Contrassenya actual",
                         //hintText: "Contrassenya actual",
                         labelText: AppLocalizations.of(context)?.currentPassword ?? "Contrassenya actual",

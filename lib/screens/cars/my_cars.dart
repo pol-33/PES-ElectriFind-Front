@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/constants/colors.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MyCarsScreen extends StatefulWidget {
   const MyCarsScreen({super.key, Key? screenKey});
@@ -61,11 +62,11 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                 padding: const EdgeInsets.only(top: 65.0),
                 child: Stack(
                   children: [
-                    const Align(
+                    Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'My Cars',
-                        style: TextStyle(
+                        AppLocalizations.of(context)?.myCars ?? 'My Cars',
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -176,7 +177,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                         },
                       );
                     } else {
-                      return const Center(child: Text('No se encontraron coches'));
+                      return Center(child: Text(AppLocalizations.of(context)?.carsNotFound ?? 'No se encontraron coches'));
                     }
                   },
                 ),

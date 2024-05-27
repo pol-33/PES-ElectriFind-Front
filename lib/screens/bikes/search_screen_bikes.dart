@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 class SearchScreenBikes extends StatefulWidget {
@@ -41,7 +42,7 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crea tu ruta!'),
+        title: Text(AppLocalizations.of(context)?.createRoute ?? 'Crea la teva ruta!'),
       ),
 
       body: Padding(
@@ -51,9 +52,9 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
           children: [
             TextField(
               controller: origenController,
-              decoration: const InputDecoration(
-                labelText: 'Origen',
-                hintText: 'Introduce el origen',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)?.origin ?? 'Origen',
+                hintText: AppLocalizations.of(context)?.enterOrigin ?? 'Introdueix origen',
               ),
             ),
 
@@ -95,19 +96,19 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
                   } else {
                     if (mounted) {
                       setState(() {
-                        mostrarPopup(context, 'No se ha podido obtener la ruta');
+                        mostrarPopup(context, AppLocalizations.of(context)?.routeNotFound ?? 'No se ha podido obtener la ruta');
                       });
                     }
                   }
                 } else {
                   if (mounted) {
                     setState(() {
-                      mostrarPopup(context, 'Error al conectar con el servidor');
+                      mostrarPopup(context, AppLocalizations.of(context)?.serverError ?? 'Error en connectar amb el servidor');
                     });
                   }
                 }
               },
-              child: const Text('Buscar Ruta'),
+              child: Text(AppLocalizations.of(context)?.searchRoute ?? 'Buscar Ruta'),
             ),
           ],
         ),
@@ -120,11 +121,11 @@ class SearchScreenBikesState extends State<SearchScreenBikes> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Cuidado!'),
+          title: Text(AppLocalizations.of(context)?.careful ?? 'Compte!'),
           content: Text(mensaje),
           actions: <Widget>[
             TextButton(
-              child: const Text('OK'),
+              child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
