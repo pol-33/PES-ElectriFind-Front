@@ -1,3 +1,4 @@
+import 'package:electrifind/components/bikes/report_station.dart';
 import 'package:flutter/material.dart';
 
 import '/services/bike_station_service.dart';
@@ -37,15 +38,97 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
     id = widget.id;
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fetchData();
+  }
+
   void _toggleFavoriteStatus() async {
     setState(() {
       isFavorite = !isFavorite;
     });
-
     if (isFavorite) {
       await BikeStationService().saveFavouriteBikeStation(id);
     } else {
       await BikeStationService().deleteFavouriteBikeStation(id);
+    }
+  }
+
+  Future<void> _getReported() async {
+    try {
+      bool isReported = await BikeStationService().isPointReported(widget.id);
+      if (isReported && mounted) {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.warning,
+                        color: Colors.yellow,
+                        size: 32,
+                      ),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Aquesta estació ha estat reportada per algun usuari.',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white, 
+                      backgroundColor: Colors.transparent, 
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                      minimumSize: const Size(70, 24), 
+                      shape: RoundedRectangleBorder( 
+                        borderRadius: BorderRadius.circular(8.0), 
+                        side: const BorderSide(color: Colors.white), 
+                      ),
+                    ),
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14
+                        ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      }
+    } catch (error) {
+      debugPrint('Error retrieving data: $error');
+    }
+  }
+
+  Future<void> _fetchData() async {
+    try {
+      await _getReported();
+      // Fetch evaluations
+    } catch (error) {
+      debugPrint('Error retrieving data: $error');
     }
   }
 
@@ -111,6 +194,27 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                                   "Book the charger",
                                   style: TextStyle(color: Colors.black),
                                 ),
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+                                        content:  SingleChildScrollView(
+                                          child: ReportStation(stationId: widget.id),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.report_problem,
+                                  size: 40,
+                                  //color: Color.fromARGB(184, 246, 80, 68),
+                                  color: Colors.yellow
+                                  ),
                               ),
                               IconButton(
                                 onPressed: () {

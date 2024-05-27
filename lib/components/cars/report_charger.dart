@@ -23,12 +23,20 @@ class _ReportChargerState extends State<ReportCharger> {
   final ChargingPointService _chargingPointService = ChargingPointService(); // Initialize ChargingPointService
 
 
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+  
   void _handleReportCharger() async {
     String comment = _commentController.text;
     
     try {
       // Call the reportChargingPoint method from ChargingPointService
       await _chargingPointService.reportChargingPoint(widget.chargerId, comment);
+
+      if (!mounted) return;
       
       // Show success message or navigate back
       ScaffoldMessenger.of(context).showSnackBar(
@@ -37,6 +45,8 @@ class _ReportChargerState extends State<ReportCharger> {
       
       Navigator.of(context).pop(); // Close the screen after reporting
     } catch (e) {
+      if (!mounted) return;
+
       // Handle error
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to report charger: $e')),
