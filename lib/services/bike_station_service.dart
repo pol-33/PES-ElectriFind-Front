@@ -74,18 +74,18 @@ class BikeStationService extends BaseService {
   }
 
   Future<void> reportStation(int stationId, String issueDescription) async {
-  Map<String, String> body = {
-    'station_id': stationId.toString(),
-    'comment': issueDescription, 
-  };
-  try {
-    final response = await super.post('/bike_stations/report/$stationId/', body);
-    if (response.statusCode != 201) {
-      throw Exception('Error reporting bike station: ${response.statusCode}');
+    Map<String, String> body = {
+      'station_id': stationId.toString(),
+      'comment': issueDescription, 
+    };
+    try {
+      final response = await super.post('/bike_stations/report/$stationId/', body, headers: {});
+      if (response.statusCode != 201) {
+        throw Exception('Error reporting bike station: ${response.statusCode}');
+      }
+    } catch (error) {
+      throw Exception('Failed to report bike station: $error');
     }
-  } catch (error) {
-    throw Exception('Failed to report bike station: $error');
-  }
 }
 
   Future<bool> isPointReported(int stationtId) async {
