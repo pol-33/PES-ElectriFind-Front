@@ -129,7 +129,7 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                   children: [
 
                     Image(image: const AssetImage(cotxeCarregant), height: size.height * 0.2,),
-                    Text('Recuperation for: ' + widget.email),
+                    Text('Recuperation for: ${widget.email}'),
                     const SizedBox(height: 40),
                     TextFormField(
                       controller: _codeController,

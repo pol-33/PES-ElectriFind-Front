@@ -45,14 +45,10 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
         //mirem que la contrassenya actual coincideixi amb la de l'usuari
         //await _userService.forgotPassword(widget.email, code, news);
         if (mounted) {
-          if (await _userService.generateCode(email))
-          {
-            if (mounted) {
-              Navigator.push(context,
-                MaterialPageRoute(builder: (context) => ForgotPassword(email: email,)), 
-              );
-            }
-          }
+          await _userService.generateCode(email);
+          Navigator.push(context,
+            MaterialPageRoute(builder: (context) => ForgotPassword(email: email,)), 
+          );
         }
       }
 
