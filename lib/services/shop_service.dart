@@ -13,6 +13,17 @@ class ShopService extends BaseService {
     }
   }
 
+  Future<List<Map<String, dynamic>>> getShopFotos() async {
+    final response = await super.get('/shop/fotos_shop/');
+    if (response.statusCode == 200) {
+      List<dynamic> jsonBody = jsonDecode(response.body);
+      List<Map<String, dynamic>> Fotos = List<Map<String, dynamic>>.from(jsonBody);
+      return Fotos;
+    } else {
+      throw Exception('Error al cargar los coches de la tienda');
+    }
+  }
+
    Future<List<Map<String, dynamic>>> getMyCars() async {
     final response = await super.get('/shop/my_cars/');
     if (response.statusCode == 200) {
@@ -28,6 +39,20 @@ class ShopService extends BaseService {
   Future<int> purchaseCar(int carId) async {
     try {
       final response = await post('/shop/purchase_car/', {'car_id': carId.toString()}, headers: {});
+      if (response.statusCode == 201) {
+        final responseData = jsonDecode(response.body);
+        return responseData['remaining_points'];
+      } else {
+        throw Exception('Error al realizar la compra: ${response.statusCode} ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Network Error: $e');
+    }
+  }
+
+  Future<int> purchaseFoto(int fotoId) async {
+    try {
+      final response = await post('/shop/purchase_foto/', {'car_id': fotoId.toString()}, headers: {});
       if (response.statusCode == 201) {
         final responseData = jsonDecode(response.body);
         return responseData['remaining_points'];

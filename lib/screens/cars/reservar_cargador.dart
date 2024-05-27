@@ -50,10 +50,10 @@ class ReservarScreenState extends State<ReservarScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Reservar'),
-          content: const Text('Desitjes reservar aquest carregador?'),
+          content: const Text('Desitges reservar aquest carregador?'),
           actions: <Widget>[
             TextButton(
-              child: const Text('Cancel.lar'),
+              child: const Text('Cancel·lar'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -61,15 +61,32 @@ class ReservarScreenState extends State<ReservarScreen> {
             TextButton(
               child: const Text('Reservar'),
               onPressed: () async {
-                // Acción a realizar cuando se pulsa el botón "Reservar"
                 try {
                   final chargingPointService = ChargingPointService();
-                  await chargingPointService.postChargingPointReservation(focusedDay as String, startTime, endTime, chargerId as String);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reserva realizada con éxito')));
+                  
+                  // Formatear focusedDay a formato yyyy-MM-dd
+                  String formattedDay = DateFormat('yyyy-MM-dd').format(focusedDay);
+                  print("object");
+                  // Realizar la reservar
+                  await chargingPointService.postChargingPointReservation(formattedDay, startTime, endTime, chargerId as String);
+                  print("hola");
+                  // Mostrar Snackbar de éxito
+                  /*ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Reserva realizada con éxito')),
+                  );*/
+
+                  // Cerrar el diálogo
+                  Navigator.of(context).pop();
                 } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error realizando la reserva: $e')));
+                  // Mostrar Snackbar de error
+                  /*ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error realizando la reserva: $e')),
+                  );*/
+
+                  // Cerrar el diálogo solo en caso de error
+                  // No deberías cerrar el diálogo si hay un error, para permitir que el usuario vea el mensaje de error.
+                  // Navigator.of(context).pop();
                 }
-                Navigator.of(context).pop();
               },
             ),
           ],
@@ -167,7 +184,8 @@ class ReservarScreenState extends State<ReservarScreen> {
 
                                         return ElevatedButton(
                                           onPressed: () {
-                                            if (isAvailable == true) {
+                                            if (isAvailable ) {
+                                              print("object");
                                               _showReserveDialog(context, focusedDay, startTime, endTime, widget.chargerId);
                                             }
                                             else if (isMine) {
