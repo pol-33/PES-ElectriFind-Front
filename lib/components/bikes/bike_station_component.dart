@@ -50,7 +50,7 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
 
   Future<void> _getReported() async {
     try {
-      bool isReported = await BikeStationService().isPointReported(widget.id);
+      bool isReported = await BikeStationService().isPointReported(id);
       if (isReported && mounted) {
         showDialog(
           context: context,
@@ -196,7 +196,7 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                                       return AlertDialog(
                                         backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
                                         content:  SingleChildScrollView(
-                                          child: ReportStation(stationId: widget.id),
+                                          child: ReportStation(stationId: id),
                                         ),
                                       );
                                     },
