@@ -636,8 +636,7 @@ class CarMapPageState extends State<CarMapPage> {
               _createMarkersAir(_airStations);
               await _createCustomIcon();
             },
-
-            myLocationEnabled: false,
+            myLocationEnabled: true,
             zoomControlsEnabled: false,
             markers: _markers,
           ),
