@@ -1,3 +1,4 @@
+import 'package:electrifind/screens/cars/my_cars.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';  
@@ -77,6 +78,23 @@ class _BotigaScreenState extends State<BotigaScreen> {
                         ],
                       ),
                     ),
+                    Positioned(
+                      left: 20,
+                      child: Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.garage),   // icono provisional
+                            onPressed: () {
+                              // Acción a realizar cuando el botón es presionado
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => const MyCarsScreen()),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -149,7 +167,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                         ShopService().purchaseCar(carId).then((remainingPoints) {
                                             _fetchShopCars();
                                             setState(() {
-                                                userPoints = remainingPoints as int; 
+                                                userPoints = remainingPoints; 
                                             });
                                             showDialog(
                                                 context: context,

@@ -43,13 +43,9 @@ class BikeFavouriteChargersState extends State<BikeFavouriteChargers> {
       context: context,
       builder: (BuildContext context) {
         return BikeStationComponent(
-          id: bikeStation.stationId,
           isFavorite: true,
-          isVisible: true, 
-          direction: bikeStation.address, 
-          stars: bikeStation.stars, 
-          capacity: bikeStation.capacity,
-          height: bikeStation.altitud,
+          isVisible: true,
+          bikeStation: bikeStation,
         );
       },
     ).then((_) async {

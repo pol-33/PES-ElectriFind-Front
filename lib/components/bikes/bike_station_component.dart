@@ -1,4 +1,5 @@
 import 'package:electrifind/components/bikes/report_station.dart';
+import 'package:electrifind/models/bikes/bike_station.dart';
 import 'package:flutter/material.dart';
 
 import '/services/bike_station_service.dart';
@@ -6,22 +7,14 @@ import '/services/bike_station_service.dart';
 class BikeStationComponent extends StatefulWidget {
   const BikeStationComponent({
     super.key,
-    required this.id,
     required this.isVisible,
     required this.isFavorite,
-    required this.direction,
-    required this.stars,
-    required this.capacity,
-    required this.height,
+    required this.bikeStation
   });
 
-  final int id;
   final bool isVisible;
   final bool isFavorite;
-  final String direction;
-  final int stars;
-  final int capacity;
-  final double height;
+  final BikeStation bikeStation;
 
   @override
   State<BikeStationComponent> createState() => _BikeStationComponentState();
@@ -35,7 +28,7 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
   void initState() {
     super.initState();
     isFavorite = widget.isFavorite;
-    id = widget.id;
+    id = widget.bikeStation.stationId;
   }
 
   @override
@@ -180,8 +173,8 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Stars(num: widget.stars), //ToDo: Stars Icons Widget (5*stars plus color)
-                          Text(widget.direction, style: const TextStyle(color: Colors.white)),
+                          Stars(num: widget.bikeStation.stars), //ToDo: Stars Icons Widget (5*stars plus color)
+                          Text(widget.bikeStation.address, style: const TextStyle(color: Colors.white)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
                             children: [
@@ -254,26 +247,25 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                       style: TextStyle(color: Colors.white),
                     ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(Icons.charging_station, color: Colors.white, size: 50,),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "${widget.capacity} slots de bicis disponibles",
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            Text(
-                              "Altura: ${widget.height.toInt()} metres", // Replace with your actual altitude variable
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                          ],
-                        ),
                         IconButton(
                           padding: const EdgeInsets.all(5),
                           onPressed: () {},
                           icon: const Icon(Icons.info, color: Colors.white, size: 45,),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Mechanicals: ${widget.bikeStation.mechanicalAvailability} | Electricals: ${widget.bikeStation.electricalAvailability} | Docks: ${widget.bikeStation.docksAvailable}",
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            Text(
+                              "Altura: ${widget.bikeStation.altitud.toInt()} metres", // Replace with your actual altitude variable
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ],
                         ),
                       ],
                     ),

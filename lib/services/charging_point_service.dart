@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:core';
+
+import 'package:electrifind/models/cars/reservation.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart';
 import 'base_service.dart';
 import '../models/cars/charging_point.dart';
 import '../models/cars/rating.dart';
@@ -19,6 +21,33 @@ class ChargingPointService extends BaseService {
       throw Exception('Unable to load charging point data${response.statusCode}');
     }
   }
+
+  Future<List<Reservation>> getReservations(id, day) async {
+    final response = await super.get('/charger_reservation/info/$id/$day');
+        
+    if (response.statusCode == 200) {
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
+      List<Reservation> reservations = Reservation.fromJson(responseBody) as List<Reservation>;
+      return reservations;
+    } else {
+      throw Exception('Unable to load charging point data${response.statusCode}');
+    }
+  }
+
+  Future<bool> reservat(int id, String day, String horaIni, String horaFi) async {
+  final response = await super.get('/charger_reservation/reservat/$id/$day/$horaIni/$horaFi');
+      
+  if (response.statusCode == 200) {
+    final response2 = utf8.decode(response.bodyBytes);
+    final responseBody = jsonDecode(response2);
+
+    bool reservat = responseBody['available'] as bool;
+    return reservat;
+  } else {
+    throw Exception('Unable to load charging point data${response.statusCode}');
+  }
+}
 
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
     final response = await super.get('/charging_points/all/');
@@ -60,14 +89,14 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> saveFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()});
+    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()}, headers: {});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()});
+    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()}, headers: {});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -88,12 +117,12 @@ class ChargingPointService extends BaseService {
         http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
 
         if (response.statusCode == 201) {
-          print('Successfully uploaded');
+          debugPrint('Successfully uploaded');
         } else if (response.statusCode == 400){
           throw Exception('Ja heu valorat aquest carregador');
         }
         else {
-          print('Failed to upload: ${response.statusCode}');
+          debugPrint('Failed to upload: ${response.statusCode}');
           throw Exception('Failed to upload');
         }
       } 
@@ -186,7 +215,7 @@ class ChargingPointService extends BaseService {
     'comment': issueDescription, // changed 'description' to 'comment'
   };
   try {
-    final response = await super.post('/charging_points/report/$chargingPointId', body);
+    final response = await super.post('/charging_points/report/$chargingPointId', body, headers: {});
     if (response.statusCode != 201) {
       throw Exception('Error reporting charging point: ${response.statusCode}');
     }

@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:electrifind/components/cars/charging_points_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/services/third_party_service.dart';
+import 'package:electrifind/services/user_service.dart';
+import 'package:electrifind/models/user.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -15,6 +19,9 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:label_marker/label_marker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:confetti/confetti.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
@@ -38,6 +45,8 @@ class CarMapPageState extends State<CarMapPage> {
   List<ChargingPoint> _favouriteChargingPoints = [];
 
   late GoogleMapController _controller;
+  Key _mapKey = UniqueKey();
+  late ConfettiController _confettiController;
   late String keyApi; 
 
   final TextEditingController destinoController = TextEditingController();
@@ -50,7 +59,9 @@ class CarMapPageState extends State<CarMapPage> {
   bool routeCreated = false;
   bool destinationSelected = false;
   bool showButtonInici = true;
+  bool showArrivalButton = false;
   String destination = '';
+  final FocusNode _focusNodeDesti = FocusNode();
 
   int filterPreviousMinKW = 0;
   int filterPreviousMaxKW = 500;
@@ -62,6 +73,23 @@ class CarMapPageState extends State<CarMapPage> {
   String temps = "";
 
   Timer? _locationUpdateTimer;
+
+  late User user;
+  String action = ' ';
+  int puntsGuanyats = 0;
+
+  Map<String, Color> colorMap = {
+    'rojo': Colors.red,
+    'azul': Colors.blue,
+    'verde': Colors.green,
+    'amarillo': Colors.yellow,
+    'naranja': Colors.orange,
+    'rosa': const Color.fromARGB(255, 227, 125, 159),
+    'lila': const Color.fromARGB(255, 155, 31, 176),
+    'plateado': const Color.fromARGB(255, 191, 190, 190),
+    'dorado':  const Color.fromARGB(255, 243, 202, 66),
+  };
+
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -86,6 +114,13 @@ class CarMapPageState extends State<CarMapPage> {
       const Color(0xFFFDFF00),  // Replace with your circle color
       const Color(0xFF006493),  // Replace with your background color
     );
+
+    final occupiedIcon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.electric_car,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      Colors.red,  // Replace with your circle color
+      const Color(0xFF006493),  // Replace with your background color
+    );
       
     setState(() {
       _markers.clear();      
@@ -95,7 +130,7 @@ class CarMapPageState extends State<CarMapPage> {
           Marker(
             markerId: MarkerId(chargingPoints[i].id.toString()),
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
-            icon: icon,
+            icon: chargingPoints[i].occupied ? occupiedIcon : icon,
             onTap: () {
                 _showChargingPointComponent(context, chargingPoints[i]);
               }
@@ -131,6 +166,40 @@ class CarMapPageState extends State<CarMapPage> {
           ),
         );
       }
+    });
+  }
+
+  Future<void> _createCustomIcon() async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? selectedColorName = prefs.getString('selectedColor');
+
+    Color carColor;
+    if (selectedColorName != null && colorMap.containsKey(selectedColorName)) {
+      carColor = colorMap[selectedColorName]!;
+    } else {
+      carColor = Colors.black;  // color por defecto si no hay un coche seleccionado
+    }
+
+    final markerGenerator = MarkerGenerator(90);
+
+    LatLng currentPosition = await _getCurrentLocation();
+
+    final customCarIcon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.directions_car,
+      carColor,
+      Colors.black,
+      Colors.white,
+    );
+
+    final marker = Marker(
+      markerId: const MarkerId('custom_marker'),
+      position: currentPosition,
+      icon: customCarIcon,
+    );
+
+    setState(() {
+      _markers.add(marker);
     });
   }
 
@@ -198,9 +267,10 @@ class CarMapPageState extends State<CarMapPage> {
             );
           },
         );
-      }
-      else {
-        _setMapLocation();
+      } else {
+        setState(() {
+          _mapKey = UniqueKey();
+        });
       }
     }
   }
@@ -211,10 +281,10 @@ class CarMapPageState extends State<CarMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
-        if(!destinationSelected){
-        _controller.animateCamera(
-          CameraUpdate.newCameraPosition(_initialCameraPosition),
-        );
+        if (!destinationSelected) {
+          _controller.animateCamera(
+            CameraUpdate.newCameraPosition(_initialCameraPosition),
+          );
         }
       }
     });
@@ -224,7 +294,9 @@ class CarMapPageState extends State<CarMapPage> {
 
     if (locationData != null) {
       destination = locationData['name'];
-      destinationSelected = true;
+      setState(() {
+        destinationSelected = true;
+      });
       final Map<String, dynamic> location = locationData['location'];
 
       final CameraPosition cameraPosition = CameraPosition(
@@ -262,19 +334,49 @@ class CarMapPageState extends State<CarMapPage> {
     );
 
     if (routeData != null) {
-        _dibujarRuta(routeData);
-        setState((){
-          destinationSelected = false;
+      _dibujarRuta(routeData);
+      setState(() {
+        destinationSelected = false;
+      });
 
-        });
+      // Unfocus the text field
+      FocusScope.of(context).unfocus();  // Add this line
+      _focusNodeDesti.unfocus();  // Add this line
     }
+  }
+
+
+  double _convertirTemps(String temps) {
+    double hours;
+      if (temps.contains('h')) {
+        List<String> parts = temps.split(' ');
+        hours = int.parse(parts[0].replaceAll('h', '')) + int.parse(parts[1].replaceAll('min', '')) / 60;
+      } else {
+        hours = int.parse(temps.replaceAll('min', '')) / 60;
+      }
+    return hours;
   }
 
   void _dibujarRuta(dynamic routeData) {
 
     setState(() {
       _markers.clear();
+      _createCustomIcon();
+
       temps = routeData['total_duration'];
+      double h = _convertirTemps(temps);
+
+      if (h < 1) {
+        action = "rute_car_short";
+        puntsGuanyats = 3;
+      } else if (h >= 1 && h <= 3) {
+        action = "rute_car_medium";
+        puntsGuanyats = 5;
+      } else if (h > 3) {
+        action = "rute_car_long";
+        puntsGuanyats = 8;
+      }
+
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
@@ -292,6 +394,7 @@ class CarMapPageState extends State<CarMapPage> {
     });
 
     routeCreated = true;
+
     route = routeData['points'];
     List<LatLng> points = [];
 
@@ -360,7 +463,7 @@ class CarMapPageState extends State<CarMapPage> {
 
   LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
 
-    LatLng closestPoint = LatLng(double.infinity, double.infinity);
+    LatLng closestPoint = const LatLng(double.infinity, double.infinity);
     double closestDistance = double.infinity;
 
     for (LatLng point in pointsToCover) {
@@ -377,6 +480,8 @@ class CarMapPageState extends State<CarMapPage> {
 
     LatLng currentPosition = await _getCurrentLocation();
 
+    _createCustomIcon();
+
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
 
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
@@ -385,6 +490,9 @@ class CarMapPageState extends State<CarMapPage> {
 
     _pointsToCover.removeRange(0, closestPointIndex);
 
+    if (_pointsToCover.length <= 3) {
+      showArrivalButton = true;
+    }
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
 
@@ -393,7 +501,7 @@ class CarMapPageState extends State<CarMapPage> {
   void _updatePolylines() {
     setState(() {     
        _polylines.add(Polyline(
-        polylineId: PolylineId('ruta_recorrida'),
+        polylineId: const PolylineId('ruta_recorrida'),
         points: _pointsCovered,
         color: Colors.orange,
         width: 5,
@@ -405,6 +513,8 @@ class CarMapPageState extends State<CarMapPage> {
   @override
   void initState() {
     super.initState();
+    _fetchUserInfo();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteChargingPoints();
     rootBundle.loadString('assets/map_style.json').then((string) {
@@ -419,6 +529,12 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
+  }
+
   _fetchChargingPoints() async {
     List<ChargingPoint> chargingPoints = await ChargingPointService().getChargingPointsLocations();
     setState(() {
@@ -431,6 +547,10 @@ class CarMapPageState extends State<CarMapPage> {
     setState(() {
       _airStations = airStations;
     });
+  }
+
+  _fetchUserInfo() async {
+    user = await UserService().getUserInfo();
   }
 
   void mostrarPopup(BuildContext context, String mensaje) {
@@ -452,13 +572,51 @@ class CarMapPageState extends State<CarMapPage> {
       },
     );
   }
+
+  Future<void> _arribadaDesti() async {
+
+    await UserService().updateUserPoints(user.email, action);
+    await _fetchUserInfo();
+
+    setState(() {
+      _confettiController.play();
+      routeCreated = !routeCreated;
+      showButtonInici = true;
+      showArrivalButton = false;
+      _locationUpdateTimer?.cancel();
+      _createMarkers(_chargingPoints);
+      _polylines.clear();
+    });
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        Future.delayed(const Duration(seconds: 4), () {
+          Navigator.of(context).pop();
+        });
+
+        return AlertDialog(
+          title: const Center(child: Text('¡Enhorabuena!')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text('Has ganado $puntsGuanyats puntos'),
+              Text('Tus puntos: ${user.punts}'),  
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack (
+      body: Stack(
         children: [
           GoogleMap(
+            key: _mapKey,
             initialCameraPosition: _initialCameraPosition,
             style: _mapStyleString,
             mapToolbarEnabled: false,
@@ -474,8 +632,11 @@ class CarMapPageState extends State<CarMapPage> {
               }
               await _fetchAirPoints();
               _createMarkersAir(_airStations);
+              await _createCustomIcon();
             },
-            myLocationEnabled: true,
+
+            myLocationEnabled: false,
+            zoomControlsEnabled: false,
             markers: _markers,
           ),
           Positioned(
@@ -510,6 +671,7 @@ class CarMapPageState extends State<CarMapPage> {
                 Expanded(
                   child: TextField(
                     controller: destinoController,
+                    focusNode: _focusNodeDesti,
                     decoration: InputDecoration(
                       hintText: 'Buscar aquí',
                       filled: true,
@@ -525,11 +687,12 @@ class CarMapPageState extends State<CarMapPage> {
                 IconButton(
                   icon: const Icon(Icons.search, color: Colors.white70),
                   onPressed: () async {
+                    FocusScope.of(context).unfocus(); // This line hides the keyboard and unselects the TextField
 
                     final String destino = destinoController.text;
-                    
+
                     BaseService bS = BaseService();
-                    
+
                     http.Response response = await bS.get('/routes/get-info/?address=$destino&apiKey=$keyApi');
 
                     if (response.statusCode == 200) {
@@ -549,198 +712,274 @@ class CarMapPageState extends State<CarMapPage> {
               ],
             ),
           ),
-          routeCreated 
-          ? Align(
-              child: DraggableScrollableSheet(
-              initialChildSize: 0.4,
-              minChildSize: 0.1,
-              maxChildSize: 0.4,
-              builder: (BuildContext context, scrollController) {
-                return Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Container(
-                      color: Colors.black,
-                      child: ListView.builder(
-                        controller: scrollController,
-                        itemCount: 1,
-                        itemBuilder: (BuildContext context, int index) {
-                          return  Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 15),
-                              ListTile(
-                                title: Row(
-                          children: [
-                            const SizedBox(width: 5), 
-                            const Text(
-                              "Ruta:",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 27,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 13),
-                           
-                            ElevatedButton(
-                                style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
-                                minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    routeCreated = !routeCreated;
-                                    showButtonInici = true;
-                                    _locationUpdateTimer?.cancel();
-                                    _createMarkers(_chargingPoints);
-                                    _polylines.clear();
-                                  });
-                                },
-                                child: const Text(
-                                  'Cancel·lar ruta',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                              ),
+          routeCreated
+            ? Align(
+                child: DraggableScrollableSheet(
+                initialChildSize: 0.4,
+                minChildSize: 0.1,
+                maxChildSize: 0.4,
+                builder: (BuildContext context, scrollController) {
+                  return Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                      Container(
+                        color: Colors.black,
+                        child: ListView.builder(
+                          controller: scrollController,
+                          itemCount: 1,
+                          itemBuilder: (BuildContext context, int index) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 15),
+                                ListTile(
+                                  title: Row(
+                                    children: [
+                                      const SizedBox(width: 5),
+                                      const Text(
+                                        "Ruta:",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 27,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 13),
 
-                              const SizedBox(width: 10), // Añade un espacio entre los botones
+                                      ElevatedButton(
+                                        style: ButtonStyle(
+                                        backgroundColor: MaterialStateProperty.all<Color>(Colors.red),
+                                        minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            routeCreated = !routeCreated;
+                                            showButtonInici = true;
+                                            _locationUpdateTimer?.cancel();
+                                            _createMarkers(_chargingPoints);
+                                            _polylines.clear();
+                                          });
+                                        },
+                                        child: const Text(
+                                          'Cancel·lar ruta',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
 
-                              Visibility (
-                                visible: showButtonInici,
-                                child: ElevatedButton(
-                                    style: ButtonStyle(
-                                      backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
-                                      minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
-                                    ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _updateCurrentPosition();
-                                        showButtonInici = false; // Oculta el botón después de hacer clic en él
-                                        _locationUpdateTimer = Timer.periodic(
-                                          const Duration(seconds: 1),
-                                          (Timer timer) {
-                                            _updateCurrentPosition();
+                                      const SizedBox(width: 10), // Añade un espacio entre los botones
+
+                                      Visibility(
+                                        visible: showButtonInici,
+                                        child: ElevatedButton(
+                                          style: ButtonStyle(
+                                            backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
+                                            minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                          ),
+                                          onPressed: () {
+                                            setState(() {
+                                              _updateCurrentPosition();
+                                              showButtonInici = false;
+                                              _locationUpdateTimer = Timer.periodic(
+                                                const Duration(seconds: 1),
+                                                (Timer timer) {
+                                                  _updateCurrentPosition();
+                                                },
+                                              );
+                                            });
                                           },
-                                        );
-                                      });
-                                    }, 
-                                    child: const Text(
-                                      'Iniciar ruta',
-                                      style: TextStyle(color: Colors.white),
-                                    ),
+                                          child: const Text(
+                                            'Iniciar ruta',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      ),
+
+                                      Visibility(
+                                        visible: showArrivalButton,
+                                        child: ElevatedButton(
+                                          style: ButtonStyle(
+                                            backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
+                                            minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                          ),
+                                          onPressed: () {
+                                            _arribadaDesti();
+                                          },
+                                          child: const Text(
+                                            'Destino',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      )
+                                    ],
                                   ),
-                              )
+                                ),
+
+                                Row(
+                                  children: [
+                                    const SizedBox(width: 20),
+                                    const Icon(
+                                      Icons.access_time,
+                                      color: altreTurquesa,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      temps,
+                                      style: const TextStyle(
+                                        color: altreTurquesa,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ],
                                 ),
-                              ), 
-                        Row(
-                          children: [
-                            const SizedBox(width: 20),
-                            const Icon(
-                              Icons.access_time,
-                              color: altreTurquesa,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              temps,
-                              style: const TextStyle(
-                                color: altreTurquesa,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),  
-                        const SizedBox(height: 15),      // Espacio entre el ListTile y la imagen
-                        Padding(
-                      padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 10),
-                          const Image(
-                            image: AssetImage(cargador),
-                            height: 70, // Establece la altura deseada de la imagen en pixels
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            duration,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                );
-              },
-)
-            )
-          : Container(),
-          destinationSelected 
-          ? Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                width: 260,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10), // set the border radius
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 32.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(destination, style: const TextStyle(fontSize: 14, color: Colors.black)),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          ElevatedButton(
-                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.blue)),
-                            onPressed: () {
-                              showRouteScreen(context);
-                            },
-                            child: const Text('Directions', style: TextStyle(color: Colors.white)),
-                          ),
-                          const SizedBox(width: 10), 
-                          ElevatedButton(
-                            style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
-                            onPressed: () {
-                              setState(() {
-                                destinationSelected = !destinationSelected;
-                                _createMarkers(_chargingPoints);
-                                _polylines.clear();
-                              });
-                            },
-                            child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
-                          ),
-                        ],
+
+                                const SizedBox(height: 15), // Espacio entre el ListTile y la imagen
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 10), // Ajusta el valor según tu preferencia
+                                  child: Row(
+                                    children: [
+                                      const SizedBox(width: 10),
+                                      const Image(
+                                        image: AssetImage(cargador),
+                                        height: 70, // Establece la altura deseada de la imagen en pixels
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        duration,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
                       ),
                     ],
-                  ),
-                ),
-              ),
+                  );
+                },
+              )
             )
           : Container(),
+          destinationSelected
+            ? Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  width: 260,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10), // set the border radius
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 32.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(destination, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ElevatedButton(
+                              style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.blue)),
+                              onPressed: () {
+                                showRouteScreen(context);
+                              },
+                              child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                            ),
+                            const SizedBox(width: 10),
+                            ElevatedButton(
+                              style: const ButtonStyle(backgroundColor: MaterialStatePropertyAll<Color>(Colors.red)),
+                              onPressed: () {
+                                setState(() {
+                                  destinationSelected = !destinationSelected;
+                                  _createMarkers(_chargingPoints);
+                                  _polylines.clear();
+                                  showButtonInici = true;
+                                  showArrivalButton = false;
+                                });
+                              },
+                              child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            : Container(),
+          Positioned(
+            left: 0,
+            top: MediaQuery.of(context).size.height / 2, // Altura centrada en la pantalla
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+                Colors.purple
+              ],
+            ),
+          ),
+          Positioned(
+            bottom: _calculateFabPosition(), // Use the function to calculate the position
+            left: 16.0, // Fixed position from the left
+            child: FloatingActionButton(
+              onPressed: _setMapLocation,
+              child: const Icon(Icons.location_on),
+            ),
+          ),
+          Positioned(
+            bottom: _calculateZoomButtonPosition(), // Use the function to calculate the position
+            right: 16.0, // Fixed position from the right
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  heroTag: "zoom_in",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomIn());
+                  },
+                  child: const Icon(Icons.add),
+                ),
+                FloatingActionButton(
+                  heroTag: "zoom_out",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomOut());
+                  },
+                  child: const Icon(Icons.remove),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0),
-        child: FloatingActionButton(
-          onPressed: _setMapLocation,
-          child: const Icon(Icons.location_on),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
   }
+
+  double _calculateZoomButtonPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
+  }
+
+  double _calculateFabPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
+  }
+
   
   void _showFiltersDialog(BuildContext context) {
     showDialog(

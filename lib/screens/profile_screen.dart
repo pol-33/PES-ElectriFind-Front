@@ -1,6 +1,9 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/screens/cars/edit_screen.dart';
+import 'package:electrifind/screens/payment_details_screen.dart';
+import 'package:electrifind/screens/payments_history_screen.dart';
 import 'package:electrifind/screens/login_screen.dart';
+import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
@@ -29,7 +32,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const MyApp()), // Adjust as needed
+              MaterialPageRoute(builder: (context) => const HomePage()), // Adjust as needed
             );
           },
         ),
@@ -41,21 +44,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                  child: CircularProgressIndicator()
+                child: CircularProgressIndicator(),
               );
             } else if (snapshot.hasData) {
               User user = snapshot.data!;
               return buildUserInfo(user);
             } else {
-              return const Center(
-                child: Text(
-                  'No user logged in',
-                  style: TextStyle(color: Colors.white70),
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Text(
+                      'No user logged in',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    ElevatedButton(
+                      child: const Text('Go to Welcome Screen', style: TextStyle(color: Colors.blue)),
+                      onPressed: () {
+                        AuthenticationService().logoutUser();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               );
             }
           },
-        )
+        ),
       ),
     );
   }
@@ -71,16 +89,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         children: [
           SizedBox(
-            width: 120, height: 120,
+            width: 120,
+            height: 120,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(100),
-              child: const Image(image: AssetImage('assets/images/user.jpg'),),
+              child: const Image(
+                image: AssetImage('assets/images/user.jpg'),
+              ),
             ),
           ),
-          const SizedBox(height: 10,),
-          Text(user.name, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 24,)),
-          Text(user.email, style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
-          const SizedBox(height: 3,),
+          const SizedBox(height: 10),
+          Text(
+            user.name,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              fontSize: 24,
+            ),
+          ),
+          Text(
+            user.email,
+            style: const TextStyle(
+              fontWeight: FontWeight.normal,
+              color: Colors.white,
+              fontSize: 18,
+            ),
+          ),
+          const SizedBox(height: 3),
           Center(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -94,12 +129,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 Text(
                   user.punts.toString(),
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20,),
+          const SizedBox(height: 20),
           SizedBox(
             width: 200,
             child: ElevatedButton(
@@ -110,35 +149,92 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: turquesa, side: BorderSide.none, shape: const StadiumBorder()
+                backgroundColor: turquesa,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
               ),
               child: const Text("Edit Profile"),
             ),
           ),
-          const SizedBox(height: 30,),
+          const SizedBox(height: 30),
           const Divider(),
-          const SizedBox(height: 10,),
-          ElevatedButton(
-            onPressed: () {
-              UserService().deleteUserCars().then((_) {
-                UserService().deleteUser(user.email).then((_) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen())
-                  );
-                });
-              });
+          const SizedBox(height: 10),
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: altreTurquesa.withOpacity(0.1),
+              ),
+              child: const Icon(
+                Icons.settings,
+                color: altreTurquesa,
+              ),
+            ),
+            title: const Text(
+              "Settings",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
+            trailing: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ListTile(
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: altreTurquesa.withOpacity(0.1),
+              ),
+              child: const Icon(
+                Icons.payment,
+                color: altreTurquesa,
+              ),
+            ),
+            title: const Text(
+              "Payment details",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
+            trailing: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100),
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PaymentDetailsScreen()),
+              );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red, // Change the color as needed
-              side: BorderSide.none,
-              shape: const StadiumBorder(),
-            ),
-            child: const Text("Delete Account"),
           ),
-          const SizedBox(height: 30,),
-          const Divider(),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -147,9 +243,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.settings, color: altreTurquesa,),
+              child: const Icon(
+                Icons.history,
+                color: altreTurquesa,
+              ),
             ),
-            title: const Text("Settings", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: const Text(
+              "Payments history",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
             trailing: Container(
               width: 30,
               height: 30,
@@ -157,10 +263,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: Colors.grey.withOpacity(0.1),
               ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PaymentsHistoryScreen()),
+              );
+            },
           ),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -169,9 +284,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: altreTurquesa.withOpacity(0.1),
               ),
-              child: const Icon(Icons.payment, color: altreTurquesa,),
+              child: const Icon(
+                Icons.chat,
+                color: altreTurquesa,
+              ),
             ),
-            title: const Text("Payment Details", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
+            title: const Text(
+              "Chat",
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
             trailing: Container(
               width: 30,
               height: 30,
@@ -179,54 +304,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(100),
                 color: Colors.grey.withOpacity(0.1),
               ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+              child: const Icon(
+                Icons.arrow_right,
+                color: Colors.grey,
+              ),
             ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ChatsListScreen()),
+              );
+            },
           ),
-          const SizedBox(height: 10,),
-          ListTile(
-            leading: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                color: altreTurquesa.withOpacity(0.1),
-              ),
-              child: const Icon(Icons.info_sharp, color: altreTurquesa,),
-            ),
-            title: const Text("Information", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
-            trailing: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                color: Colors.grey.withOpacity(0.1),
-              ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
-            ),
-          ),
-          const SizedBox(height: 10,),
-          ListTile(
-            leading: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                color: altreTurquesa.withOpacity(0.1),
-              ),
-              child: const Icon(Icons.chat, color: altreTurquesa,),
-            ),
-            title: const Text("Chat", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.white, fontSize: 18,)),
-            trailing: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                color: Colors.grey.withOpacity(0.1),
-              ),
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
-            ),
-          ),
-          const SizedBox(height: 10,),
+          const SizedBox(height: 10),
           ListTile(
             leading: Container(
               width: 40,
@@ -244,18 +334,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 },
-                child: const Icon(Icons.logout, color: altreTurquesa,),
+                child: const Icon(
+                  Icons.logout,
+                  color: altreTurquesa,
+                ),
               ),
             ),
-            trailing: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const WelcomeScreen()),
-                );
-              },
-              child: const Icon(Icons.arrow_right, color: Colors.grey,),
+            title: const Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
+            trailing: const Icon(
+              Icons.arrow_right,
+              color: Colors.grey,
             ),
+            onTap: () {
+              //_googleSignOut();
+              AuthenticationService().logoutUser();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+              );
+            },
+          ),
+          const SizedBox(height: 30),
+          const Divider(),
+          const SizedBox(height: 10),
+          ElevatedButton(
+            onPressed: () {
+              UserService().deleteUserCars().then((_) {
+                UserService().deleteUser(user.email).then((_) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  );
+                });
+              });
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red, // Change the color as needed
+              side: BorderSide.none,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text("Delete Account"),
           ),
         ],
       ),
