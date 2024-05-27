@@ -8,6 +8,7 @@ import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart';
 
 import '../models/user.dart';
 import '../services/authentication_service.dart';
@@ -84,6 +85,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget buildUserInfo(User user) {
+    String foto = user.foto;
+    String url = "assets/images/$foto.png";
+    
     return Container(
       padding: const EdgeInsets.all(30),
       child: Column(
@@ -93,8 +97,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 120,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(100),
-              child: const Image(
-                image: AssetImage('assets/images/user.jpg'),
+              
+              child:  Image(
+                image: AssetImage(url),
               ),
             ),
           ),
@@ -144,7 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.push(
-                  context,
+                  context as BuildContext,
                   MaterialPageRoute(builder: (context) => const EditScreen()),
                 );
               },
@@ -229,7 +234,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onTap: () {
               Navigator.push(
-                context,
+                context as BuildContext,
                 MaterialPageRoute(builder: (context) => const PaymentDetailsScreen()),
               );
             },
@@ -270,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onTap: () {
               Navigator.push(
-                context,
+                context as BuildContext,
                 MaterialPageRoute(builder: (context) => const PaymentsHistoryScreen()),
               );
             },
@@ -311,7 +316,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onTap: () {
               Navigator.push(
-                context,
+                context as BuildContext,
                 MaterialPageRoute(builder: (context) => const ChatsListScreen()),
               );
             },
@@ -330,7 +335,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _googleSignOut();
                   AuthenticationService().logoutUser();
                   Navigator.push(
-                    context,
+                    context as BuildContext,
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 },
@@ -349,7 +354,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               //_googleSignOut();
               AuthenticationService().logoutUser();
               Navigator.push(
-                context,
+                context as BuildContext,
                 MaterialPageRoute(builder: (context) => const WelcomeScreen()),
               );
             },
@@ -362,7 +367,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               UserService().deleteUserCars().then((_) {
                 UserService().deleteUser(user.email).then((_) {
                   Navigator.push(
-                    context,
+                    context as BuildContext,
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 });

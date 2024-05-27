@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'dart:core';
-import 'dart:ffi';
+
 
 import 'package:electrifind/models/cars/reservation.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart';
 import 'base_service.dart';
 import '../models/cars/charging_point.dart';
 import '../models/cars/rating.dart';

@@ -8,9 +8,10 @@ class MyCarsScreen extends StatefulWidget {
   State<MyCarsScreen> createState() => _MyCarsScreenState();
 }
 
-class _MyCarsScreenState extends State<MyCarsScreen> {
-  
-  late Future<List<Map<String, dynamic>>> carsFuture; 
+class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderStateMixin {
+  late Future<List<Map<String, dynamic>>> carsFuture;
+  late Future<List<Map<String, dynamic>>> fotosFuture;
+  late TabController _tabController;
 
   Map<String, Color> colorMap = {
     'rojo': Colors.red,
@@ -21,18 +22,26 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
     'rosa': const Color.fromARGB(255, 227, 125, 159),
     'lila': const Color.fromARGB(255, 155, 31, 176),
     'plateado': const Color.fromARGB(255, 191, 190, 190),
-    'dorado':  const Color.fromARGB(255, 243, 202, 66),
+    'dorado': const Color.fromARGB(255, 243, 202, 66),
   };
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
     _fetchShopCars();
+    _fetchShopFotos();
   }
 
   void _fetchShopCars() {
     setState(() {
-      carsFuture =  ShopService().getMyCars();
+      carsFuture = ShopService().getMyCars();
+    });
+  }
+
+  void _fetchShopFotos() {
+    setState(() {
+      fotosFuture = ShopService().getMyFotos();
     });
   }
 
@@ -50,94 +59,142 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                     const Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'My Cars',
+                        'My Items',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    
                     Positioned(
                       left: 20,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back),   
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                          ),
-                        ],
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
-              
+              TabBar(
+                controller: _tabController,
+                tabs: const [
+                  Tab(text: 'Cars'),
+                  Tab(text: 'Fotos'),
+                ],
+              ),
               Expanded(
-                child: FutureBuilder(
-                  future: carsFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (snapshot.hasData) {
-                      List<Map<String, dynamic>> cars = snapshot.data as List<Map<String, dynamic>>; // Obtén los coches del snapshot
-                      
-                      return GridView.builder(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10.0,
-                          mainAxisSpacing: 10.0,
-                        ),   
-
-                        itemCount: cars.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          String carName = cars[index]['name'];
-                          String colorName = carName.split(' ')[1];
-
-                          Color carColor = colorMap[colorName] ?? Colors.white;
-                          
-                          return Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(Icons.directions_car, size: 50, color:carColor),
-                                  const SizedBox(height: 10),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        carName,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                      
-                                    ],
-                                  ),
-                                  const SizedBox(height: 5),
-                                  
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    } else {
-                      return const Center(child: Text('No se encontraron coches'));
-                    }
-                  },
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildCarsView(),
+                    _buildFotosView(),
+                  ],
                 ),
               ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildCarsView() {
+    return FutureBuilder(
+      future: carsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasData) {
+          List<Map<String, dynamic>> cars = snapshot.data as List<Map<String, dynamic>>;
+
+          return GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10.0,
+              mainAxisSpacing: 10.0,
+            ),
+            itemCount: cars.length,
+            itemBuilder: (BuildContext context, int index) {
+              String carName = cars[index]['name'];
+              String colorName = carName.split(' ')[1];
+
+              Color carColor = colorMap[colorName] ?? Colors.white;
+
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.directions_car, size: 50, color: carColor),
+                      const SizedBox(height: 10),
+                      Text(
+                        carName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        } else {
+          return const Center(child: Text('No se encontraron coches'));
+        }
+      },
+    );
+  }
+
+  Widget _buildFotosView() {
+    return FutureBuilder(
+      future: fotosFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasData) {
+          List<Map<String, dynamic>> fotos = snapshot.data as List<Map<String, dynamic>>;
+
+          return GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10.0,
+              mainAxisSpacing: 10.0,
+            ),
+            itemCount: fotos.length,
+            itemBuilder: (BuildContext context, int index) {
+              String fotoName = fotos[index]['name'];
+              String url = "assets/images/$fotoName.png";
+
+              return Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Image(
+                        image: AssetImage(url),
+                        height: 150,
+                        width: 150,
+                        fit: BoxFit.cover, // Ajusta la imagen para cubrir completamente el área del contenedor
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    
+                  ],
+                ),
+              );
+            },
+          );
+        } else {
+          return const Center(child: Text('No se encontraron fotos'));
+        }
+      },
     );
   }
 }

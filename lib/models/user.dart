@@ -3,6 +3,7 @@ class User {
   int id;
   String email;
   String name;
+  String foto;
   String password;
   int punts;
 
@@ -11,7 +12,8 @@ class User {
     required this.email,
     required this.name,
     required this.password,
-    required this.punts
+    required this.punts,
+    required this.foto,
   });
 
  
@@ -21,6 +23,7 @@ class User {
     String email = json['email'];
     String name = json['name'];
     String password = json['password'];
+    String foto = json['foto'];
     int punts = json['punts'];
     return User(
       id: id,
@@ -28,6 +31,7 @@ class User {
       name: name,
       password: password,
       punts: punts,
+      foto: foto,
     );
   }
 }

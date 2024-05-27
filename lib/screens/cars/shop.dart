@@ -243,10 +243,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                             );
                           } else {
                             int fotoIndex = index - cars.length;
-                            //String fotoName = fotos[fotoIndex]['name'];
-                            String fotoUrl = fotos[fotoIndex]['url'];
+                            String fotoName = fotos[fotoIndex]['name'];
+                            //String fotoUrl = fotos[fotoIndex]['url'];
                             int fotoPrice = fotos[fotoIndex]['price'];
                             int fotoId = fotos[fotoIndex]['id'];
+                            String url = "assets/images/$fotoName.png";
 
                             return Card(
                               child: Padding(
@@ -254,7 +255,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Image(image:  AssetImage(fotoUrl), height: 50, width: 50),
+                                    Image(image:  AssetImage(url), height: 50, width: 50),
                                     const SizedBox(height: 10),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
