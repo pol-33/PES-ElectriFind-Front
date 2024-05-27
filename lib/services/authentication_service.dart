@@ -119,6 +119,7 @@ class AuthenticationService extends BaseService {
         var jsonBody = jsonDecode(response.body);
         String newToken = jsonBody['access'];
 
+        // ignore: unnecessary_null_comparison
         if (newToken == null) {
           return false;
         }
@@ -130,27 +131,6 @@ class AuthenticationService extends BaseService {
     } catch (e) {
       // If an exception was thrown, the server is not running
       return false;
-    }
-  }
-
-  Future<bool> forgotPassword(
-      //String username,
-      String code,
-      String newPassword)
-  async {
-    Map<String, String> registrationData = {
-      //'name': username,
-      'code': code,
-      'new': newPassword,
-    };
-    //canviar el path de register
-    Response response = await super.post('/users/forgotPassword/', registrationData, headers: {});
-
-    if (response.statusCode == 204) {
-      //aqui ns que hauria de posar
-      return true;
-    } else {
-      throw Exception('Invalid credentials');
     }
   }
 }

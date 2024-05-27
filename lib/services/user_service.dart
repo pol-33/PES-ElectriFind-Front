@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/services/session_service.dart';
+import 'package:http/http.dart';
 
 import '../models/user.dart';
 
@@ -47,14 +48,34 @@ class UserService extends BaseService {
     }
   }
 
-  Future<void> generateCode(String email) async {
-    Map<String, String> body = {
-      'email': email
+  Future<bool> generateCode(String email) async {
+    Map<String, String> data = {
+      'email': email,
     };
-    final response = await super.put('/users/generateCode/', body);
+    final response = await super.post('/users/generateCode/', data, headers: {});
     if (response.statusCode == 204) {
+      return true;
     } else {
       throw Exception('Unable to generate recuperation code');
+    }
+  }
+
+  Future<bool> forgotPassword(
+      String email,
+      String code,
+      String newPassword)
+  async {
+    Map<String, String> data = {
+      'email': email,
+      'code': code,
+      'new': newPassword,
+    };
+    
+    final response = await super.post('/users/forgotPassword/', data, headers: {});
+    if (response.statusCode == 204) {
+      return true;
+    } else {
+      throw Exception('Invalid credentials');
     }
   }
 }
