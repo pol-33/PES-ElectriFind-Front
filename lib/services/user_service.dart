@@ -2,10 +2,12 @@
 import 'dart:convert';
 
 import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/session_service.dart';
 
 import '../models/user.dart';
 
 class UserService extends BaseService {
+
   Future<User> getUserInfo() async {
     final response = await super.get('/users/info/');
     if (response.statusCode == 200) {
@@ -16,6 +18,7 @@ class UserService extends BaseService {
       throw Exception('Unable to load user info');
     }
   }
+
   Future<void> deleteUserCars() async {
     final response = await super.delete('/cars/users/delete-cars/');
     if (response.statusCode == 204) {
@@ -23,12 +26,25 @@ class UserService extends BaseService {
       throw Exception('Unable to delete user cars');
     }
   }
-  Future<void> deleteUser(String email) async {
 
-  final response = await super.delete('/users/delete/?email=$email' );
-  if (response.statusCode == 200) {
-  } else {
-    throw Exception('Unable to delete user account');
+  Future<void> deleteUser(String email) async {
+    final response = await super.delete('/users/delete/?email=$email' );
+    if (response.statusCode == 200) {
+      SessionService.deleteTokens();
+    } else {
+      throw Exception('Unable to delete user account');
+    }
   }
-}
+
+
+  Future<void> updateUserPoints(String email, String action) async {
+    Map<String, String> body = {
+      'email': email,
+      'action': action,
+    };
+    final response = await super.put('/users/updatePoints/', body);
+    if (response.statusCode != 200) {
+      throw Exception('Unable to update user points');
+    }
+  }
 }

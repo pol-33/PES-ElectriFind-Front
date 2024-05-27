@@ -14,7 +14,7 @@ class AuthenticationService extends BaseService {
       'password': password,
     };
 
-    Response response = await super.post('/users/login/', loginData);
+    Response response = await super.post('/users/login/', loginData, headers: {});
 
     if (response.statusCode == 200) {
       var jsonBody = jsonDecode(response.body);
@@ -38,7 +38,7 @@ class AuthenticationService extends BaseService {
       'password': password,
     };
 
-    Response response = await super.post('/users/register/', registrationData);
+    Response response = await super.post('/users/register/', registrationData, headers: {});
 
     if (response.statusCode == 200) {
       loginUser(email, password);
@@ -48,16 +48,17 @@ class AuthenticationService extends BaseService {
     }
   }
 
-  Future<bool> logoutUser() async{
-    Response response = await super.post('/users/logout/', {});
+  Future<bool> logoutUser() async {
+    //Response response = await super.post('/users/logout/', {});
     
-    if (response.statusCode == 200) {
-      SessionService.deleteTokens();
+    SessionService.deleteTokens();
+    //if (response.statusCode == 200) {
       return true;
-    } else {
+    /*} else {
       throw Exception('Logout Error');
-    }
+    }*/
   }
+  
   Future<bool> changePassword(
       //String username,
       String password,
@@ -69,7 +70,7 @@ class AuthenticationService extends BaseService {
       'newPassword': newPassword,
     };
     //canviar el path de register
-    Response response = await super.post('/users/changePassword/', registrationData);
+    Response response = await super.post('/users/changePassword/', registrationData, headers: {});
 
     if (response.statusCode == 204) {
       //aqui ns que hauria de posar
@@ -88,7 +89,7 @@ class AuthenticationService extends BaseService {
       'extra': ' '
     };
     
-    Response response = await super.post('/users/editProfile/', registrationData);
+    Response response = await super.post('/users/editProfile/', registrationData, headers: {});
 
     if (response.statusCode == 204) {
       //aqui ns que hauria de posar
@@ -99,4 +100,37 @@ class AuthenticationService extends BaseService {
       throw Exception('Invalid credentials');
     }
   }
+
+  Future<bool> refreshToken() async {
+    String? refreshToken = await SessionService.getRefreshToken();
+    if (refreshToken == null) {
+      //throw Exception('Refresh token not found');
+      return false;
+    }
+
+    Map<String, String> refreshData = {
+      'refresh': refreshToken,
+    };
+
+    try {
+      Response response = await super.post('/users/login/refresh/', refreshData, headers: {});
+
+      if (response.statusCode == 200) {
+        var jsonBody = jsonDecode(response.body);
+        String newToken = jsonBody['access'];
+
+        if (newToken == null) {
+          return false;
+        }
+        SessionService.setTokens(newToken, refreshToken);
+        return true;
+      } else {
+        throw Exception('Failed to refresh token');
+      }
+    } catch (e) {
+      // If an exception was thrown, the server is not running
+      return false;
+    }
+  }
+
 }

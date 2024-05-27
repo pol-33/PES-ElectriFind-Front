@@ -96,6 +96,8 @@ class SearchScreenState extends State<SearchScreen> {
 
             ElevatedButton(
               onPressed: () async {
+                // Unfocus the text field to hide the keyboard
+                FocusScope.of(context).unfocus();
 
                 final String origen = origenController.text;
                 final String destino = widget.destino;

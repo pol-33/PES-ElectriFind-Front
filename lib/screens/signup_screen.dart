@@ -59,7 +59,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         //unawaited(_handleGetContact(account!));
         
         if (await _googleLogin(_googleSignIn)){
-          Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+          Navigator.push(context, MaterialPageRoute(builder: (context) =>  const HomePage()));
         }
 
       }
@@ -103,7 +103,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) =>const MyApp()),
+          MaterialPageRoute(builder: (context) =>const HomePage()),
         );
       }
     } on Exception catch(e) {

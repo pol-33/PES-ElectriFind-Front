@@ -1,16 +1,26 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:math';
 
 import 'package:electrifind/components/bikes/bike_stations_filter_menu.dart';
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:electrifind/models/air_station.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
-import 'package:electrifind/screens/select_destination.dart';
+import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/third_party_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
+import 'package:confetti/confetti.dart';
+
+import 'package:electrifind/services/user_service.dart';
+import 'package:electrifind/models/user.dart';
 
 import '/components/marker_icon_generator.dart';
 import '/components/bikes/bike_station_component.dart';
@@ -27,6 +37,7 @@ class BikeMapPage extends StatefulWidget {
 class BikeMapPageState extends State<BikeMapPage> {
   String _mapStyleString = '';
   List<BikeStation> _bikeStations = [];
+  List<AirStation> _airStations = [];
   Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<BikeStation> _favouriteBikeStations = [];
@@ -36,11 +47,21 @@ class BikeMapPageState extends State<BikeMapPage> {
   List<LatLng> _pointsCovered = [];
   List<LatLng> _pointsToCover = [];
 
+  Map<String, dynamic> origenRuta = {};
+  Map<String, dynamic> destiRuta = {};
+
   late GoogleMapController _controller;
+  Key _mapKey = UniqueKey();
+  late ConfettiController _confettiController;
+  late String keyApi;
+
+  final TextEditingController destinoController = TextEditingController();
 
   bool routeCreated = false;
   bool destinationSelected = false;
   bool showButtonInici = true;
+  bool showArrivalButton = false;
+
   String destination = '';
   String origen = '';
   String desti = '';
@@ -49,6 +70,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   int temps = 0;
   int minMitj = 0;
   String t1 = "", t2 = "", t3 = "";
+  final FocusNode _focusNodeDesti = FocusNode();
 
   int filterPreviousMinHeight = 0;
   int filterPreviousMaxHeight = 200;
@@ -57,6 +79,10 @@ class BikeMapPageState extends State<BikeMapPage> {
   int filterPreviousMinCapacity = 1;
 
   Timer? _locationUpdateTimer;
+
+  late User user;
+  String action = 'rute_bike_short';
+  int puntsGuanyats = 0;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
     target: LatLng(41.38809501359741, 2.1125133711407837), // FIB: 41.38809501359741, 2.1125133711407837
@@ -100,6 +126,35 @@ class BikeMapPageState extends State<BikeMapPage> {
     });
   }
 
+  Future<void> _createMarkersAir(List<AirStation> airStations) async {
+
+    // Create a MarkerGenerator
+    final markerGenerator = MarkerGenerator(90);
+
+    // Generate the BitmapDescriptor for the marker icon
+    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.cloud,  // Replace with your icon
+      Colors.white,  // Replace with your icon color
+      const Color.fromARGB(255, 255, 0, 0),  // Replace with your circle color
+      const Color.fromARGB(255, 0, 147, 20),  // Replace with your background color
+    );
+      
+    setState(() {     
+
+      for (var i = 0; i < airStations.length; i++) {
+        _markers.add(
+          Marker(
+            markerId: MarkerId(airStations[i].latitud.toString() + airStations[i].longitud.toString()),
+            position: LatLng(airStations[i].latitud, airStations[i].longitud),
+            icon: icon,
+            onTap: () {
+              }
+          ),
+        );
+      }
+    });
+  }
+
   _fetchFavouriteBikeStations() async {
     _favouriteBikeStations = await BikeStationService().getFavouriteBikeStations();
   }
@@ -113,13 +168,9 @@ class BikeMapPageState extends State<BikeMapPage> {
       context: context,
       builder: (BuildContext context) {
         return BikeStationComponent(
-          id: bikeStation.stationId,
           isFavorite: _esChargeFavorit(bikeStation.stationId),
-          isVisible: true, 
-          direction: bikeStation.address, 
-          stars: bikeStation.stars, 
-          capacity: bikeStation.capacity,
-          height: bikeStation.altitud,
+          isVisible: true,
+          bikeStation: bikeStation,
         );
       },
     ).then((_) async {
@@ -163,9 +214,10 @@ class BikeMapPageState extends State<BikeMapPage> {
             );
           },
         );
-      }
-      else {
-        _setMapLocation();
+      } else {
+        setState(() {
+          _mapKey = UniqueKey();
+        });
       }
     }
   }
@@ -176,21 +228,16 @@ class BikeMapPageState extends State<BikeMapPage> {
         setState(() {
           _initialCameraPosition = CameraPosition(target: position, zoom: 14.4746);
         });
-        if(!destinationSelected){
-        _controller.animateCamera(
-          CameraUpdate.newCameraPosition(_initialCameraPosition),
-        );
+        if (!destinationSelected){
+          _controller.animateCamera(
+            CameraUpdate.newCameraPosition(_initialCameraPosition),
+          );
         }
       }
     });
   }
 
-  void _showSearchScreen(BuildContext context) async {
-    
-    final locationData = await Navigator.push(
-    context,
-    MaterialPageRoute(builder: (context) => const SelectDestination()),
-    );
+  void _showSearchScreen(locationData){
 
     if (locationData != null) {
       destination = locationData['name'];
@@ -205,7 +252,8 @@ class BikeMapPageState extends State<BikeMapPage> {
       _controller.animateCamera(
         CameraUpdate.newCameraPosition(cameraPosition),
       );
-      setState(() {
+
+      setState((){
         _markers.add(
           Marker(
             markerId: MarkerId(destination),
@@ -217,10 +265,47 @@ class BikeMapPageState extends State<BikeMapPage> {
     }
   }
 
+  double haversine(double lat1, double lon1, double lat2, double lon2) {
+    double R = 6371; // Radio de la Tierra en kilómetros
+    double dLat = _toRadians(lat2 - lat1);
+    double dLon = _toRadians(lon2 - lon1);
+    double a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_toRadians(lat1)) * cos(_toRadians(lat2)) * sin(dLon / 2) * sin(dLon / 2);
+    double c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return R * c;
+  }
+
+  // Función para convertir grados a radianes
+  double _toRadians(double degrees) {
+    return degrees * pi / 180;
+  }
+
+  int calculateContamination(double lat, double lng){
+    // Calcular distancias y pesos
+    List<double> distancias = _airStations.map((estacion) =>
+        haversine(lat, lng, estacion.latitud, estacion.longitud)).toList();
+    List<double> pesos = distancias.map((distancia) => 1 / distancia).toList();
+
+    // Calcular el ICA ponderado
+    double icaPunto = 0;
+    double sumaPesos = 0;
+
+    for (int i = 0; i < _airStations.length; i++) {
+      icaPunto += _airStations[i].ica * pesos[i];
+      sumaPesos += pesos[i];
+    }
+
+    icaPunto /= sumaPesos;
+    
+    return icaPunto.toInt();
+  }
+
   void showRouteScreen(BuildContext context) async {
     route = [];
     _pointsCovered = [];
     _pointsToCover = [];
+    origenRuta = {};
+    destiRuta = {};
     _polylines.clear();
 
     final routeData = await Navigator.push(
@@ -229,10 +314,33 @@ class BikeMapPageState extends State<BikeMapPage> {
     );
 
     if (routeData != null) {
+      setState((){
+        destinationSelected = false;
+        _processRoutesData(routeData);
+      });
+
+      // Unfocus the text field
+      FocusScope.of(context).unfocus();  // Add this line
+      _focusNodeDesti.unfocus();  // Add this line
+
+      int contaminacio = calculateContamination(destiRuta['lat'], destiRuta['lng']);
+      if(contaminacio < 50){
+      }
+      else if(contaminacio < 100){
         setState((){
-          destinationSelected = false;
-           _processRoutesData(routeData);
+          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
         });
+      }
+      else if(contaminacio < 150){
+        setState((){
+          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
+        });
+      }
+      else{
+        setState((){
+          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
+        });
+      }
     }
   }
 
@@ -258,6 +366,17 @@ class BikeMapPageState extends State<BikeMapPage> {
     
     temps = it3 + it2 + it1;
 
+    if (temps < 20) {
+      action = "rute_bike_short";
+      puntsGuanyats = 1;
+    } else if (temps >= 20 && temps <= 60) {
+      action = "rute_bike_medium";
+      puntsGuanyats = 3;
+    } else if (temps > 60) {
+      action = "rute_bike_long";
+      puntsGuanyats = 5;
+    }
+
     for (String key in keys) {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];
@@ -271,17 +390,18 @@ class BikeMapPageState extends State<BikeMapPage> {
           destinationStation = BikeStation.fromJson(routesData['destination_station']);
           desti = destinationStation.address;
 
-          Map<String, dynamic> origenRuta = {
+          origenRuta = {
             'lat': routesData['route_to_origin_station']['start_location']['lat'],
             'lng': routesData['route_to_origin_station']['start_location']['lng'],
           };
 
-          Map<String, dynamic> destiRuta = {
+          destiRuta = {
             'lat': routesData['route_from_destination_station']['end_location']['lat'],
             'lng': routesData['route_from_destination_station']['end_location']['lng'],
           };
 
-          _drawRoute(route, c, originStation, destinationStation, origenRuta, destiRuta);
+
+          _drawRoute(route, c, originStation, destinationStation);
    
         }
       }      
@@ -305,11 +425,11 @@ class BikeMapPageState extends State<BikeMapPage> {
     return points;
   }
 
-  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination, Map<String, dynamic> origenRuta, Map<String, dynamic> destiRuta) async {
+  Future<void> _drawRoute(List route, Color c, BikeStation origin, BikeStation destination) async {
     List<LatLng> points = _extractPointsFromRoute(route);
 
     _pointsToCover.addAll(points);
-
+    
     final markerGenerator = MarkerGenerator(90);
 
     _markers = {
@@ -370,7 +490,7 @@ class BikeMapPageState extends State<BikeMapPage> {
 
   LatLng _findClosestPointOnRoute(LatLng currentPosition, List<LatLng> pointsToCover) {
 
-    LatLng closestPoint = LatLng(double.infinity, double.infinity);
+    LatLng closestPoint = const LatLng(double.infinity, double.infinity);
     double closestDistance = double.infinity;
 
     for (LatLng point in pointsToCover) {
@@ -380,6 +500,7 @@ class BikeMapPageState extends State<BikeMapPage> {
         closestDistance = distance;
       }
     }
+
     return closestPoint;
   }
 
@@ -387,16 +508,18 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     LatLng currentPosition = await _getCurrentLocation();
 
-    //Encuentra el punto más cercano en _routeToCover a currentPosition
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
-    
-    // print('Punt més proper: $closestPoint');
 
-    // Ponemos los puntos correctamente
     int closestPointIndex = _pointsToCover.indexOf(closestPoint);
-    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex));
+
+    _pointsCovered.addAll(_pointsToCover.getRange(0, closestPointIndex + 1));
+
     _pointsToCover.removeRange(0, closestPointIndex);
 
+    if (_pointsToCover.length <= 3) {
+      showArrivalButton = true;
+    }
+    
     // Actualiza las polilíneas en el mapa
     _updatePolylines(); 
 
@@ -406,7 +529,7 @@ class BikeMapPageState extends State<BikeMapPage> {
 
     setState(() {     
       _polylines.add(Polyline(
-        polylineId: PolylineId('ruta_recorrida'),
+        polylineId: const PolylineId('ruta_recorrida'),
         points: _pointsCovered,
         color: Colors.orange,
         width: 5,
@@ -418,6 +541,8 @@ class BikeMapPageState extends State<BikeMapPage> {
   @override
   void initState() {
     super.initState();
+    _fetchUserInfo();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 5));
     _askForLocationPermission();
     _fetchFavouriteBikeStations();
     rootBundle.loadString('assets/map_style.json').then((string) {
@@ -425,6 +550,17 @@ class BikeMapPageState extends State<BikeMapPage> {
         _mapStyleString = string;
       });
     });
+    dotenv.load().then((value) {
+      setState(() {
+        keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
   }
 
   _fetchBikeStations() async {
@@ -433,6 +569,74 @@ class BikeMapPageState extends State<BikeMapPage> {
       _bikeStations = bikeStations;
     });
   }
+
+  _fetchAirPoints() async {
+    List<AirStation> airStations = await ThirdPartyService().get();
+    setState(() {
+      _airStations = airStations;
+    });
+  }
+
+  Future<void> _fetchUserInfo() async {
+    user = await UserService().getUserInfo();
+  }
+
+  void mostrarPopup(BuildContext context, String mensaje) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Cuidado!'),
+          content: Text(mensaje),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _arribadaDesti() async {
+
+    await UserService().updateUserPoints(user.email, action);
+    await _fetchUserInfo();
+    setState(() {
+      _confettiController.play();
+      routeCreated = !routeCreated;
+      showButtonInici = true;
+      showArrivalButton = false;
+      _locationUpdateTimer?.cancel();
+      _createMarkers(_bikeStations);
+      _polylines.clear();
+    });
+
+    if (mounted) {
+      showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        Future.delayed(const Duration(seconds: 4), () {
+          Navigator.of(context).pop();
+        });
+
+        return AlertDialog(
+          title: const Center(child: Text('¡Enhorabuena!')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text('Has ganado $puntsGuanyats puntos'),
+              Text('Tus puntos: ${user.punts}'),
+            ],
+          ),
+        );
+      },
+    );
+    }
+  }
   
   @override
   Widget build(BuildContext context) {
@@ -440,6 +644,7 @@ class BikeMapPageState extends State<BikeMapPage> {
       body: Stack (
         children: [
           GoogleMap(
+            key: _mapKey,
             initialCameraPosition: _initialCameraPosition,
             style: _mapStyleString,
             mapToolbarEnabled: false,
@@ -453,8 +658,11 @@ class BikeMapPageState extends State<BikeMapPage> {
               if (!routeCreated) {
                 _createMarkers(_bikeStations);
               }
+              await _fetchAirPoints();
+              _createMarkersAir(_airStations);
             },
             myLocationEnabled: true,
+            zoomControlsEnabled: false,
             markers: _markers,
           ),
 
@@ -483,16 +691,54 @@ class BikeMapPageState extends State<BikeMapPage> {
           ),
 
           Positioned(
-            top: 50,
-            left: 100,
+            top: 30,
+            left: 10,
             right: 10,
-            child: ElevatedButton(
-              onPressed: () {
-                _showSearchScreen(context);
-              },
-              child: const Text('Buscar aquí'),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: destinoController,
+                    focusNode: _focusNodeDesti,
+                    decoration: InputDecoration(
+                      hintText: 'Buscar aquí',
+                      filled: true,
+                      fillColor: Colors.greenAccent[300],
+                      contentPadding: const EdgeInsets.all(15.0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30.0),
+                      ),
+                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 16),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.search, color: Colors.white70),
+                  onPressed: () async {
+                    FocusScope.of(context).unfocus(); // This line hides the keyboard and unselects the TextField
+
+                    final String destino = destinoController.text;
+                    
+                    BaseService bS = BaseService();
+                    
+                    http.Response response = await bS.get('/routes/get-info/?address=$destino&apiKey=$keyApi');
+
+                    if (response.statusCode == 200) {
+                      final Map<String, dynamic> locationData = jsonDecode(response.body);
+                      _showSearchScreen(locationData);
+                      destinoController.text = '';
+                    } else {
+                      if (mounted) {
+                        setState(() {
+                          mostrarPopup(context, 'Error al calcular la ruta');
+                        });
+                      }
+                    }
+                  },
+                ),
+              ],
             ),
-          ), 
+          ),
           // replace this with your actual condition     
           routeCreated ? 
             Align(
@@ -537,6 +783,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                         setState(() {
                                           routeCreated = !routeCreated;
                                           showButtonInici = true;
+                                          showArrivalButton = false;
                                           _locationUpdateTimer?.cancel();
                                           _createMarkers(_bikeStations);
                                           _polylines.clear();
@@ -574,7 +821,25 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             style: TextStyle(color: Colors.white),
                                           ),
                                         ),
-                                    )
+                                      ),
+
+                                      Visibility (
+                                        visible: showArrivalButton,
+                                        child: ElevatedButton(
+                                          style: ButtonStyle(
+                                            backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
+                                            minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
+                                          ),
+                                          onPressed: () {
+                                            _arribadaDesti();
+                                          }, 
+
+                                          child: const Text(
+                                            'Destino',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      )
                                   ],
                                 ),
                               ),  
@@ -734,6 +999,8 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 destinationSelected = !destinationSelected;
                                 _createMarkers(_bikeStations);
                                 _polylines.clear();
+                                showButtonInici = true;
+                                showArrivalButton = false;
                               });
                             },
                             child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
@@ -746,17 +1013,71 @@ class BikeMapPageState extends State<BikeMapPage> {
               ),
             )
           : Container(),
+          Positioned(
+            left: 0,
+            top: MediaQuery.of(context).size.height / 2, // Altura centrada en la pantalla
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+                Colors.purple
+              ], 
+            ),
+          ),
+          Positioned(
+            bottom: _calculateFabPosition(), // Use the function to calculate the position
+            left: 16.0, // Fixed position from the left
+            child: FloatingActionButton(
+              onPressed: _setMapLocation,
+              child: const Icon(Icons.location_on),
+            ),
+          ),
+          Positioned(
+            bottom: _calculateZoomButtonPosition(), // Use the function to calculate the position
+            right: 16.0, // Fixed position from the right
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  heroTag: "zoom_in",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomIn());
+                  },
+                  child: const Icon(Icons.add),
+                ),
+                FloatingActionButton(
+                  heroTag: "zoom_out",
+                  mini: true,
+                  onPressed: () {
+                    _controller.animateCamera(CameraUpdate.zoomOut());
+                  },
+                  child: const Icon(Icons.remove),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0),
-        child: FloatingActionButton(
-          onPressed:_setMapLocation,
-          child: const Icon(Icons.location_on),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
     );
+  }
+
+  double _calculateFabPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
+  }
+  
+  double _calculateZoomButtonPosition() {
+    if (routeCreated) {
+      return 340.0; // Adjust this value based on your UI
+    }
+    return 25.0;
   }
 
   void _showFiltersDialog(BuildContext context) {
