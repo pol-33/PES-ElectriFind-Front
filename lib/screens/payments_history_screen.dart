@@ -1,6 +1,7 @@
 
 import 'package:electrifind/services/payments_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../models/payment.dart';
 
@@ -26,7 +27,7 @@ class _PaymentsHistoryScreenState extends State<PaymentsHistoryScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Payments history'),
+        title: Text(AppLocalizations.of(context)?.paymentsHistory ?? 'Payments history'),
         backgroundColor: Colors.black,
       ),
       body: FutureBuilder(
@@ -35,7 +36,7 @@ class _PaymentsHistoryScreenState extends State<PaymentsHistoryScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return const Center(child: Text('Unable to load payments history'));
+            return Center(child: Text(AppLocalizations.of(context)?.unableToLoadPaymentsHistory ?? 'Unable to load payments history'));
           } else {
             return ListView.builder(
               itemCount: snapshot.data!.length,
@@ -45,8 +46,8 @@ class _PaymentsHistoryScreenState extends State<PaymentsHistoryScreen> {
                   padding: const EdgeInsets.only(left: 10),
                   child: ListTile(
                     title: Text(payment.cardNumber ?? 'Método de pago eliminado'),
-                    subtitle: Text('Tiempo: ${double.parse(payment.duration)~/60}min   Fecha: ${payment.date}', style: const TextStyle(fontSize: 12),),
-                    trailing: Text('${payment.amount}€', style: const TextStyle(fontSize: 20),),
+                    subtitle: Text('${AppLocalizations.of(context)?.time ?? 'Tiempo'}: ${double.parse(payment.duration) ~/ 60}min   ${AppLocalizations.of(context)?.date ?? 'Fecha'}: ${payment.date}', style: const TextStyle(fontSize: 12)),
+                    trailing: Text('${payment.amount}€', style: const TextStyle(fontSize: 20)),
                   ),
                 );
               },

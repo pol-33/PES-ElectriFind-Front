@@ -6,7 +6,7 @@ import 'package:confetti/confetti.dart';
 import 'package:electrifind/services/game_service.dart';  
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/services/user_service.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:electrifind/models/user.dart';
 
 
@@ -89,11 +89,11 @@ class _GameScreenState extends State<GameScreen> {
         showDialog(
           context: context,
           builder: (BuildContext context) {
-            return const AlertDialog(
+            return AlertDialog(
               title: Column(
                 children: [
-                  Text('¡Enhorabuena!'),
-                  Text('Has ganado 5 puntos'),
+                  Text(AppLocalizations.of(context)?.congratulations ?? "Enhorabona!"),
+                  Text(AppLocalizations.of(context)?.wonFivePoints ?? "Has guanyat 5 punts"),
                 ],
               ),
             );
@@ -175,7 +175,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sudoku Game'),
+        title: Text(AppLocalizations.of(context)?.sudokuGame ?? "Sudoku"),
       ),
       body: Stack(
         children: [
@@ -232,9 +232,9 @@ class _GameScreenState extends State<GameScreen> {
                       resetAll();
                        _fetchSudoku();
                     },
-                    child: const Text(
-                      'Generar nuevo!',
-                      style: TextStyle(
+                    child: Text(
+                      AppLocalizations.of(context)?.generateNew ?? "Generar nou!",
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                       ),
@@ -279,7 +279,7 @@ class _NumberPickerDialogState extends State<NumberPickerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Pick a number'),
+      title: Text(AppLocalizations.of(context)?.pickANumber ?? "Escull un número"),
       content: SizedBox(
         width: double.minPositive,
         child: GridView.count(

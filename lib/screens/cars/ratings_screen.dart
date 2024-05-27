@@ -3,6 +3,8 @@ import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:path/path.dart';
 
 
 class RatingsScreen extends StatefulWidget {
@@ -46,7 +48,7 @@ class RatingsScreenState extends State<RatingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-            'Charger ${widget.chargerdirection}',
+            AppLocalizations.of(context)?.chargerDirection(widget.chargerdirection) ?? 'Carregador ${widget.chargerdirection}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.bold),
@@ -63,9 +65,9 @@ class RatingsScreenState extends State<RatingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Ratings & reviews',
-                    style: TextStyle(fontSize: 20),
+                  Text(
+                    AppLocalizations.of(context)?.ratingsAndReviews ?? 'Valoracions i comentaris',
+                    style: const TextStyle(fontSize: 20),
                   ),
                   const SizedBox(height: 4.0),
                   const Divider(),
