@@ -83,7 +83,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   Timer? _locationUpdateTimer;
 
   late User user;
-  String action = 'rute_bike_short';
+  String action = ' ';
   int puntsGuanyats = 0;
 
   CameraPosition _initialCameraPosition = const CameraPosition(
