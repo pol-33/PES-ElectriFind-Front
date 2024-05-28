@@ -9,6 +9,7 @@ import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/models/air_station.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
 import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/route_service.dart';
 import 'package:electrifind/services/third_party_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -62,6 +63,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   bool showArrivalButton = false;
 
   String destination = '';
+  String origin = '';
   String origen = '';
   String desti = '';
   int minInicials = 0;
@@ -357,6 +359,8 @@ class BikeMapPageState extends State<BikeMapPage> {
     int it3 = extractDuration(t3);
     
     temps = it3 + it2 + it1;
+    origin = routesData['route_to_origin_station']['start_address'];
+
 
     if (temps < 20) {
       action = "rute_bike_short";
@@ -789,7 +793,8 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
-                                          onPressed: () {
+                                          onPressed: () async{
+                                            await RouteService().saveRoute(origin, destination, DateTime.now(), 0, 0);
                                             setState(() {
                                               _updateCurrentPosition();
                                               showButtonInici = false; // Oculta el botón después de hacer clic en él

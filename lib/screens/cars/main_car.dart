@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/screens/cars/car_map.dart';
 import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
 import 'package:electrifind/screens/cars/cars_screen.dart';
+import 'package:electrifind/screens/cars/previous_routes_car.dart';
 import 'package:electrifind/screens/cars/shop.dart';
 
 class CarMainPage extends StatefulWidget {
@@ -20,6 +21,7 @@ class CarMainPageState extends State<CarMainPage> {
     CarMapPage(),
     CarFavouriteChargers(),
     CarsScreen(),
+    CarRoutesScreen(),
     BotigaScreen(),
   ];
 
@@ -96,6 +98,10 @@ class CarMainPageState extends State<CarMainPage> {
           NavigationDestination(    // Nuevo destino para CarsScreen()
             icon: Icon(Icons.directions_car),
             label: 'Cars',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.route), 
+            label: 'Prev Routes',
           ),
           NavigationDestination(
             icon: Icon(Icons.store), 

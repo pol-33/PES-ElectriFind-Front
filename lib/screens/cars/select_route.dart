@@ -107,7 +107,11 @@ class SearchScreenState extends State<SearchScreen> {
                 if (response.statusCode == 200) {
                   final Map<String, dynamic> routeData = jsonDecode(response.body);
                   setState(() {
-                    Navigator.pop(context, routeData);
+                    Navigator.pop(context, {
+                      'routeData': routeData,
+                      'carId': selectedCar,
+                      'battery': sliderValue.toInt(),
+                    });
                   });
                 } else {
                   if (mounted) {

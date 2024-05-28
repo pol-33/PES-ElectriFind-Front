@@ -1,4 +1,5 @@
 
+import 'package:electrifind/screens/bikes/previous_routes_bike.dart';
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/bikes/bike_map.dart';
@@ -16,6 +17,7 @@ class BikeMainPageState extends State<BikeMainPage> {
   static const List<Widget> _widgetOptions = <Widget>[
     BikeMapPage(),
     BikeFavouriteChargers(),
+    BikeRoutesScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -66,6 +68,10 @@ class BikeMainPageState extends State<BikeMainPage> {
           NavigationDestination(
             icon: Icon(Icons.star),
             label: 'Favourite Stations',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.route),
+            label: 'Prev Routes',
           ),
         ],
       ),
