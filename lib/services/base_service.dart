@@ -8,7 +8,7 @@ import 'package:path/path.dart';
 class BaseService {
   final String _baseUrl = 'http://10.0.2.2:8080/api';   // Uncomment this if you are using an Android emulator
   // final String _baseUrl = 'http://localhost:8080/api';    // Uncomment this if you are using an iOS emulator
-  // final String _baseUrl = 'http://nattech.fib.upc.edu:40440/api';
+  // final String _baseUrl = 'http://nattech.fib.upc.edu:40330/api';
 
   Future<http.Response> post(String endpoint, Map<String, dynamic> body, {required Map headers}) async {
     try {
