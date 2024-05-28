@@ -44,6 +44,39 @@ class ReservarScreenState extends State<ReservarScreen> {
     );
   }
 
+  void _showCancelarReserve(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Cancel·lar reserva'),
+          content: const Text('Desitges cancel·lar aquest reserva?'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('No'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Sí'),
+              onPressed: () async {
+                try {
+                  String formattedDay = DateFormat('yyyy-MM-dd').format(focusedDay);
+                  await ChargingPointService().deleteReserva(chargerId, formattedDay, startTime, endTime);
+                  // ignore: use_build_context_synchronously
+                  Navigator.of(context).pop();
+                } catch (e) {
+                  print('error');
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _showReserveDialog(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {
     showDialog(
       context: context,
@@ -62,30 +95,12 @@ class ReservarScreenState extends State<ReservarScreen> {
               child: const Text('Reservar'),
               onPressed: () async {
                 try {
-                  final chargingPointService = ChargingPointService();
-                  
-                  // Formatear focusedDay a formato yyyy-MM-dd
                   String formattedDay = DateFormat('yyyy-MM-dd').format(focusedDay);
-                  print("object");
-                  // Realizar la reservar
-                  await chargingPointService.postChargingPointReservation(formattedDay, startTime, endTime, chargerId as String);
-                  print("hola");
-                  // Mostrar Snackbar de éxito
-                  /*ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Reserva realizada con éxito')),
-                  );*/
-
-                  // Cerrar el diálogo
+                  await ChargingPointService().postChargingPointReservation(formattedDay, startTime, endTime, chargerId.toString());
+                  // ignore: use_build_context_synchronously
                   Navigator.of(context).pop();
                 } catch (e) {
-                  // Mostrar Snackbar de error
-                  /*ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error realizando la reserva: $e')),
-                  );*/
-
-                  // Cerrar el diálogo solo en caso de error
-                  // No deberías cerrar el diálogo si hay un error, para permitir que el usuario vea el mensaje de error.
-                  // Navigator.of(context).pop();
+                  print('error');
                 }
               },
             ),
@@ -190,6 +205,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                                             }
                                             else if (isMine) {
                                               //fer un que sigui cancelar reserva
+                                              _showReserveDialog(context, focusedDay, startTime, endTime, widget.chargerId);
                                             }
                                             else {
                                               //fer que digui que ja esta reservat

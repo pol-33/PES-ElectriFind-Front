@@ -1,5 +1,7 @@
+import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
+import 'package:electrifind/services/user_service.dart';
 
 class MyCarsScreen extends StatefulWidget {
   const MyCarsScreen({super.key, Key? screenKey});
@@ -31,6 +33,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
     _tabController = TabController(length: 2, vsync: this);
     _fetchShopCars();
     _fetchShopFotos();
+     //_fetchUserInfo();
   }
 
   void _fetchShopCars() {
@@ -39,11 +42,17 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
     });
   }
 
+   void _fetchUserInfo(int id) async {
+    setState(() async {
+      await UserService().changeProfilePhoto(id);
+    });
+  }
+
   void _fetchShopFotos() {
     setState(() {
       fotosFuture = ShopService().getMyFotos();
     });
-  }
+  } 
 
   @override
   Widget build(BuildContext context) {
@@ -170,23 +179,37 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
             itemCount: fotos.length,
             itemBuilder: (BuildContext context, int index) {
               String fotoName = fotos[index]['name'];
+              int foto_id = fotos[index]['foto_id'];
               String url = "assets/images/$fotoName.png";
 
               return Card(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Image(
-                        image: AssetImage(url),
-                        height: 150,
-                        width: 150,
-                        fit: BoxFit.cover, // Ajusta la imagen para cubrir completamente el área del contenedor
-                      ),
+                 children: [
+                  Center(
+                    child: Image(
+                      image: AssetImage(url),
+                      height: 125,
+                      width: 125,
+                      fit: BoxFit.cover, // Ajusta la imagen para cubrir completamente el área del contenedor
                     ),
-                    const SizedBox(height: 10),
-                    
-                  ],
+                  ),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // Acción a realizar cuando se presiona el botón
+                        _fetchUserInfo(foto_id);
+                        print('Seleccionar presionado');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(25, 25), // Tamaño mínimo del botón
+                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Ajusta el relleno
+                      ),
+                      child: const Text('Seleccionar'),
+                    ),
+                  ),
+                ],
                 ),
               );
             },

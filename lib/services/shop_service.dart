@@ -42,17 +42,17 @@ class ShopService extends BaseService {
     final response = await super.get('/shop/my_fotos/');
     if (response.statusCode == 200) {
       List<dynamic> jsonBody = jsonDecode(response.body);
-      List<Map<String, dynamic>> shopCars = List<Map<String, dynamic>>.from(jsonBody);
-      return shopCars;
+      List<Map<String, dynamic>> fotos = List<Map<String, dynamic>>.from(jsonBody);
+      return fotos;
     } else {
-      throw Exception('Error al cargar los coches de la tienda');
+      throw Exception('Error al cargar las fotos del usuario');
     }
   }
 
   
   Future<int> purchaseCar(int carId) async {
     try {
-      final response = await post('/shop/purchase_car/', {'car_id': carId.toString()}, headers: {});
+      final response = await post('/shop/purchase_car/', {'car_id': carId.toString()});
       if (response.statusCode == 201) {
         final responseData = jsonDecode(response.body);
         return responseData['remaining_points'];
@@ -66,7 +66,7 @@ class ShopService extends BaseService {
 
   Future<int> purchaseFoto(int fotoId) async {
     try {
-      final response = await post('/shop/purchase_foto/', {'foto_id': fotoId.toString()}, headers: {});
+      final response = await post('/shop/purchase_foto/', {'foto_id': fotoId.toString()});
       if (response.statusCode == 201) {
         final responseData = jsonDecode(response.body);
         return responseData['remaining_points'];

@@ -37,31 +37,31 @@ class ChargingPointService extends BaseService {
   }
 
   Future<bool> reservat(int id, String day, String horaIni, String horaFi) async {
-  final response = await super.get('/charger_reservation/reservat/$id/$day/$horaIni/$horaFi');
+    final response = await super.get('/charger_reservation/reservat/$id/$day/$horaIni/$horaFi');
       
-  if (response.statusCode == 200) {
-    final response2 = utf8.decode(response.bodyBytes);
-    final responseBody = jsonDecode(response2);
+    if (response.statusCode == 200) {
+        final response2 = utf8.decode(response.bodyBytes);
+        final responseBody = jsonDecode(response2);
 
-    bool reservat = responseBody['available'] as bool;
-    return reservat;
-  } else {
-    throw Exception('Unable to load charging point data${response.statusCode}');
-  }
+        bool reservat = responseBody['available'] as bool;
+        return reservat;
+      } else {
+        throw Exception('Unable to load charging point data${response.statusCode}');
+      }
 }
 
 Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
-  final response = await super.get('/charger_reservation/reserva_meva/$id/$day/$horaIni/$horaFi');
+    final response = await super.get('/charger_reservation/reserva_meva/$id/$day/$horaIni/$horaFi');
       
   if (response.statusCode == 200) {
-    final response2 = utf8.decode(response.bodyBytes);
-    final responseBody = jsonDecode(response2);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
 
-    bool reservat = responseBody['is_mine'] as bool;
-    return reservat;
-  } else {
-    throw Exception('Unable to load charging point data${response.statusCode}');
-  }
+      bool reservat = responseBody['is_mine'] as bool;
+      return reservat;
+    } else {
+      throw Exception('Unable to load charging point data${response.statusCode}');
+    }
 }
 
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
@@ -104,14 +104,14 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
   }
 
   Future<void> saveFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()}, headers: {});
+    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()}, headers: {});
+    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -153,35 +153,31 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
 
   Future<void> postChargingPointReservation(String focusedDay, String startTime, String endTime,String chargerId) async {
   const String endpoint = '/charger_reservation/new/';
-  
-  final Map<String, dynamic> body = {
-    'charging_point_id': chargerId,
-    'day': focusedDay,
-    'horaIni': startTime,
-    'horaFi': endTime,
-  };
-  print("s");
-  try {
-    final http.Response response = await http.post(
-      Uri.parse(endpoint),
-      
-      body: jsonEncode(body),
-    );
-    print("g");
-    if (response.statusCode == 201) {
-      print('Reservation created successfully');
-    } else if (response.statusCode == 400) {
-      throw Exception('Todos los campos son obligatorios o algún otro error de validación');
-    } else if (response.statusCode == 404) {
-      throw Exception('Usuario no encontrado');
-    } else {
-      throw Exception('Failed to upload: ${response.statusCode}');
+
+    final Map<String, dynamic> body = {
+      'charging_point_id': chargerId,
+      'day': focusedDay,
+      'horaIni': startTime,
+      'horaFi': endTime,
+    };
+
+    try {
+      final  response = await super.post(endpoint, body);
+      if (response.statusCode == 201) {
+        print('Reservation created successfully');
+      } else if (response.statusCode == 400) {
+        throw Exception('Todos los campos son obligatorios o algún otro error de validación');
+      } else if (response.statusCode == 404) {
+        throw Exception('Usuario no encontrado');
+      } else {
+        throw Exception('Failed to upload: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('There was an error: $e');
+      throw Exception(e.toString());
     }
-  } catch (e) {
-    print('There was an error: $e');
-    throw Exception(e.toString());
-  }
-}
+  } 
+
 
 
 
@@ -246,6 +242,19 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
     }
   }
 
+  Future<void> deleteReserva(int chargingPointId, String day, String horaIni, String horaFi) async {
+    final response = await super.delete('/charger_reservation/delete/$chargingPointId/$day/$horaIni/$horaFi/');
+    if (response.statusCode == 204) {
+      debugPrint('Reservation deleted successfully');
+    } else if (response.statusCode == 403) {
+      debugPrint('User does not have permission to delete this evaluation');
+    } else if (response.statusCode == 404) {
+      debugPrint('Evaluation not found');
+    } else {
+      debugPrint('Error: ${response.statusCode}');
+    }
+  }
+
   Future<List<String>> getChargerTypes() async {
     final response = await super.get('/charging_points/types/');
     if (response.statusCode == 200) {
@@ -265,7 +274,7 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
     'comment': issueDescription, // changed 'description' to 'comment'
   };
   try {
-    final response = await super.post('/charging_points/report/$chargingPointId', body, headers: {});
+    final response = await super.post('/charging_points/report/$chargingPointId', body);
     if (response.statusCode != 201) {
       throw Exception('Error reporting charging point: ${response.statusCode}');
     }

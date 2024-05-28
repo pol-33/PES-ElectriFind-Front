@@ -255,7 +255,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Image(image:  AssetImage(url), height: 50, width: 50),
+                                    Image(image:  AssetImage(url), height: 70, width: 70),
                                     const SizedBox(height: 10),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -33,4 +33,14 @@ class UserService extends BaseService {
     throw Exception('Unable to delete user account');
   }
 }
+
+Future<void> changeProfilePhoto(int fotoId) async {
+  final response = await super.post('/users/selecciona_foto/', {'foto_id': fotoId.toString()});
+ 
+  if (response.statusCode == 200) {
+  } else {
+    throw Exception('Error al cambiar la foto de perfil: ${response.statusCode} ${response.body}');
+  }
+  
+}
 }
