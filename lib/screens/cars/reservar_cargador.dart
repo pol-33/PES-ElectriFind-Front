@@ -2,6 +2,7 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -10,10 +11,10 @@ class ReservarScreen extends StatefulWidget {
   final String chargerdirection;
 
   const ReservarScreen({
-    Key? key,
+    super.key,
     required this.chargerId,
     required this.chargerdirection,
-  }) : super(key: key);
+  });
 
   @override
   ReservarScreenState createState() => ReservarScreenState();
@@ -22,6 +23,7 @@ class ReservarScreen extends StatefulWidget {
 class ReservarScreenState extends State<ReservarScreen> {
   final CalendarFormat _calendarFormat = CalendarFormat.month;
   DateTime today = DateTime.now();
+  // ignore: unused_field
   DateTime? _selectedDay;
 
   void _showReserveDialog(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {

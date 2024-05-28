@@ -36,7 +36,6 @@ class UserService extends BaseService {
     }
   }
 
-
   Future<void> updateUserPoints(String email, String action) async {
     Map<String, String> body = {
       'email': email,
@@ -45,6 +44,37 @@ class UserService extends BaseService {
     final response = await super.put('/users/updatePoints/', body);
     if (response.statusCode != 200) {
       throw Exception('Unable to update user points');
+    }
+  }
+
+  Future<bool> generateCode(String email) async {
+    Map<String, String> data = {
+      'email': email,
+    };
+    final response = await super.post('/users/generateCode/', data, headers: {});
+    if (response.statusCode == 204) {
+      return true;
+    } else {
+      throw Exception('Unable to generate recuperation code');
+    }
+  }
+
+  Future<bool> forgotPassword(
+      String email,
+      String code,
+      String newPassword)
+  async {
+    Map<String, String> data = {
+      'email': email,
+      'code': code,
+      'new': newPassword,
+    };
+    
+    final response = await super.post('/users/forgotPassword/', data, headers: {});
+    if (response.statusCode == 204) {
+      return true;
+    } else {
+      throw Exception('Invalid credentials');
     }
   }
 }

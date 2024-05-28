@@ -1,6 +1,6 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/merda.dart';
+import 'package:electrifind/screens/code_generation.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +23,6 @@ GoogleSignIn _googleSignIn = GoogleSignIn(
 );
 
 class _LoginScreenState extends State<LoginScreen> {
-  
   final AuthenticationService _authenticationService = AuthenticationService();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -154,8 +153,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: const TextStyle(color: Colors.white),
                       decoration:  InputDecoration(
                         prefixIcon: const Icon(Icons.fingerprint),
-                        labelText: AppLocalizations.of(context)?.password ?? "Contrassenya",
-                        hintText: AppLocalizations.of(context)?.password ?? "Contrassenya",
+                        labelText: AppLocalizations.of(context)?.password ?? "Contrasenya",
+                        hintText: AppLocalizations.of(context)?.password ?? "Contrasenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
@@ -167,11 +166,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const Merda()),
-                      );}, child:  Text(AppLocalizations.of(context)?.forgotpassword ?? "No recordes la contrassenya?")),),
-                    
+                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const CodeGeneration()));
+                    }, child:  Text(AppLocalizations.of(context)?.forgotpassword ?? "No recordes la contrasenya?")),),
                     const SizedBox(height: 55),
                     //const TextButton(onPressed: (){}, child: Text("T'has oblidat de la contrassenya?", style: TextStyle(color: Colors.white),)),
                     SizedBox(
