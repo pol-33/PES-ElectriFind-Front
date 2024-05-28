@@ -6,7 +6,8 @@ import 'package:electrifind/screens/bikes/bike_map.dart';
 import 'package:electrifind/screens/bikes/bike_favourite_chargers.dart';
 
 class BikeMainPage extends StatefulWidget {
-  const BikeMainPage({super.key});
+  final List<String>? directRoute;
+  const BikeMainPage(this.directRoute);
 
   @override
   State<BikeMainPage> createState() => BikeMainPageState();
@@ -14,14 +15,23 @@ class BikeMainPage extends StatefulWidget {
 
 class BikeMainPageState extends State<BikeMainPage> {
   int _selectedIndex = 0;
-  static const List<Widget> _widgetOptions = <Widget>[
-    BikeMapPage(),
-    BikeFavouriteChargers(),
-    BikeRoutesScreen(),
-  ];
+  late List<Widget> _widgetOptions;
+  late List<String>? dirRou;
+
+  @override
+  void initState() {
+    super.initState();
+    dirRou = widget.directRoute;
+    _widgetOptions = <Widget>[
+      BikeMapPage(dirRou),
+      const BikeFavouriteChargers(),
+      const BikeRoutesScreen(),
+    ];
+  }
 
   void _onItemTapped(int index) {
     setState(() {
+      dirRou = null;
       _selectedIndex = index;
     });
   }

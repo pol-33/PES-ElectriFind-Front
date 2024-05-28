@@ -8,7 +8,6 @@ import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/services/route_service.dart';
-import 'package:electrifind/services/third_party_service.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:electrifind/models/user.dart';
 
@@ -29,7 +28,9 @@ import '../../models/cars/charging_point.dart';
 import '/services/charging_point_service.dart';
 
 class CarMapPage extends StatefulWidget {
-  const CarMapPage({super.key});
+  final List<String>? directRoute;
+
+  const CarMapPage(this.directRoute);
 
   @override
   State<CarMapPage> createState() => CarMapPageState();
@@ -265,7 +266,6 @@ class CarMapPageState extends State<CarMapPage> {
         _dibujarRuta(routeData);
         setState((){
           destinationSelected = false;
-
         });
     }
   }
@@ -447,7 +447,19 @@ class CarMapPageState extends State<CarMapPage> {
       setState(() {
         keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
       });
+      if(widget.directRoute != null){
+        directRoute();
+      }
     });
+  }
+
+  directRoute() async{
+    BaseService bS = BaseService();
+    http.Response response = await bS.get('/routes/get-route/?origin=${widget.directRoute?[0]}&destination=${widget.directRoute?[1]}&carId=${widget.directRoute?[2]}&batteryPercentage=${widget.directRoute?[3]}&apiKey=$keyApi');
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> routeData = jsonDecode(response.body);
+      _dibujarRuta(routeData);
+    }
   }
 
   @override
@@ -656,15 +668,20 @@ class CarMapPageState extends State<CarMapPage> {
                                         minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
                                         onPressed: () {
-                                          setState(() {
-                                            battery = 0;
-                                            carId = 0;
-                                            routeCreated = !routeCreated;
-                                            showButtonInici = true;
-                                            _locationUpdateTimer?.cancel();
-                                            _createMarkers(_chargingPoints);
-                                            _polylines.clear();
-                                          });
+                                          if(widget.directRoute != null){
+                                          Navigator.pop(context);
+                                          }
+                                          else{
+                                            setState(() {
+                                              battery = 0;
+                                              carId = 0;
+                                              routeCreated = !routeCreated;
+                                              showButtonInici = true;
+                                              _locationUpdateTimer?.cancel();
+                                              _createMarkers(_chargingPoints);
+                                              _polylines.clear();
+                                            });
+                                          }
                                         },
                                         child: const Text(
                                           'Cancel·lar ruta',
@@ -708,8 +725,12 @@ class CarMapPageState extends State<CarMapPage> {
                                           backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
                                           minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
-                                        onPressed: () {
+                                        onPressed: () async{
                                           _arribadaDesti();
+                                          if(widget.directRoute != null){
+                                            await Future.delayed(Duration(seconds: 5));
+                                            Navigator.pop(context);
+                                          }
                                         }, 
                                         child: const Text(
                                           'Destino',

@@ -4,8 +4,21 @@ import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/models/cars/previous_route.dart';
 
 class RouteService extends BaseService {
-  Future<List<PreviousRoute>> getSavedRoutes() async {
-    final response = await super.get('/routes/saved-routes/');
+  Future<List<PreviousRoute>> getSavedRoutesCar() async {
+    final response = await super.get('/routes/saved-routes/car');
+    if (response.statusCode == 200) {
+      List<dynamic> jsonBody = jsonDecode(response.body);
+      List<PreviousRoute> savedRoutes =
+          jsonBody.map((sc) => PreviousRoute.fromJson(sc)).toList();
+      return savedRoutes;
+    } else {
+      throw Exception('Unable to load saved routes');
+    }
+  }
+
+
+  Future<List<PreviousRoute>> getSavedRoutesBike() async {
+    final response = await super.get('/routes/saved-routes/bike');
     if (response.statusCode == 200) {
       List<dynamic> jsonBody = jsonDecode(response.body);
       List<PreviousRoute> savedRoutes =

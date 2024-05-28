@@ -9,7 +9,8 @@ import 'package:electrifind/screens/cars/previous_routes_car.dart';
 import 'package:electrifind/screens/cars/shop.dart';
 
 class CarMainPage extends StatefulWidget {
-  const CarMainPage({super.key});
+  final List<String>? directRoute;
+  const CarMainPage(this.directRoute);
 
   @override
   State<CarMainPage> createState() => CarMainPageState();
@@ -17,13 +18,21 @@ class CarMainPage extends StatefulWidget {
 
 class CarMainPageState extends State<CarMainPage> {
   int _selectedIndex = 0;
-  static const List<Widget> _widgetOptions = <Widget>[
-    CarMapPage(),
-    CarFavouriteChargers(),
-    CarsScreen(),
-    CarRoutesScreen(),
-    BotigaScreen(),
-  ];
+  late List<Widget> _widgetOptions;
+  late List<String>? dirRou;
+
+  @override
+  void initState() {
+    super.initState();
+    dirRou = widget.directRoute;
+    _widgetOptions = <Widget>[
+      CarMapPage(dirRou),
+      const CarFavouriteChargers(),
+      const CarsScreen(),
+      const CarRoutesScreen(),
+      const BotigaScreen(),
+    ];
+  }
 
   void _onItemTapped(int index) {
     setState(() {

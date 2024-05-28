@@ -22,7 +22,7 @@ class _RoutesScreenState extends State<CarRoutesScreen> {
 
   void _fetchPreviousRoutes() {
     setState(() {
-      _previousRoutesFuture = RouteService().getSavedRoutes();
+      _previousRoutesFuture = RouteService().getSavedRoutesCar();
     });
   }
 

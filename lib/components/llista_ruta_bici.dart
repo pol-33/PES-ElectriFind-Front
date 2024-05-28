@@ -1,4 +1,5 @@
 import 'package:electrifind/components/cars/edit_car_dialog.dart';
+import 'package:electrifind/screens/bikes/main_bike.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/cars/previous_route.dart';
@@ -87,16 +88,15 @@ class PreviousRoutesBikeList extends StatelessWidget {
                 _handleDelete(previousRoute.id);
               },
               onGo: () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return EditCarDialog(
-                      savedCarId: previousRoute.id,
-                      currentName: previousRoute.origin,
-                      currentDescription: previousRoute.destination,
-                      updateData: updateData,
-                    );
-                  },
+                final List<String> datas = [
+                  previousRoute.origin,
+                  previousRoute.destination
+                ];
+                Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => BikeMainPage(datas),
+                ),
                 );
               },
             ),

@@ -128,7 +128,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       await PaymentsService().endChargingSession(_selectedMethodId, widget.chargerId);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const CarMainPage()),
+                        MaterialPageRoute(builder: (context) => const CarMainPage(null)),
                       );
                     },
                     icon: const Icon(Icons.payment,),
