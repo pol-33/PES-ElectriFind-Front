@@ -27,6 +27,8 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
   bool isFavorite = false;
   int id = 0;
   int averageRating = 0;
+  bool isLoading = true;
+  List<StationEvaluation> fetchedEvaluations = [];
 
   @override
   void initState() {
@@ -122,8 +124,18 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
 
   Future<void> _fetchData() async {
     try {
+      setState(() {
+        isLoading = true;
+      });
       await _getReported();
       // Fetch evaluations
+      fetchedEvaluations = await BikeStationService().getBikeStationEvaluations(id);
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          averageRating = calculateAverageRating(fetchedEvaluations);
+        });
+      }
     } catch (error) {
       debugPrint('Error retrieving data: $error');
     }
@@ -212,7 +224,7 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                               TextButton(
                                 onPressed: () {},
                                 style: const ButtonStyle(
-                                  backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
+                                  backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF3CE3AA)),
                                 ),
                                 child: const Text(
                                   "Book the charger",
