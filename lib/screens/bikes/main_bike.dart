@@ -32,7 +32,6 @@ class BikeMainPageState extends State<BikeMainPage> {
 
   void _onItemTapped(int index) {
     setState(() {
-      dirRou = null;
       _selectedIndex = index;
     });
   }
