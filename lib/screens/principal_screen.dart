@@ -3,64 +3,12 @@ import 'package:electrifind/screens/bikes/main_bike.dart';
 import 'package:electrifind/screens/cars/main_car.dart';
 import 'package:electrifind/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter/services.dart';
-
 import 'package:electrifind/screens/chats_list_screen.dart';
 import 'package:electrifind/screens/game_screen.dart';  
-
-Future main() async {
-  // To load the .env file contents into dotenv.
-  await dotenv.load(fileName: ".env");
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent, // Set status bar color
-      statusBarIconBrightness: Brightness.light, // Set status bar icon color
-      systemNavigationBarColor: Colors.transparent, // Set navigation bar color
-      systemNavigationBarIconBrightness: Brightness.light, // Set navigation bar icon color
-    ));
-
-    return MaterialApp(
-      title: 'ElectriFind',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2B7259),
-          brightness: Brightness.dark,
-        ).copyWith(
-          primary: const Color(0xFF2B7259),
-          primaryContainer: const Color(0xFF2B7259),
-          onPrimaryContainer: Colors.black,
-          secondary: const Color(0xFF3CE3AA),
-          secondaryContainer: const Color(0xFF3CE3AA),
-          onSecondaryContainer: Colors.black,
-          tertiary: const Color(0xFFFDFF00),
-          tertiaryContainer: const Color(0xFFFDFF00),
-          onTertiaryContainer: Colors.black,
-          error: const Color(0xffcf6679),
-          onError: Colors.black,
-        ),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-        ),
-      ),
-      themeMode: ThemeMode.dark,
-      home: const HomePage(title: 'ElectriFind'),
-    );
-  }
-}
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.title});
-  final String title;
+  const HomePage({super.key});
+  final String title = 'ElectriFind';
 
   @override
   Widget build(BuildContext context) {
@@ -83,17 +31,17 @@ class HomePage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 40),
+               const SizedBox(height: 40),
               _buildOptionCard(
                 context,
-                title: "Trobar rutes",
+                title: AppLocalizations.of(context)?.findRoutes ?? "Trobar rutes",
                 image: routes,
                 destination: const CarMainPage(null),
               ),
               const SizedBox(height: 20),
               _buildOptionCard(
                 context,
-                title: "Trobar bicis",
+                title: AppLocalizations.of(context)?.findBikes ?? "Trobar bicis",
                 image: bikes,
                 destination: const BikeMainPage(null),
               ),
@@ -117,7 +65,7 @@ class HomePage extends StatelessWidget {
                   );
                 },
                 backgroundColor: const Color.fromARGB(255, 218, 118, 255),
-                child: const Text('PLAY'),
+                child:  Text(AppLocalizations.of(context)?.play ?? 'PLAY'),
               ),
             ),
           ),

@@ -6,8 +6,9 @@ import 'dart:io';
 import 'package:path/path.dart';
 
 class BaseService {
-  final String _baseUrl = 'http://10.0.2.2:8080/api';
-  // final String _baseUrl = 'http://nattech.fib.upc.edu:40440/api';
+  final String _baseUrl = 'http://10.0.2.2:8080/api';   // Uncomment this if you are using an Android emulator
+  // final String _baseUrl = 'http://localhost:8080/api';    // Uncomment this if you are using an iOS emulator
+  // final String _baseUrl = 'http://nattech.fib.upc.edu:40330/api';
 
   Future<http.Response> post(String endpoint, Map<String, dynamic> body, {required Map headers}) async {
     try {
@@ -27,6 +28,26 @@ class BaseService {
       throw Exception('Network Error: $e');
     }
   }
+
+  Future<http.Response> postForm(String endpoint, Map<String, String> fields) async {
+  try {
+    return await _retryOn401(() async {
+      String uri = _baseUrl + endpoint;
+      String token = await SessionService.getAuthToken();
+      return await http.post(
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': 'Bearer $token',
+        },
+        body: fields,
+      );
+    });
+  } on Exception catch (e) {
+    throw Exception('Network Error: $e');
+  }
+}
+
 
   Future<http.Response> get(String endpoint) async {
     try {

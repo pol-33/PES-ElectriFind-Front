@@ -1,8 +1,9 @@
-import 'package:electrifind/screens/cars/myCars.dart';
+import 'package:electrifind/screens/cars/my_cars.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';  
 import 'package:electrifind/models/user.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BotigaScreen extends StatefulWidget {
   const BotigaScreen({super.key, Key? screenKey});
@@ -59,11 +60,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                 padding: const EdgeInsets.only(top: 65.0),
                 child: Stack(
                   children: [
-                    const Align(
+                    Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'Tienda',
-                        style: TextStyle(
+                        AppLocalizations.of(context)?.shop ?? 'Tenda',
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -83,7 +84,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                       child: Row(
                         children: [
                           IconButton(
-                            icon: Icon(Icons.garage),   // icono provisional
+                            icon: const Icon(Icons.garage),   // icono provisional
                             onPressed: () {
                               // Acción a realizar cuando el botón es presionado
                               Navigator.push(
@@ -145,7 +146,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                         padding: const EdgeInsets.only(top: 4.0),
                                         child: RichText(
                                           text: TextSpan(
-                                            text: 'Precio: ',
+                                            text: AppLocalizations.of(context)?.price ??'Preu: ',
                                             style: DefaultTextStyle.of(context).style,
                                             children: <TextSpan>[
                                               TextSpan(
@@ -173,11 +174,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                                 context: context,
                                                 builder: (BuildContext context) {
                                                     return AlertDialog(
-                                                        title: const Text('Compra realizada exitosamente!'),
-                                                        content: Text('Puntos restantes: $userPoints'),
+                                                        title: Text(AppLocalizations.of(context)?.purchaseSuccessful ?? "Compra feta!"),
+                                                        content: Text(AppLocalizations.of(context)?.remainingPoints(userPoints) ??'Puntos restantes: $userPoints'),
                                                         actions: [
                                                             TextButton(
-                                                                child: const Text('OK'),
+                                                                child:  Text(AppLocalizations.of(context)?.ok ?? 'OK'),
                                                                 onPressed: () {
                                                                     Navigator.of(context).pop();
                                                                 },
@@ -192,11 +193,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                                 context: context,
                                                 builder: (BuildContext context) {
                                                     return AlertDialog(
-                                                        title: const Text('Error'),
-                                                        content: Text('Error al realizar la compra: $error'),
+                                                        title: Text(AppLocalizations.of(context)?.error ?? 'Error'),
+                                                        content: Text(AppLocalizations.of(context)?.purchaseError(error) ?? 'Error al realizar la compra: $error'),
                                                         actions: [
                                                             TextButton(
-                                                                child: const Text('OK'),
+                                                                child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
                                                                 onPressed: () {
                                                                     Navigator.of(context).pop();
                                                                 },
@@ -211,11 +212,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                           context: context,
                                           builder: (BuildContext context) {
                                             return AlertDialog(
-                                              title: const Text('Error'),
-                                              content: const Text('¡No hay suficientes puntos!'),
+                                              title: Text(AppLocalizations.of(context)?.error ??'Error'),
+                                              content: Text(AppLocalizations.of(context)?.notEnoughPoints ?? '¡No hay suficientes puntos!'),
                                               actions: [
                                                 TextButton(
-                                                  child: const Text('OK'),
+                                                  child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
@@ -230,7 +231,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                       backgroundColor: const Color(0xFF3CE3AA), // Color tuquesa
                                       // foregroundColor: Colors.black,
                                     ),
-                                    child: const Text('Comprar'),
+                                    child: Text(AppLocalizations.of(context)?.buy ?? 'Comprar'),
                                   ),
                                 ],
                               ),
@@ -239,7 +240,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                         },
                       );
                     } else {
-                      return const Center(child: Text('No se encontraron coches'));
+                      return Center(child: Text(AppLocalizations.of(context)?.carsNotFound ?? "No s'han trobat cotxes"));
                     }
                   },
                 ),

@@ -1,5 +1,10 @@
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:electrifind/services/shop_service.dart';
+import 'package:electrifind/constants/colors.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MyCarsScreen extends StatefulWidget {
   const MyCarsScreen({super.key, Key? screenKey});
@@ -11,6 +16,8 @@ class MyCarsScreen extends StatefulWidget {
 class _MyCarsScreenState extends State<MyCarsScreen> {
   
   late Future<List<Map<String, dynamic>>> carsFuture; 
+
+  int? selectedIndex;
 
   Map<String, Color> colorMap = {
     'rojo': Colors.red,
@@ -28,11 +35,19 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
   void initState() {
     super.initState();
     _fetchShopCars();
+    _loadSelection();
   }
 
   void _fetchShopCars() {
     setState(() {
       carsFuture =  ShopService().getMyCars();
+    });
+  }
+
+  void _loadSelection() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      selectedIndex = prefs.getInt('selectedIndex'); 
     });
   }
 
@@ -47,11 +62,11 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                 padding: const EdgeInsets.only(top: 65.0),
                 child: Stack(
                   children: [
-                    const Align(
+                    Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'My Cars',
-                        style: TextStyle(
+                        AppLocalizations.of(context)?.myCars ?? 'My Cars',
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -116,12 +131,45 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                                           fontWeight: FontWeight.bold,
                                           fontSize: 16,
                                         ),
-                                      ),
-                                      
+                                      ), 
                                     ],
                                   ),
                                   const SizedBox(height: 5),
                                   
+                                  TextButton(
+                                    onPressed: () async {
+                                      setState(() {
+                                        if (selectedIndex == index) {
+                                          selectedIndex = null; 
+                                        } else {
+                                          selectedIndex = index; 
+                                        }
+                                      });
+
+                                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                                      if (selectedIndex != null) {
+                                        prefs.setInt('selectedIndex', selectedIndex!); 
+                                        prefs.setString('selectedColor', colorName);  
+                                      } else {
+                                        prefs.remove('selectedIndex'); 
+                                        prefs.remove('selectedColor');
+                                      }
+                                    },
+                                    style: ButtonStyle(
+                                      backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                                        (Set<MaterialState> states) {
+                                          if (index == selectedIndex) return turquesa; 
+                                          return Colors.grey; 
+                                        },
+                                      ),
+                                    ),
+                                    child: Text(
+                                      index == selectedIndex ? AppLocalizations.of(context)?.selected ?? 'Seleccionado' : AppLocalizations.of(context)?.select ?? 'Seleccionar',
+                                      style: const TextStyle(
+                                        color: Colors.black, 
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -129,7 +177,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                         },
                       );
                     } else {
-                      return const Center(child: Text('No se encontraron coches'));
+                      return Center(child: Text(AppLocalizations.of(context)?.carsNotFound ?? 'No se encontraron coches'));
                     }
                   },
                 ),

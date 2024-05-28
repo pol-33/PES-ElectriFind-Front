@@ -45,5 +45,17 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>PERMISSION_CAMERA</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PERMISSION_MICROPHONE</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PERMISSION_PHOTOS</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>PERMISSION_PHOTOS_ADD_ONLY</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>PERMISSION_LOCATION_WHENINUSE</string>
+	<key>NSLocationUsageDescription</key>
+	<string>PERMISSION_LOCATION</string>
 </dict>
 </plist>

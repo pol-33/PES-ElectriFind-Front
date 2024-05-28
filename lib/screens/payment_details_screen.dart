@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:electrifind/services/payments_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../models/payment_details.dart';
 
 class PaymentDetailsScreen extends StatefulWidget {
@@ -56,7 +56,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.black,
-        title: const Text("Payment Details"),
+        title: Text(AppLocalizations.of(context)?.paymentDetails ?? 'Payment Details'),
       ),
       backgroundColor: Colors.black,
       floatingActionButton: FilledButton(
@@ -71,7 +71,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return const Center(child: Text('Unable to load payment details'));
+            return Center(child: Text(AppLocalizations.of(context)?.unableToLoadPaymentDetails ?? "No es poden carregar els detalls de pagament"));
           }
           else {
             return ListView.builder(
@@ -90,26 +90,25 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                           context: context,
                           builder: (BuildContext context) {
                             return AlertDialog(
-                              title: const Text('Seguro que quieres eliminar la targeta?'),
+                              title: Text(AppLocalizations.of(context)?.confirmDeleteCard ?? "Segur que vols eliminar la targeta?"),
                               actions: [
                                 TextButton(
                                   onPressed: () {
                                     Navigator.pop(context);
                                   },
-                                  child: const Text('Cancelar'),
+                                  child: Text(AppLocalizations.of(context)?.cancel ?? "Cancel·lar"),
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
                                     deletePaymentDetail(index, paymentDetails.id);
                                     Navigator.pop(context);
                                   },
-                                  child: const Text('Borrar'),
+                                  child: Text(AppLocalizations.of(context)?.delete ?? "Esborrar"),
                                 ),
                               ],
                             );
                           }
                         );
-
                       },
                     ),
                   )

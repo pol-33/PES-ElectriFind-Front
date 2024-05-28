@@ -1,0 +1,318 @@
+{
+    "idioma": "English",
+    "@idioma":{
+        "description": "Pantalla de Welcome"
+    },
+    "benvinguts": "Welcome to ElectriFind",
+    "loginwelcome": "LOG IN",
+    "signinwelcome": "SIGN IN",
+
+
+    "loginerror": "LOGIN ERROR",
+    "@loginerror":{
+        "description": "Pantalla de login"
+    },
+    "email": "E-mail",
+    "password": "Password",
+    "forgotpassword": "Did you forget your password?",
+    "donthaveanaccount": "Still don't have an account?",
+
+
+    "accountcreatedsuccessfully": "Account created successfully",
+    "@accountcreatedsuccessfully":{
+        "description": "Pantalla de signin"
+    },
+    "createanaccountandbeginyourjourney": "Create your profile and begin your journey!",
+    "user": "User",
+    "repeatpassword": "Repeat password",
+    "passwordsnomatch": "Passwords do not match!",
+    "or": "or",
+    "signinwithgoogle": "Sign in with Google",
+    "alreadyhaveanaccount": "Already have an account? Log in!",
+
+
+    "findRoutes": "Find routes",
+    "@findroutes":{
+        "description": "Principal_screen"
+    },
+    "findBikes": "Find bicycles",
+    "play": "Play",
+
+
+    "noUserLogged": "No user logged in",
+    "@noUserLogged": {
+      "description": "Profile_screen"
+    },
+    "editProfile": "Edit Profile",
+    "deleteAccount": "Delete Account",
+    "settings": "Settings",
+    "paymentDetails": "Payment Details",
+    "information": "Information",
+    "chat": "Chat",
+    "goToWelcomeScreen": "Go back to Welcome screen",
+    "logOut": "Log out",
+    
+
+    "checkNoEmpyFields": "CHECK THAT THERE ARE NO EMPTY FIELDS",
+    "@checkNoEmpyFields": {
+      "description": "Edit_password"
+    },
+    "passwordsDoNotMatch": "PASSWORDS DO NOT MATCH",
+    "error": "ERROR",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "changePassword": "Change Password",
+    
+
+    "selectDestination": "Select Destination",
+    "@language": {
+      "description": "select_destination"
+    },
+    "destination": "Destination",
+    "introduceDestination": "Enter Destination",
+    "routeCalcError": "Error calculating route",
+    "search": "Search",
+    "careful": "Careful!",
+    "ok": "Okay",
+
+
+    "paymentsHistory": "Payments history",
+    "unableToLoadPaymentsHistory": "Unable to load payments history",
+    "deletedPaymentMethod": "Deleted payment method",
+    "time": "Time",
+    "date": "Date",
+    "@paymentsHistory": {
+      "description": "payments_history_screen"
+    },
+
+
+    "confirmPayment": "Confirm Payment",
+    "errorLoadingSessionData": "Error loading session data",
+    "selectPaymentMethod": "Select Payment Method",
+    "chargingTime": "Charging Time",
+    "total": "Total",
+    "confirm": "Confirm",
+    "@confirmPayment": {
+      "description": "payment_screen"
+    },
+
+
+    "unableToLoadPaymentDetails": "Unable to load payment details",
+    "confirmDeleteCard": "Are you sure you want to delete the card?",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "@paymentDetails": {
+      "description": "payment_details_screen"
+    },
+
+
+    "sudokuGame": "Sudoku",
+    "congratulations": "Congratulations!",
+    "wonFivePoints": "You have won 5 points",
+    "pickANumber": "Pick a number",
+    "generateNew": "Generate new!",
+    "@sudokuGame": {
+      "description": "game_screen"
+    },
+
+
+    "assistanceChats": "Assistance Chats",
+    "createNewChat": "Create New Chat",
+    "welcomeMessage": "Hello! My name is Trini. How can I help you today?",
+    "noMessagesYet": "No messages yet",
+    "sureDeleteChat": "Sure you want to delete the chat?",
+    "@assistanceChats": {
+      "description": "chats_list_screen"
+    },
+
+
+    "createRoute": "Create your route!",
+    "origin": "Origin",
+    "enterOrigin": "Enter origin",
+    "searchRoute": "Search Route",
+    "routeNotFound": "Route not found",
+    "serverError": "Error connecting to server",
+    "@createRoute": {
+      "description": "search_screen_bikes"
+    },
+
+
+    "bikeMap": "Bike Map",
+    "favouriteStations": "Favourite Stations",
+    "@bikeMap": {
+      "description": "main_bike"
+    },
+
+
+    "favouriteChargers": "Favourite Chargers",
+    "@favouriteChargers": {
+      "description": "bike_favourite_chargers"
+    },
+
+    
+    "searchScreenTitle": "Create your route!",
+    "searchScreenButtonLabel": "Search Route",
+    "popupErrorMessage": "Unable to obtain the route",
+    "popupServerErrorMessage": "Error connecting to the server",
+    "locationPermissionTitle": "Location permission",
+    "locationPermissionContent": "This app needs the location permission to work properly.",
+    "locationPermissionOpenSettingsButton": "Open settings",
+    "contaminationAcceptableMessage": "Watch out, your destination has an approximate air pollution index of {contamination}, considered acceptable but can be a risk for sensitive groups.",
+    "contaminationSensitiveMessage": "Watch out, your destination has an approximate air pollution index of {contamination}, above the considered acceptable limit, and is harmful to sensitive groups.",
+    "contaminationUnsafeMessage": "Watch out, your destination has an approximate air pollution index of {contamination}, above the considered safe limit, and is harmful to health.",
+    "@contaminationAcceptableMessage":{
+        "placeholders": {
+            "contamination":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@contaminationSensitiveMessage":{
+        "placeholders": {
+            "contamination":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@contaminationUnsafeMessage":{
+        "placeholders": {
+            "contamination":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "routeCanceled": "Cancel route",
+    "beginRoute": "Begin Route",
+    "minutes": "minutes",
+    "directions": "Directions",
+    "earnedPoints": "You earned {punts} points",
+    "totalPoints":"You have {punts} points",
+    "@earnedPoints":{
+        "placeholders": {
+            "punts":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@totalPoints":{
+        "placeholders": {
+            "punts":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@searchScreenTitle": {
+        "description": "bike_map"
+    },
+
+
+    "takePicture": "Take a picture",
+    "@takePicture": {
+      "description": "Title for the take picture screen"
+    },
+
+
+    "shop": "Shop",
+    "price": "Price: ",
+    "purchaseSuccessful": "Purchase Successful!",
+    "remainingPoints": "Remaining points: {userPoints}",
+    "@remainigPoints":{
+        "placeholders": {
+            "userPoints":{
+              "type": "int",
+              "example": "100"
+            }
+        }
+    },
+    "purchaseError": "Error making purchase: {error}",
+    "@purchaseError":{
+        "placeholders": {
+            "error":{
+              "type": "String",
+              "example": "100"
+            }
+        }
+    },
+    "notEnoughPoints": "Not enough points!",
+    "buy": "Buy",
+    "carsNotFound": "Cars not found",
+    "@shop": {
+      "description": "shop"
+    },
+
+
+    "createRouteButton": "Create Route",
+    "routeCalculationError": "Error calculating the route",
+    "warning": "Warning!",
+    "@createRouteButton": {
+      "description": "select_route"
+    },
+
+
+    "reserve": "Reserve",
+    "doYouWantToReserveThisCharger": "Do you want to reserve this charger?",
+    "reserveButton": "Reserve",
+    "schedule": "Schedule: ",
+    "selectedDay": "Selected Day: ",
+    "bookingSuccess": "Reservation made successfully",
+    "bookingError": "Error making reservation: {error}",
+    "@bookingError":{
+      "placeholders": {
+          "error":{
+            "type": "String",
+            "example": "100"
+          }
+       }
+    },
+    "charger": "Charger:",
+    "address": "Address:",
+    "@reserve": {
+      "description": "reservar_cargador"
+    },
+
+
+    "chargerDirection": "Charger {direccio}",
+    "@chargerDirection":{
+        "description": "ratings_screen",
+        "placeholders": {
+            "direccio":{
+              "type": "String",
+              "example": "100"
+            }
+        }
+    },
+    "ratingsAndReviews":"Ratings & reviews",
+
+
+    "myCars": "My cars",
+    
+    
+    "carMap": "Car Map",
+    "cars": "Cars",
+    "store": "Store",
+
+
+    "noSavedCars": "No saved cars",
+    "filter": "Filter",
+    "searchHere": "Search here",
+    "minutesParameter": "{time} minutes",
+    "@minutesParameter": {
+      "placeholders": {
+        "time": {
+          "type": "int",
+          "example": "100"
+        }
+      }
+    },
+    "route": "Route",
+    "passwordRecueration": "Password Recuperation",
+    "generateCode": "Code Generation",
+    "recuperationCode": "Recuperation Code",
+    "select": "Select",
+    "selected": "Selected"
+}

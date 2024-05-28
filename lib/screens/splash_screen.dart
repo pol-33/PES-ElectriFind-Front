@@ -29,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       if (tokenValid) {
         if (mounted) {
           Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => const MyApp(),
+          builder: (_) => const HomePage(),
         ));
         }
       } else {

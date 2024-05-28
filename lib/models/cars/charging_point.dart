@@ -56,8 +56,8 @@ class ChargingPoint {
     String muncode = json['muncode'] ?? '';
     String chargerType = json['connexio'] ?? '';
     double price = json['preu'] is double ? json['preu'] : 0.5;
-    bool occupied = json['occupied'];
-    bool occupiedByYou = json['occupied_by_you'];
+    bool occupied = json['occupied'] ?? false;
+    bool occupiedByYou = json['occupied_by_you'] ?? false;
     bool reported = json['reported'] ?? false;
     return ChargingPoint(
       id: id,
