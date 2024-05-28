@@ -9,6 +9,7 @@ import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/models/air_station.dart';
 import 'package:electrifind/screens/bikes/search_screen_bikes.dart';
 import 'package:electrifind/services/base_service.dart';
+import 'package:electrifind/services/route_service.dart';
 import 'package:electrifind/services/third_party_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -30,7 +31,8 @@ import '/services/bike_station_service.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BikeMapPage extends StatefulWidget {
-  const BikeMapPage({super.key});
+  final List<String>? directRoute;
+  const BikeMapPage(this.directRoute);
 
   @override
   State<BikeMapPage> createState() => BikeMapPageState();
@@ -65,6 +67,7 @@ class BikeMapPageState extends State<BikeMapPage> {
   bool showArrivalButton = false;
 
   String destination = '';
+  String origin = '';
   String origen = '';
   String desti = '';
   int minInicials = 0;
@@ -150,7 +153,8 @@ class BikeMapPageState extends State<BikeMapPage> {
             position: LatLng(airStations[i].latitud, airStations[i].longitud),
             icon: icon,
             onTap: () {
-              }
+              _showAirStationIca(airStations[i], context);
+            },
           ),
         );
       }
@@ -178,6 +182,32 @@ class BikeMapPageState extends State<BikeMapPage> {
     ).then((_) async {
       _fetchFavouriteBikeStations();
     });
+  }
+  void _showAirStationIca(AirStation airStation, BuildContext context) {
+    showModalBottomSheet(
+      backgroundColor: const Color.fromARGB(255, 33, 33, 33),
+      context: context,
+      builder: (context) {
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 15),
+              ListTile(
+                title: Text(
+                  'ICA = ${airStation.ica.toString()}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              )
+            ]
+          )
+        );
+      },
+    );
   }
 
   Future<void> _askForLocationPermission() async {
@@ -367,6 +397,8 @@ class BikeMapPageState extends State<BikeMapPage> {
     int it3 = extractDuration(t3);
     
     temps = it3 + it2 + it1;
+    origin = routesData['route_to_origin_station']['start_address'];
+
 
     if (temps < 20) {
       action = "rute_bike_short";
@@ -556,7 +588,74 @@ class BikeMapPageState extends State<BikeMapPage> {
       setState(() {
         keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
       });
+      if(widget.directRoute != null){
+        directRoute();
+      }
     });
+  }
+
+  directRoute() async{
+    BaseService bS = BaseService();
+    
+    http.Response response = await bS.get('/routesBikes/get_route_bikes/?origin=${widget.directRoute?[0]}&destination=${widget.directRoute?[1]}&apiKey=$keyApi');
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+      
+      List<String> keys = [
+        'origin_station',
+        'destination_station',
+        'route_to_origin_station',
+        'route_between_stations',
+        'route_from_destination_station',
+      ];
+
+      Map<String, dynamic> routesData = {};
+
+      if (keys.every((key) => responseData.containsKey(key))) {
+        for (String key in keys) {
+          routesData[key] = responseData[key];
+        }
+
+        if (mounted) {
+          setState((){
+            destinationSelected = false;
+            _processRoutesData(routesData);
+          });
+          int contaminacio = calculateContamination(destiRuta['lat'], destiRuta['lng']);
+          if(contaminacio < 50){
+          }
+          else if(contaminacio < 100){
+            setState((){
+              mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
+            });
+          }
+          else if(contaminacio < 150){
+            setState((){
+              mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
+            });
+          }
+          else{
+            setState((){
+              mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
+            });
+          }
+        }
+      } 
+      else {
+        if (mounted) {
+          setState(() {
+            mostrarPopup(context, 'No se ha podido obtener la ruta');
+          });
+        }
+      }
+    } else {
+      if (mounted) {
+        setState(() {
+          mostrarPopup(context, 'Error al conectar con el servidor');
+        });
+      }
+    }
   }
 
   @override
@@ -782,14 +881,19 @@ class BikeMapPageState extends State<BikeMapPage> {
                                       minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                       ),
                                       onPressed: () {
-                                        setState(() {
-                                          routeCreated = !routeCreated;
-                                          showButtonInici = true;
-                                          showArrivalButton = false;
-                                          _locationUpdateTimer?.cancel();
-                                          _createMarkers(_bikeStations);
-                                          _polylines.clear();
-                                        });
+                                        if(widget.directRoute != null){
+                                          Navigator.pop(context);
+                                        }
+                                        else{
+                                          setState(() {
+                                            routeCreated = !routeCreated;
+                                            showButtonInici = true;
+                                            showArrivalButton = false;
+                                            _locationUpdateTimer?.cancel();
+                                            _createMarkers(_bikeStations);
+                                            _polylines.clear();
+                                          });
+                                        }
                                       },
                                       child: Text(
                                         AppLocalizations.of(context)?.routeCanceled ?? "Cancel·la la ruta",
@@ -806,7 +910,8 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
-                                          onPressed: () {
+                                          onPressed: () async{
+                                            await RouteService().saveRoute(origin, destination, DateTime.now(), 0, 0);
                                             setState(() {
                                               _updateCurrentPosition();
                                               showButtonInici = false; // Oculta el botón después de hacer clic en él
@@ -832,8 +937,12 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
-                                          onPressed: () {
+                                          onPressed: () async{
                                             _arribadaDesti();
+                                            if(widget.directRoute != null){
+                                              await Future.delayed(Duration(seconds: 5));
+                                              Navigator.pop(context);
+                                            }
                                           }, 
 
                                           child: Text(
