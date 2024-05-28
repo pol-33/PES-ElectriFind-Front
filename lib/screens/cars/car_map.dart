@@ -479,10 +479,11 @@ class CarMapPageState extends State<CarMapPage> {
   }
 
   Future<void> _updateCurrentPosition() async {
+     _createCustomIcon();
 
     LatLng currentPosition = await _getCurrentLocation();
 
-    _createCustomIcon();
+   
 
     LatLng closestPoint = _findClosestPointOnRoute(currentPosition, _pointsToCover);
 
@@ -581,6 +582,7 @@ class CarMapPageState extends State<CarMapPage> {
     await _fetchUserInfo();
 
     setState(() {
+      _polylines.clear();
       _confettiController.play();
       routeCreated = !routeCreated;
       showButtonInici = true;
@@ -597,6 +599,7 @@ class CarMapPageState extends State<CarMapPage> {
           Navigator.of(context).pop();
         });
 
+        
         return AlertDialog(
           title: Center(child: Text(AppLocalizations.of(context)?.congratulations ?? 'Enhorabona!')),
           content: Column(
@@ -632,11 +635,12 @@ class CarMapPageState extends State<CarMapPage> {
               if (!routeCreated) {
                 _createMarkers(_chargingPoints);
               }
+              await _createCustomIcon();
               await _fetchAirPoints();
               _createMarkersAir(_airStations);
-              await _createCustomIcon();
+              
             },
-            myLocationEnabled: true,
+            myLocationEnabled: false,
             zoomControlsEnabled: false,
             markers: _markers,
           ),
@@ -784,6 +788,7 @@ class CarMapPageState extends State<CarMapPage> {
                                                 const Duration(seconds: 1),
                                                 (Timer timer) {
                                                   _updateCurrentPosition();
+                                                  _createCustomIcon();
                                                 },
                                               );
                                             });
