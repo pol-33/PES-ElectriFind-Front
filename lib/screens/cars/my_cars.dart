@@ -164,7 +164,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> {
                                       ),
                                     ),
                                     child: Text(
-                                      index == selectedIndex ? 'Seleccionado' : 'Seleccionar',
+                                      index == selectedIndex ? AppLocalizations.of(context)?.selected ?? 'Seleccionado' : AppLocalizations.of(context)?.select ?? 'Seleccionar',
                                       style: const TextStyle(
                                         color: Colors.black, 
                                       ),

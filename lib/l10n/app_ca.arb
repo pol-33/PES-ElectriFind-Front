@@ -13,8 +13,8 @@
         "description": "Login_screen"
     },
     "email": "Correu electrònic",
-    "password": "Contrassenya",
-    "forgotpassword": "T'has oblidat de la contrassenya?",
+    "password": "Contrasenya",
+    "forgotpassword": "T'has oblidat de la contrasenya?",
     "donthaveanaccount": "Encara no tens compte? Registra't!",
 
 
@@ -24,8 +24,8 @@
     },
     "createanaccountandbeginyourjourney": "Crea el teu perfil i comença el teu viatge!",
     "user": "Usuari",
-    "repeatpassword": "Repeteix contrassenya",
-    "passwordsnomatch": "Les contrassenyes no coincideixen!",
+    "repeatpassword": "Repeteix contrasenya",
+    "passwordsnomatch": "Les contrasenyes no coincideixen!",
     "or": "o",
     "signinwithgoogle": "Registra't amb Google",
     "alreadyhaveanaccount": "Ja tens un compte? Accedeix!",
@@ -57,11 +57,11 @@
         "description": "Edit_password"
     },
     "checkNoEmpyFields": "COMPROVA QUE NO HI HAGUIN CAMPS BUITS",
-    "passwordsDoNotMatch": "LES CONTRASSENYES NO COINCIDEIXEN",
+    "passwordsDoNotMatch": "LES CONTRASENYES NO COINCIDEIXEN",
     "error": "ERROR",
-    "currentPassword": "Contrassenya actual",
-    "newPassword": "Nova contrassenya",
-    "changePassword": "Canviar contrassenya",
+    "currentPassword": "Contrasenya actual",
+    "newPassword": "Nova contrasenya",
+    "changePassword": "Canviar contrasenya",
 
 
     "selectDestination": "Selecciona destí",
@@ -313,4 +313,6 @@
     "passwordRecueration": "Recuperació de Contrasenya",
     "generateCode": "Generació de Codi",
     "recuperationCode": ""
+    "select": "Seleccionar",
+    "selected": "Seleccionat"
 }

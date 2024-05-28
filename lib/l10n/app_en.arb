@@ -313,4 +313,6 @@
     "passwordRecueration": "Password Recuperation",
     "generateCode": "Code Generation",
     "recuperationCode": ""
+    "select": "Select",
+    "selected": "Selected"
 }

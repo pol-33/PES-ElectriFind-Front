@@ -297,9 +297,9 @@
     "store": "Tienda",
 
     
-    "noSavedCars": "No saved cars",
-    "filter": "Filter",
-    "searchHere": "Search here",
+    "noSavedCars": "No hay coches guardados",
+    "filter": "Filtrar",
+    "searchHere": "Busca aquí",
     "minutesParameter": "{time} minutes",
     "@minutesParameter": {
       "placeholders": {
@@ -313,4 +313,6 @@
     "passwordRecueration": "Recuperacion de Contraseña",
     "generateCode": "Generacion de Codigo",
     "recuperationCode": ""
+    "select": "Seleccionar",
+    "selected": "Seleccionado"
 }
