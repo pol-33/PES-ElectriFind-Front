@@ -283,8 +283,10 @@ class _BotigaScreenState extends State<BotigaScreen> {
                                         if (userPoints >= fotoPrice) {
                                           ShopService().purchaseFoto(fotoId).then((remainingPoints) {
                                             _fetchShopFotos();
+                                            
                                             setState(() {
                                               userPoints = remainingPoints;
+                                              _fetchUserInfo();
                                             });
                                             showDialog(
                                               context: context,
