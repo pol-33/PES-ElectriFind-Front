@@ -27,6 +27,8 @@ import '/components/bikes/bike_station_component.dart';
 import '/models/bikes/bike_station.dart';
 import '/services/bike_station_service.dart';
 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 class BikeMapPage extends StatefulWidget {
   const BikeMapPage({super.key});
 
@@ -194,17 +196,17 @@ class BikeMapPageState extends State<BikeMapPage> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              title: const Text('Location permission'),
-              content: const Text('This app needs the location permission to work properly.'),
+              title: Text(AppLocalizations.of(context)?.locationPermissionTitle ?? "Permís de ubicació"),
+              content:  Text(AppLocalizations.of(context)?.locationPermissionContent ?? "Aquesta aplicació necessita el permís d'ubicació per funcionar correctament."),
               actions: <Widget>[
                 TextButton(
-                  child: const Text('OK'),
+                  child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
                 ),
                 TextButton(
-                  child: const Text('Open settings'),
+                  child: Text(AppLocalizations.of(context)?.locationPermissionOpenSettingsButton ?? "Obre la configuració"),
                   onPressed: () {
                     Navigator.of(context).pop();
                     openAppSettings();
@@ -328,17 +330,17 @@ class BikeMapPageState extends State<BikeMapPage> {
       }
       else if(contaminacio < 100){
         setState((){
-          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
+          mostrarPopup(context, AppLocalizations.of(context)?.contaminationAcceptableMessage(contaminacio) ?? 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, considerat acceptable però pot ser un risc per a grups sensibles');
         });
       }
       else if(contaminacio < 150){
         setState((){
-          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
+          mostrarPopup(context, AppLocalizations.of(context)?.contaminationSensitiveMessage(contaminacio) ??'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat acceptable, i és perjudicial per a grups sensibles');
         });
       }
       else{
         setState((){
-          mostrarPopup(context, 'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
+          mostrarPopup(context, AppLocalizations.of(context)?.contaminationUnsafeMessage(contaminacio) ??'Vigila, el teu destí te un index de contaminació del aire aproximat de $contaminacio, per sobre del límit considerat segur, i és perjudicial per a la salut');
         });
       }
     }
@@ -586,11 +588,11 @@ class BikeMapPageState extends State<BikeMapPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Cuidado!'),
+          title:  Text(AppLocalizations.of(context)?.careful ?? "Compte!"),
           content: Text(mensaje),
           actions: <Widget>[
             TextButton(
-              child: const Text('OK'),
+              child:  Text(AppLocalizations.of(context)?.ok ?? 'OK'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -624,12 +626,12 @@ class BikeMapPageState extends State<BikeMapPage> {
         });
 
         return AlertDialog(
-          title: const Center(child: Text('¡Enhorabuena!')),
+          title:  Center(child: Text(AppLocalizations.of(context)?.congratulations ??'¡Enhorabona!')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text('Has ganado $puntsGuanyats puntos'),
-              Text('Tus puntos: ${user.punts}'),
+              Text(AppLocalizations.of(context)?.earnedPoints(puntsGuanyats) ?? 'Has guanyat $puntsGuanyats punts'),
+              Text(AppLocalizations.of(context)?.totalPoints(user.punts) ??'Tus puntos: ${user.punts}'),
             ],
           ),
         );
@@ -667,7 +669,7 @@ class BikeMapPageState extends State<BikeMapPage> {
           ),
 
           Positioned(
-            top: 100, // 11% from the top
+            top: 130, // 11% from the top
             left: MediaQuery.of(context).size.width * 0.6, // 70% from the left
             right: MediaQuery.of(context).size.width * 0.06, // 3% from the right
             child: ElevatedButton(
@@ -678,20 +680,20 @@ class BikeMapPageState extends State<BikeMapPage> {
               onPressed: () {
                 _showFiltersDialog(context);
               },
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(Icons.filter_alt, color: Colors.white70),
-                  SizedBox(width: 10),
-                  Text('Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                  const Icon(Icons.filter_alt, color: Colors.white70),
+                  const SizedBox(width: 10),
+                  Text(AppLocalizations.of(context)?.filter ?? 'Filtrar', style: const TextStyle(color: Colors.white70, fontSize: 16))
                 ],
               ),
             ),
           ),
 
           Positioned(
-            top: 30,
+            top: 60,
             left: 10,
             right: 10,
             child: Row(
@@ -701,7 +703,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                     controller: destinoController,
                     focusNode: _focusNodeDesti,
                     decoration: InputDecoration(
-                      hintText: 'Buscar aquí',
+                      hintText: AppLocalizations.of(context)?.searchHere ?? "Buscar aqui",
                       filled: true,
                       fillColor: Colors.greenAccent[300],
                       contentPadding: const EdgeInsets.all(15.0),
@@ -730,7 +732,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                     } else {
                       if (mounted) {
                         setState(() {
-                          mostrarPopup(context, 'Error al calcular la ruta');
+                          mostrarPopup(context, AppLocalizations.of(context)?.routeCalculationError ?? "Error al calcular la ruta");
                         });
                       }
                     }
@@ -764,9 +766,9 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 title: Row(
                                   children: [
                                     const SizedBox(width: 5), 
-                                    const Text(
-                                      "Ruta:",
-                                      style: TextStyle(
+                                    Text(
+                                      AppLocalizations.of(context)?.route ?? "Ruta:",
+                                      style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 27,
                                         fontWeight: FontWeight.w700,
@@ -789,9 +791,9 @@ class BikeMapPageState extends State<BikeMapPage> {
                                           _polylines.clear();
                                         });
                                       },
-                                      child: const Text(
-                                        'Cancel·lar ruta',
-                                        style: TextStyle(color: Colors.white),
+                                      child: Text(
+                                        AppLocalizations.of(context)?.routeCanceled ?? "Cancel·la la ruta",
+                                        style: const TextStyle(color: Colors.white),
                                       ),
                                     ),
 
@@ -816,9 +818,9 @@ class BikeMapPageState extends State<BikeMapPage> {
                                               );
                                             });
                                           }, 
-                                          child: const Text(
-                                            'Iniciar ruta',
-                                            style: TextStyle(color: Colors.white),
+                                          child: Text(
+                                            AppLocalizations.of(context)?.beginRoute ?? "Iniciar ruta",
+                                            style: const TextStyle(color: Colors.white),
                                           ),
                                         ),
                                       ),
@@ -834,9 +836,9 @@ class BikeMapPageState extends State<BikeMapPage> {
                                             _arribadaDesti();
                                           }, 
 
-                                          child: const Text(
-                                            'Destino',
-                                            style: TextStyle(color: Colors.white),
+                                          child: Text(
+                                            AppLocalizations.of(context)?.destination ?? "Destí",
+                                            style: const TextStyle(color: Colors.white),
                                           ),
                                         ),
                                       )
@@ -853,7 +855,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  '$temps minuts',
+                                  AppLocalizations.of(context)?.minutesParameter(temps) ?? '$temps minuts',
                                   style: const TextStyle(
                                     color: altreTurquesa,
                                     fontSize: 18,
@@ -989,7 +991,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                             onPressed: () {
                               showRouteScreen(context);
                             },
-                            child: const Text('Directions', style: TextStyle(color: Colors.white)),
+                            child: Text(AppLocalizations.of(context)?.directions ?? "Direccions", style: const TextStyle(color: Colors.white)),
                           ),
                           const SizedBox(width: 10), 
                           ElevatedButton(
@@ -1003,7 +1005,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 showArrivalButton = false;
                               });
                             },
-                            child: const Text('Cancel·lar', style: TextStyle(color: Colors.white)),
+                            child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel·lar', style: TextStyle(color: Colors.white)),
                           ),
                         ],
                       ),

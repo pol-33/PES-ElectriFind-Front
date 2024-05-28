@@ -1,0 +1,313 @@
+{
+    "idioma": "Català",
+    "@idioma":{
+        "description": "Welcome_screen"
+    },
+    "benvinguts": "Benvinguts a ElectriFind",
+    "loginwelcome": "Iniciar sessió",
+    "signinwelcome": "Registra't",
+
+
+    "loginerror": "ERROR EN EL LOGIN",
+    "@loginerror":{
+        "description": "Login_screen"
+    },
+    "email": "Correu electrònic",
+    "password": "Contrassenya",
+    "forgotpassword": "T'has oblidat de la contrassenya?",
+    "donthaveanaccount": "Encara no tens compte? Registra't!",
+
+
+    "accountcreatedsuccessfully": "Compte creat correctament",
+    "@accountcreatedsuccessfully":{
+        "description": "Signup_screen"
+    },
+    "createanaccountandbeginyourjourney": "Crea el teu perfil i comença el teu viatge!",
+    "user": "Usuari",
+    "repeatpassword": "Repeteix contrassenya",
+    "passwordsnomatch": "Les contrassenyes no coincideixen!",
+    "or": "o",
+    "signinwithgoogle": "Registra't amb Google",
+    "alreadyhaveanaccount": "Ja tens un compte? Accedeix!",
+
+
+    "findRoutes": "Trobar rutes",
+    "@findRoutes":{
+        "description": "Principal_screen"
+    },
+    "findBikes": "Trobar bicicletes",
+    "play": "Juga",
+
+
+    "noUserLogged": "No hi ha ningú logejat",
+    "@noUserLogged":{
+        "description": "Profile_screen"
+    },
+    "editProfile": "Editar Perfil",
+    "deleteAccount": "Esborrar conta",
+    "settings": "Configuració",
+    "paymentDetails": "Pagaments",
+    "information": "Informació",
+    "chat": "Xat",
+    "goToWelcomeScreen": "Tornar al inici",
+    "logOut": "Tanca sessió",
+
+
+    "@checkNoEmpyFields":{
+        "description": "Edit_password"
+    },
+    "checkNoEmpyFields": "COMPROVA QUE NO HI HAGUIN CAMPS BUITS",
+    "passwordsDoNotMatch": "LES CONTRASSENYES NO COINCIDEIXEN",
+    "error": "ERROR",
+    "currentPassword": "Contrassenya actual",
+    "newPassword": "Nova contrassenya",
+    "changePassword": "Canviar contrassenya",
+
+
+    "selectDestination": "Selecciona destí",
+    "@language":{
+        "description": "select_destination"
+    },
+    "destination": "Destí",
+    "introduceDestination": "Introdueix destí",
+    "routeCalcError": "Error al calcular la ruta",
+    "search": "Buscar",
+    "careful": "Compte!",
+    "ok": "Ok",
+
+
+    "paymentsHistory": "Historial de pagaments",
+    "unableToLoadPaymentsHistory": "No es pot carregar l'historial de pagaments",
+    "deletedPaymentMethod": "Mètode de pagament eliminat",
+    "time": "Temps",
+    "date": "Data",
+    "@paymentsHistory": {
+        "description": "pantalla_d'historial_de_pagaments"
+    },
+
+
+    "confirmPayment": "Confirmar pagament",
+    "errorLoadingSessionData": "Error en carregar les dades de la sessió",
+    "selectPaymentMethod": "Seleccionar mètode de pagament",
+    "chargingTime": "Temps de càrrega",
+    "total": "Total",
+    "confirm": "Confirmar",
+    "@confirmPayment": {
+      "description": "payment_screen"
+    },
+
+
+    "unableToLoadPaymentDetails": "No es poden carregar els detalls de pagament",
+    "confirmDeleteCard": "Segur que vols eliminar la targeta?",
+    "cancel": "Cancel·lar",
+    "delete": "Esborrar",
+    "@paymentDetails": {
+      "description": "payment_details_screen"
+    },
+
+
+    "sudokuGame": "Sudoku",
+    "congratulations": "Enhorabona!",
+    "wonFivePoints": "Has guanyat 5 punts",
+    "pickANumber": "Escull un número",
+    "generateNew": "Generar nou!",
+    "@sudokuGame": {
+      "description": "game_screen"
+    },
+
+
+    "assistanceChats": "Xats d'Assistència",
+    "createNewChat": "Crear Nou Xat",
+    "welcomeMessage": "Hola! Em dic Trini. Com puc ajudar-te avui?",
+    "noMessagesYet": "Encara no hi ha missatges",
+    "sureDeleteChat": "Segur que vols eliminar el xat?",
+    "@assistanceChats": {
+      "description": "chats_list_screen"
+    },
+
+
+    "createRoute": "Crea la teva ruta!",
+    "origin": "Origen",
+    "enterOrigin": "Introdueix l'origen",
+    "searchRoute": "Cercar Ruta",
+    "routeNotFound": "No s'ha pogut obtenir la ruta",
+    "serverError": "Error en connectar amb el servidor",
+    "@createRoute": {
+        "description": "search_screen_bikes"
+      },
+
+
+    "bikeMap": "Mapa de bicicletes",
+    "favouriteStations": "Estacions favorites",
+    "@bikeMap": {
+        "description": "main_bike"
+    },
+
+
+    "favouriteChargers": "Carregadors preferits",
+    "@favouriteChargers": {
+      "description": "bike_favourite_chargers"
+    },
+
+
+    "searchScreenTitle": "Crea la teva ruta!",
+    "searchScreenButtonLabel": "Cerca Ruta",
+    "popupErrorMessage": "No s'ha pogut obtenir la ruta",
+    "popupServerErrorMessage": "Error connectant amb el servidor",
+    "locationPermissionTitle": "Permís de ubicació",
+    "locationPermissionContent": "Aquesta aplicació necessita el permís d'ubicació per funcionar correctament.",
+    "locationPermissionOpenSettingsButton": "Obre la configuració",
+    "contaminationAcceptableMessage": "Atenció, el teu destí té un índex aproximat de contaminació de {contamination}, considerat acceptable però pot ser un risc per a grups sensibles.",
+    "contaminationSensitiveMessage": "Atenció, el teu destí té un índex aproximat de contaminació de {contamination}, per sobre del límit considerat acceptable, i és nociva per a grups sensibles.",
+    "contaminationUnsafeMessage": "Atenció, el teu destí té un índex aproximat de contaminació de {contamination}, per sobre del límit considerat segur, i és nociva per a la salut.",
+    "@contaminationAcceptableMessage":{
+        "placeholders": {
+            "contamination":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@contaminationSensitiveMessage":{
+        "placeholders": {
+            "contamination":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@contaminationUnsafeMessage":{
+        "placeholders": {
+            "contamination":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "routeCanceled": "Cancel·la la ruta",
+    "beginRoute": "Iniciar ruta",
+    "minutes": "minuts",
+    "directions": "Direccions",
+    "earnedPoints": "Has guanyat {punts} punts",
+    "totalPoints":"Tens {punts} punts",
+    "@earnedPoints":{
+        "placeholders": {
+            "punts":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@totalPoints":{
+        "placeholders": {
+            "punts":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "@searchScreenTitle": {
+        "description": "bike_map"
+    },
+
+
+    "takePicture": "Fes una foto",
+    "@takePicture": {
+      "description": "take_picture_screen"
+    },
+
+
+    "shop": "Tenda",
+    "price": "Preu: ",
+    "purchaseSuccessful": "Compra feta!",
+    "remainingPoints": "Punts Restants: {userPoints}",
+    "@remainigPoints":{
+        "placeholders": {
+            "userPoints":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "purchaseError": "Error al fer la compra: {error}",
+    "@purchaseError":{
+        "placeholders": {
+            "error":{
+                "type": "int",
+                "example": "100"
+            }
+        }
+    },
+    "notEnoughPoints": "Falten punts!",
+    "buy": "Comprar",
+    "carsNotFound": "No s'han trobat cotxes",
+    "@shop": {
+      "description": "shop"
+    },
+
+
+    "createRouteButton": "Create Route",
+    "routeCalculationError": "Error calculating the route",
+    "warning": "Warning!",
+    "@createRouteButton": {
+      "description": "select_route"
+    },
+
+
+    "reserve": "Reserva",
+    "doYouWantToReserveThisCharger": "Vols reservar aquest carregador?",
+    "reserveButton": "Reserva",
+    "schedule": "Horari: ",
+    "selectedDay": "Dia seleccionat: ",
+    "bookingSuccess": "Reserva feta amb èxit",
+    "bookingError": "Error en fer la reserva: {error}",
+    "@bookingError":{
+        "placeholders": {
+            "error":{
+              "type": "String",
+              "example": "100"
+            }
+        }
+    },
+    "charger": "Carregador:",
+    "address": "Adreça:",
+    "@reserve": {
+        "description": "reservar_cargador"
+    },
+
+
+    "chargerDirection": "Carregador {direccio}",
+    "@chargerDirection":{
+        "description": "ratings_screen",
+        "placeholders": {
+            "direccio":{
+              "type": "String",
+              "example": "100"
+            }
+        }
+    },
+    "ratingsAndReviews":"Valoracions i comentaris",
+
+
+    "myCars": "Els meus cotxes",
+
+
+    "carMap": "Mapa de cotxes",
+    "cars": "Cotxes",
+    "store": "Tenda",
+
+
+    "noSavedCars": "No hi ha cotxes guardats",
+    "filter": "Filtrar",
+    "searchHere": "Buscar aqui",
+    "minutesParameter": "{time} minuts",
+    "@minutesParameter":{
+        "placeholders": {
+            "time":{
+              "type": "int",
+              "example": "100"
+            }
+        }
+    },
+    "route": "Ruta"
+}

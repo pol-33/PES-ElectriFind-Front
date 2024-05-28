@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '/services/bike_station_service.dart';
 import '/models/bikes/bike_station.dart';
 import '/components/bikes/bike_station_component.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BikeFavouriteChargers extends StatefulWidget {
   const BikeFavouriteChargers({super.key});
@@ -58,11 +59,11 @@ class BikeFavouriteChargersState extends State<BikeFavouriteChargers> {
     return Scaffold(
       body: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 65.0), // Add 50 pixels of padding at the top
+          Padding(
+            padding: const EdgeInsets.only(top: 65.0), // Add 50 pixels of padding at the top
             child: Text(
-              'Favourite Chargers',
-              style: TextStyle(
+              AppLocalizations.of(context)?.favouriteChargers ?? 'Carregadors preferits',
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),

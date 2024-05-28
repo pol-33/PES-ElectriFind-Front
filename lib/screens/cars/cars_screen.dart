@@ -5,6 +5,8 @@ import 'package:electrifind/components/cars/add_car_dialog.dart';
 import '../../models/cars/saved_car.dart';
 import '../../services/car_service.dart';
 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 class CarsScreen extends StatefulWidget {
   const CarsScreen({super.key});
 
@@ -35,9 +37,9 @@ class _CarsScreenState extends State<CarsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text(
-              'Els meus cotxes', 
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context)?.myCars ?? "Els meus cotxes", 
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.white, 
@@ -57,10 +59,10 @@ class _CarsScreenState extends State<CarsScreen> {
                     final List<SavedCar> savedCars = snapshot.data!;
                     return CarList(savedCars: savedCars, updateData: _fetchSavedCars);
                   } else {
-                    return const Center(
+                    return  Center(
                       child: Text(
-                        'No saved cars',
-                        style: TextStyle(color: Colors.black54),
+                        AppLocalizations.of(context)?.noSavedCars ?? "No hi ha cotxes guardats",
+                        style: const TextStyle(color: Colors.black54),
                       ),
                     );
                   }
