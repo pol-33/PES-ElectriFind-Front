@@ -1,9 +1,10 @@
-import 'package:electrifind/screens/cars/myCars.dart';
+import 'package:electrifind/screens/cars/my_cars.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';  
 import 'package:electrifind/models/user.dart';
 import 'package:electrifind/constants/image_strings.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BotigaScreen extends StatefulWidget {
   const BotigaScreen({super.key, Key? screenKey});
@@ -67,11 +68,11 @@ class _BotigaScreenState extends State<BotigaScreen> {
                 padding: const EdgeInsets.only(top: 65.0),
                 child: Stack(
                   children: [
-                    const Align(
+                    Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'Tienda',
-                        style: TextStyle(
+                        AppLocalizations.of(context)?.shop ?? 'Tenda',
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -91,7 +92,7 @@ class _BotigaScreenState extends State<BotigaScreen> {
                       child: Row(
                         children: [
                           IconButton(
-                            icon: Icon(Icons.garage), // icono provisional
+                            icon: const Icon(Icons.garage),   // icono provisional
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -113,8 +114,8 @@ class _BotigaScreenState extends State<BotigaScreen> {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     } else if (snapshot.hasData) {
-                      List<Map<String, dynamic>> cars = snapshot.data![0] as List<Map<String, dynamic>>;
-                      List<Map<String, dynamic>> fotos = snapshot.data![1] as List<Map<String, dynamic>>;
+                      List<Map<String, dynamic>> cars = snapshot.data![0];
+                      List<Map<String, dynamic>> fotos = snapshot.data![1];
                       List<Map<String, dynamic>> items = [...cars, ...fotos];
 
                       return GridView.builder(

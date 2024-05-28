@@ -4,6 +4,7 @@ import 'package:electrifind/services/chat_service.dart';
 import 'package:electrifind/models/chat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:uuid/uuid.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ChatsListScreen extends StatefulWidget {
   const ChatsListScreen({super.key});
@@ -36,7 +37,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
       author: const types.User(id: 'bot-id'),
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: const Uuid().v4(),
-      text: 'Hello! My name is Trini. How can I help you today?',
+      text: AppLocalizations.of(context)?.welcomeMessage ?? 'Hola! Em dic Trini. Com puc ajudar-te avui?',
     );
     newChat.messages.insert(0, firstMessage);
     await _chatService.sendMessage(newChat.id, firstMessage.text, 'bot');
@@ -85,7 +86,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Assistance Chats'),
+        title: Text(AppLocalizations.of(context)?.assistanceChats ?? "Xats d'Assistència"),
       ),
       body: Column(
         children: [
@@ -95,7 +96,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _createNewChat,
-                child: const Text('Create New Chat'),
+                child: Text(AppLocalizations.of(context)?.createNewChat ?? "Crear Nou Xat"),
               ),
             ),
           ),
@@ -111,7 +112,7 @@ class ChatsListScreenState extends State<ChatsListScreen> {
                         ? ((chat.messages.first as types.TextMessage).text.length > 50 
                             ? '${(chat.messages.first as types.TextMessage).text.substring(0, 50)}...' 
                             : (chat.messages.first as types.TextMessage).text)
-                        : 'No messages yet',
+                        : (AppLocalizations.of(context)?.noMessagesYet ?? "Encara no hi ha missatges"),
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),

@@ -1,7 +1,12 @@
 import 'package:electrifind/models/user.dart';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';
+import 'package:electrifind/constants/colors.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MyCarsScreen extends StatefulWidget {
   const MyCarsScreen({super.key, Key? screenKey});
@@ -14,6 +19,8 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
   late Future<List<Map<String, dynamic>>> carsFuture;
   late Future<List<Map<String, dynamic>>> fotosFuture;
   late TabController _tabController;
+
+  int? selectedIndex;
 
   Map<String, Color> colorMap = {
     'rojo': Colors.red,
@@ -34,6 +41,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
     _fetchShopCars();
     _fetchShopFotos();
      //_fetchUserInfo();
+    _loadSelection();
   }
 
   void _fetchShopCars() {
@@ -53,6 +61,13 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
       fotosFuture = ShopService().getMyFotos();
     });
   } 
+
+  void _loadSelection() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      selectedIndex = prefs.getInt('selectedIndex'); 
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +194,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
             itemCount: fotos.length,
             itemBuilder: (BuildContext context, int index) {
               String fotoName = fotos[index]['name'];
-              int foto_id = fotos[index]['foto_id'];
+              int fotoId = fotos[index]['foto_id'];
               String url = "assets/images/$fotoName.png";
 
               return Card(
@@ -199,12 +214,12 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
                     child: ElevatedButton(
                       onPressed: () {
                         // Acción a realizar cuando se presiona el botón
-                        _fetchUserInfo(foto_id);
-                        print('Seleccionar presionado');
+                        _fetchUserInfo(fotoId);
+                        //print('Seleccionar presionado');
                       },
                       style: ElevatedButton.styleFrom(
-                        minimumSize: Size(25, 25), // Tamaño mínimo del botón
-                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Ajusta el relleno
+                        minimumSize: const Size(25, 25), // Tamaño mínimo del botón
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Ajusta el relleno
                       ),
                       child: const Text('Seleccionar'),
                     ),

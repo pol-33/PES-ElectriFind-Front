@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 class BikeStation {
   final int stationId;

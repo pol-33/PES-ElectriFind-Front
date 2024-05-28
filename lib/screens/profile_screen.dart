@@ -8,7 +8,7 @@ import 'package:electrifind/screens/principal_screen.dart';
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
-import 'package:path/path.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../models/user.dart';
 import '../services/authentication_service.dart';
@@ -33,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const HomePage(title: 'ElectriFind')), // Adjust as needed
+              MaterialPageRoute(builder: (context) => const HomePage()), // Adjust as needed
             );
           },
         ),
@@ -55,12 +55,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    const Text(
-                      'No user logged in',
-                      style: TextStyle(color: Colors.white70),
+                    Text(
+                      AppLocalizations.of(context)?.noUserLogged ?? "No hi ha ningú logejat",
+                      style: const TextStyle(color: Colors.white70),
                     ),
                     ElevatedButton(
-                      child: const Text('Go to Welcome Screen', style: TextStyle(color: Colors.blue)),
+                      child: Text(AppLocalizations.of(context)?.goToWelcomeScreen ?? "Go to Welcome Screen", style: TextStyle(color: Colors.blue)),
                       onPressed: () {
                         AuthenticationService().logoutUser();
                         Navigator.push(
@@ -87,6 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget buildUserInfo(User user) {
     String foto = user.foto;
     String url = "assets/images/$foto.png";
+    print(url);
     
     return Container(
       padding: const EdgeInsets.all(30),
@@ -158,7 +159,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 side: BorderSide.none,
                 shape: const StadiumBorder(),
               ),
-              child: const Text("Edit Profile"),
+              //child: const Text("Edit Profile"),
+              child: Text(AppLocalizations.of(context)?.editProfile ?? "Editar Perfil"),
             ),
           ),
           const SizedBox(height: 30),
@@ -177,14 +179,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa,
               ),
             ),
-            title: const Text(
-              "Settings",
-              style: TextStyle(
-                fontWeight: FontWeight.normal,
-                color: Colors.white,
-                fontSize: 18,
-              ),
-            ),
+            //title: const Text  
+            title: Text(AppLocalizations.of(context)?.settings ?? "Configuració", style: const TextStyle( fontWeight: FontWeight.normal,color: Colors.white, fontSize: 18,),),
             trailing: Container(
               width: 30,
               height: 30,
@@ -212,14 +208,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa,
               ),
             ),
-            title: const Text(
-              "Payment details",
-              style: TextStyle(
-                fontWeight: FontWeight.normal,
-                color: Colors.white,
-                fontSize: 18,
-              ),
-            ),
+            //const Text("Payment details", style: TextStyle( fontWeight: FontWeight.normal,color: Colors.white, fontSize: 18,),
+            title: Text(AppLocalizations.of(context)?.paymentDetails ?? "Pagaments", style: const TextStyle( fontWeight: FontWeight.normal,color: Colors.white, fontSize: 18,),),
             trailing: Container(
               width: 30,
               height: 30,
@@ -234,7 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onTap: () {
               Navigator.push(
-                context as BuildContext,
+                context,
                 MaterialPageRoute(builder: (context) => const PaymentDetailsScreen()),
               );
             },
@@ -253,14 +243,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa,
               ),
             ),
-            title: const Text(
-              "Payments history",
-              style: TextStyle(
-                fontWeight: FontWeight.normal,
-                color: Colors.white,
-                fontSize: 18,
-              ),
-            ),
+            //const Text("Payments history",style: TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),
+            title: Text(AppLocalizations.of(context)?.information ?? "Informació",style: const TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),),
             trailing: Container(
               width: 30,
               height: 30,
@@ -275,7 +259,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onTap: () {
               Navigator.push(
-                context as BuildContext,
+                context,
                 MaterialPageRoute(builder: (context) => const PaymentsHistoryScreen()),
               );
             },
@@ -294,14 +278,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa,
               ),
             ),
-            title: const Text(
-              "Chat",
-              style: TextStyle(
-                fontWeight: FontWeight.normal,
-                color: Colors.white,
-                fontSize: 18,
-              ),
-            ),
+            title: Text(AppLocalizations.of(context)?.chat ?? "Xat", style: const TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),),
+            //const Text("Chat",style: TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),
             trailing: Container(
               width: 30,
               height: 30,
@@ -316,7 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             onTap: () {
               Navigator.push(
-                context as BuildContext,
+                context,
                 MaterialPageRoute(builder: (context) => const ChatsListScreen()),
               );
             },
@@ -334,9 +312,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () {
                   _googleSignOut();
                   AuthenticationService().logoutUser();
-                  Navigator.push(
-                    context as BuildContext,
+                  Navigator.pushAndRemoveUntil(
+                    context,
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    (Route<dynamic> route) => false,
                   );
                 },
                 child: const Icon(
@@ -345,7 +324,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
-            title: const Text("Log out", style: TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
+            title: Text(AppLocalizations.of(context)?.logOut ?? "Tanca sessió", style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.red,fontSize: 18,)),
             trailing: const Icon(
               Icons.arrow_right,
               color: Colors.grey,
@@ -354,7 +333,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               //_googleSignOut();
               AuthenticationService().logoutUser();
               Navigator.push(
-                context as BuildContext,
+                context,
                 MaterialPageRoute(builder: (context) => const WelcomeScreen()),
               );
             },
@@ -367,7 +346,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               UserService().deleteUserCars().then((_) {
                 UserService().deleteUser(user.email).then((_) {
                   Navigator.push(
-                    context as BuildContext,
+                    context,
                     MaterialPageRoute(builder: (context) => const LoginScreen()),
                   );
                 });
@@ -378,7 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               side: BorderSide.none,
               shape: const StadiumBorder(),
             ),
-            child: const Text("Delete Account"),
+            child: Text(AppLocalizations.of(context)?.deleteAccount ?? "Delete Account"),
           ),
         ],
       ),

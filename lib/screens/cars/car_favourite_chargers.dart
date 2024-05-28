@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '/services/charging_point_service.dart';
 import '/models/cars/charging_point.dart';
 import '/components/cars/charging_point_component.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CarFavouriteChargers extends StatefulWidget {
   const CarFavouriteChargers({super.key});
@@ -63,11 +64,11 @@ class CarFavouriteChargersState extends State<CarFavouriteChargers> {
     return Scaffold(
       body: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 65.0), 
+          Padding(
+            padding: const EdgeInsets.only(top: 65.0), 
             child: Text(
-              'Favourite Chargers',
-              style: TextStyle(
+              AppLocalizations.of(context)?.favouriteChargers ?? "Carregadors preferits",
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),

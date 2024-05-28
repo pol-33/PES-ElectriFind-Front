@@ -1,9 +1,5 @@
-import 'dart:io';
-import 'package:electrifind/models/cars/rating.dart';
-import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/services/user_service.dart';
 
 import 'package:electrifind/services/charging_point_service.dart';
 
@@ -14,33 +10,48 @@ class ReportCharger extends StatefulWidget {
   const ReportCharger({super.key, required this.chargerId});
 
   @override
-  _ReportChargerState createState() => _ReportChargerState();
+  ReportChargerState createState() => ReportChargerState();
 }
 
-class _ReportChargerState extends State<ReportCharger> {
+class ReportChargerState extends State<ReportCharger> {
   
   final TextEditingController _commentController = TextEditingController();
   final ChargingPointService _chargingPointService = ChargingPointService(); // Initialize ChargingPointService
 
 
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+  
   void _handleReportCharger() async {
     String comment = _commentController.text;
     
     try {
       // Call the reportChargingPoint method from ChargingPointService
       await _chargingPointService.reportChargingPoint(widget.chargerId, comment);
+
+      if (!mounted) return;
       
       // Show success message or navigate back
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Charger reported successfully')),
       );
-      
-      Navigator.of(context).pop(); // Close the screen after reporting
+      }
+      if (mounted) {
+        Navigator.of(context).pop(); // Close the screen after reporting
+      }
     } catch (e) {
+      if (!mounted) return;
+
       // Handle error
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to report charger: $e')),
       );
+      }
     }
   }
 

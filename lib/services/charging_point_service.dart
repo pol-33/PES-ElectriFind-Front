@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:core';
 import 'dart:core';
 
 
@@ -118,38 +120,48 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
   }
 
   Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
-    try {
-      final String endpoint = '/charging_points/evaluation/${evaluation.chargingPointId}/';
-      final Map<String, String> fields = {
-        'charging_point_id': evaluation.chargingPointId.toString(),
-        'rating': evaluation.rating.toString(),
-        'comment': evaluation.comment ?? '',
-        'username': evaluation.username,
-      };
+  try {
+    final String endpoint = '/charging_points/evaluation/${evaluation.chargingPointId}/';
+    final Map<String, String> fields = {
+      'charging_point_id': evaluation.chargingPointId.toString(),
+      'rating': evaluation.rating.toString(),
+      'comment': evaluation.comment ?? '',
+      'username': evaluation.username,
+    };
 
-      if (evaluation.picture != null) {
-        File imageFile = File(evaluation.picture!);
-        http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
+    if (evaluation.picture != null) {
+      File imageFile = File(evaluation.picture!);
+      http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
 
-        if (response.statusCode == 201) {
-          print('Successfully uploaded');
-        } else if (response.statusCode == 400){
-          throw Exception('Ja heu valorat aquest carregador');
-        }
-        else {
-          print('Failed to upload: ${response.statusCode}');
-          throw Exception('Failed to upload');
-        }
-      } 
-    } catch (e) {
-      if (e == 'Ja heu valorat aquest carregador') {
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        debugPrint('Successfully uploaded');
+      } else if (response.statusCode == 400) {
         throw Exception('Ja heu valorat aquest carregador');
+      } else {
+        debugPrint('Failed to upload: ${response.statusCode}');
+        throw Exception('Failed to upload');
       }
-      else {
-        throw Exception(e);
+    } else {
+      fields.remove('picture');
+      final response = await super.postForm(endpoint, fields);
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        debugPrint('Successfully uploaded (without picture)');
+      } else if (response.statusCode == 400) {
+        throw Exception('Ja heu valorat aquest carregador');
+      } else {
+        debugPrint('Failed to upload (without picture): ${response.statusCode}');
+        throw Exception('Failed to upload (without picture)');
       }
     }
+  } catch (e) {
+    if (e == 'Ja heu valorat aquest carregador') {
+      throw Exception('Ja heu valorat aquest carregador');
+    } else {
+      throw Exception('Error uploading evaluation: $e');
+    }
   }
+}
 
   Future<void> postChargingPointReservation(String focusedDay, String startTime, String endTime,String chargerId) async {
   const String endpoint = '/charger_reservation/new/';
@@ -164,7 +176,7 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
     try {
       final  response = await super.post(endpoint, body);
       if (response.statusCode == 201) {
-        print('Reservation created successfully');
+        //print('Reservation created successfully');
       } else if (response.statusCode == 400) {
         throw Exception('Todos los campos son obligatorios o algún otro error de validación');
       } else if (response.statusCode == 404) {
@@ -173,13 +185,10 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
         throw Exception('Failed to upload: ${response.statusCode}');
       }
     } catch (e) {
-      print('There was an error: $e');
+      //print('There was an error: $e');
       throw Exception(e.toString());
     }
   } 
-
-
-
 
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
@@ -280,6 +289,22 @@ Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
     }
   } catch (error) {
     throw Exception('Failed to report charging point: $error');
+  }
+}
+
+Future<void> reportChargingPointEvaluation(int chargingPointId, int evaluationId, String issueDescription) async {
+  Map<String, String> body = {
+    'charging_point_id': chargingPointId.toString(),
+    'evaluation_id': evaluationId.toString(),
+    'comment': issueDescription, // changed 'description' to 'comment'
+  };
+  try {
+    final response = await super.post('/charging_points/report_rating/$chargingPointId/$evaluationId', body);
+    if (response.statusCode != 201) {
+      throw Exception('Error reporting charging point evaluation: ${response.statusCode}');
+    }
+  } catch (error) {
+    throw Exception('Failed to report charging point evaluation: $error');
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:electrifind/screens/cars/car_map.dart';
 import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
 import 'package:electrifind/screens/cars/cars_screen.dart';
 import 'package:electrifind/screens/cars/shop.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CarMainPage extends StatefulWidget {
   const CarMainPage({super.key});
@@ -38,9 +39,9 @@ class CarMainPageState extends State<CarMainPage> {
           Positioned.fill(
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
-          if (_selectedIndex == 0)
+          if (_selectedIndex != 3)
             Positioned(
-              top: 100,
+              top: _selectedIndex == 0 ? 130 : 55,
               left: 10,
               child: CircleAvatar(
                 radius: 25,
@@ -51,7 +52,7 @@ class CarMainPageState extends State<CarMainPage> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const MyApp()),
+                      MaterialPageRoute(builder: (context) => const HomePage()),
                     );
                   },
                 ),
@@ -59,7 +60,7 @@ class CarMainPageState extends State<CarMainPage> {
             ),
           if (_selectedIndex == 0)
             Positioned(
-              top: 170,
+              top: 195,
               left: 10,
               child: CircleAvatar(
                 radius: 25,
@@ -84,22 +85,22 @@ class CarMainPageState extends State<CarMainPage> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onItemTapped,
-        destinations: const [
+        destinations:  [
           NavigationDestination(
-            icon: Icon(Icons.map),
-            label: 'Car Map',
+            icon: const Icon(Icons.map),
+            label: AppLocalizations.of(context)?.carMap ?? "Mapa de cotxes",
           ),
-          NavigationDestination(
-            icon: Icon(Icons.star),
-            label: 'Fav Chargers',
+           NavigationDestination(
+            icon: const Icon(Icons.star),
+            label: AppLocalizations.of(context)?.favouriteChargers ?? "Carregadors preferits",
           ),
-          NavigationDestination(    // Nuevo destino para CarsScreen()
-            icon: Icon(Icons.directions_car),
-            label: 'Cars',
+           NavigationDestination(    // Nuevo destino para CarsScreen()
+            icon: const Icon(Icons.directions_car),
+            label: AppLocalizations.of(context)?.cars ?? "Cotxes",
           ),
-          NavigationDestination(
-            icon: Icon(Icons.store), 
-            label: 'Store',
+           NavigationDestination(
+            icon: const Icon(Icons.store), 
+            label: AppLocalizations.of(context)?.store ?? "Tenda",
           ),
         ],
       ),

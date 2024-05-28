@@ -1,19 +1,20 @@
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/models/cars/reservation.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ReservarScreen extends StatefulWidget {
   final int chargerId;
   final String chargerdirection;
 
   const ReservarScreen({
-    Key? key,
+    super.key,
     required this.chargerId,
     required this.chargerdirection,
-  }) : super(key: key);
+  });
 
   @override
   ReservarScreenState createState() => ReservarScreenState();
@@ -22,6 +23,7 @@ class ReservarScreen extends StatefulWidget {
 class ReservarScreenState extends State<ReservarScreen> {
   final CalendarFormat _calendarFormat = CalendarFormat.month;
   DateTime today = DateTime.now();
+  // ignore: unused_field
   DateTime? _selectedDay;
 
   void _showJaReservatDialog(BuildContext context) {
@@ -67,7 +69,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                   // ignore: use_build_context_synchronously
                   Navigator.of(context).pop();
                 } catch (e) {
-                  print('error');
+                  //print('error');
                 }
               },
             ),
@@ -132,7 +134,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Horari:  ${focusedDay.toLocal()}'.split(' ')[0],
+                        AppLocalizations.of(context)?.schedule ?? 'Horari:  ${focusedDay.toLocal()}'.split(' ')[0],
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -140,7 +142,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Dia seleccionat: ${DateFormat('yyyy-MM-dd').format(focusedDay.toLocal())}',
+                        AppLocalizations.of(context)?.selectedDay ?? 'Dia seleccionat: ${DateFormat('yyyy-MM-dd').format(focusedDay.toLocal())}',
                         style: const TextStyle(fontSize: 18),
                       ),
                       const SizedBox(height: 16),
@@ -176,7 +178,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const CircularProgressIndicator(); // Mostrar indicador de carga mientras se espera la respuesta
                               } else if (snapshot.hasError) {
-                                return Text('Error: ${snapshot.error}');
+                                return Text(AppLocalizations.of(context)?.bookingError((snapshot.error).toString()) ?? 'Error: ${snapshot.error}');
                               } else {
                                 bool isAvailable = snapshot.data ?? true; // Predeterminar a true si no hay datos disponibles
 
@@ -287,10 +289,10 @@ class ReservarScreenState extends State<ReservarScreen> {
                     },
                   ),
                 ),
-                const Center(
+                Center(
                   child: Text(
-                    "Reservar carregador:",
-                    style: TextStyle(
+                    AppLocalizations.of(context)?.charger ?? "carregador:",
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: turquesa,
                       fontSize: 24,
@@ -311,9 +313,9 @@ class ReservarScreenState extends State<ReservarScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Direcció:',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.of(context)?.address ?? 'Direcció:',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                             fontSize: 20,
