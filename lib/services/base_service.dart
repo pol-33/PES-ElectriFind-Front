@@ -29,6 +29,26 @@ class BaseService {
     }
   }
 
+  Future<http.Response> postForm(String endpoint, Map<String, String> fields) async {
+  try {
+    return await _retryOn401(() async {
+      String uri = _baseUrl + endpoint;
+      String token = await SessionService.getAuthToken();
+      return await http.post(
+        Uri.parse(uri),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': 'Bearer $token',
+        },
+        body: fields,
+      );
+    });
+  } on Exception catch (e) {
+    throw Exception('Network Error: $e');
+  }
+}
+
+
   Future<http.Response> get(String endpoint) async {
     try {
       return await _retryOn401(() async {

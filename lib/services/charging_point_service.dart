@@ -103,38 +103,49 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> postChargingPointEvaluation(ChargingPointEvaluation evaluation) async {
-    try {
-      final String endpoint = '/charging_points/evaluation/${evaluation.chargingPointId}/';
-      final Map<String, String> fields = {
-        'charging_point_id': evaluation.chargingPointId.toString(),
-        'rating': evaluation.rating.toString(),
-        'comment': evaluation.comment ?? '',
-        'username': evaluation.username,
-      };
+  try {
+    final String endpoint = '/charging_points/evaluation/${evaluation.chargingPointId}/';
+    final Map<String, String> fields = {
+      'charging_point_id': evaluation.chargingPointId.toString(),
+      'rating': evaluation.rating.toString(),
+      'comment': evaluation.comment ?? '',
+      'username': evaluation.username,
+    };
 
-      if (evaluation.picture != null) {
-        File imageFile = File(evaluation.picture!);
-        http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
+    if (evaluation.picture != null) {
+      File imageFile = File(evaluation.picture!);
+      http.StreamedResponse response = await multipartPost(endpoint, fields, imageFile);
 
-        if (response.statusCode == 201) {
-          debugPrint('Successfully uploaded');
-        } else if (response.statusCode == 400){
-          throw Exception('Ja heu valorat aquest carregador');
-        }
-        else {
-          debugPrint('Failed to upload: ${response.statusCode}');
-          throw Exception('Failed to upload');
-        }
-      } 
-    } catch (e) {
-      if (e == 'Ja heu valorat aquest carregador') {
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        debugPrint('Successfully uploaded');
+      } else if (response.statusCode == 400) {
         throw Exception('Ja heu valorat aquest carregador');
+      } else {
+        debugPrint('Failed to upload: ${response.statusCode}');
+        throw Exception('Failed to upload');
       }
-      else {
-        throw Exception(e);
+    } else {
+      fields.remove('picture');
+      final response = await super.postForm(endpoint, fields);
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        debugPrint('Successfully uploaded (without picture)');
+      } else if (response.statusCode == 400) {
+        throw Exception('Ja heu valorat aquest carregador');
+      } else {
+        debugPrint('Failed to upload (without picture): ${response.statusCode}');
+        throw Exception('Failed to upload (without picture)');
       }
     }
+  } catch (e) {
+    if (e == 'Ja heu valorat aquest carregador') {
+      throw Exception('Ja heu valorat aquest carregador');
+    } else {
+      throw Exception('Error uploading evaluation: $e');
+    }
   }
+}
+
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
     if (response.statusCode == 200) {
