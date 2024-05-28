@@ -235,6 +235,22 @@ class ChargingPointService extends BaseService {
   }
 }
 
+Future<void> reportChargingPointEvaluation(int chargingPointId, int evaluationId, String issueDescription) async {
+  Map<String, String> body = {
+    'charging_point_id': chargingPointId.toString(),
+    'evaluation_id': evaluationId.toString(),
+    'comment': issueDescription, // changed 'description' to 'comment'
+  };
+  try {
+    final response = await super.post('/charging_points/report_rating/$chargingPointId/$evaluationId', body, headers: {});
+    if (response.statusCode != 201) {
+      throw Exception('Error reporting charging point evaluation: ${response.statusCode}');
+    }
+  } catch (error) {
+    throw Exception('Failed to report charging point evaluation: $error');
+  }
+}
+
   Future<bool> isPointReported(int chargingPointId) async {
     try {
       final response = await super.get('/charging_points/check_reported/$chargingPointId/');
