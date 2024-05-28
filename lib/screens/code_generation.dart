@@ -42,14 +42,12 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
         );
         } 
       else {
-        //mirem que la contrassenya actual coincideixi amb la de l'usuari
-        //await _userService.forgotPassword(widget.email, code, news);
-        if (mounted) {
-          await _userService.generateCode(email);
-          Navigator.push(context,
+        if (await _userService.generateCode(email)) {
+          Navigator.push(
+            context,
             MaterialPageRoute(builder: (context) => ForgotPassword(email: email,)), 
           );
-        }
+        }        
       }
 
     } catch (e) {
@@ -83,10 +81,7 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const EditScreen()),
-            );
+            Navigator.pop(context);
           },
         ),
       ),

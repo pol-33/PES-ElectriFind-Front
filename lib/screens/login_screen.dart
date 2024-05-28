@@ -165,10 +165,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: ()async {
-                      if (mounted) {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => const CodeGeneration()),);
-                      }
+                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const CodeGeneration()),);
                     }, child: const Text("T'has oblidat de la contrasenya?")),),
                     
                     const SizedBox(height: 55),

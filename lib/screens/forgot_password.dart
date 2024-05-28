@@ -109,10 +109,7 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const EditScreen()),
-            );
+            Navigator.pop(context);
           },
         ),
       ),

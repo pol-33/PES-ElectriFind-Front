@@ -47,12 +47,13 @@ class UserService extends BaseService {
     }
   }
 
-  Future<void> generateCode(String email) async {
+  Future<bool> generateCode(String email) async {
     Map<String, String> data = {
       'email': email,
     };
     final response = await super.post('/users/generateCode/', data, headers: {});
     if (response.statusCode == 204) {
+      return true;
     } else {
       throw Exception('Unable to generate recuperation code');
     }
