@@ -309,5 +309,9 @@
         }
       }
     },
-    "route": "Route"
+    "route": "Route",
+
+
+    "select": "Select",
+    "selected": "Selected"
 }

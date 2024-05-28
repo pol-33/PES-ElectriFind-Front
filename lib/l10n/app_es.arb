@@ -297,9 +297,9 @@
     "store": "Tienda",
 
     
-    "noSavedCars": "No saved cars",
-    "filter": "Filter",
-    "searchHere": "Search here",
+    "noSavedCars": "No hay coches guardados",
+    "filter": "Filtrar",
+    "searchHere": "Busca aquí",
     "minutesParameter": "{time} minutes",
     "@minutesParameter": {
       "placeholders": {
@@ -309,5 +309,9 @@
         }
       }
     },
-    "route": "Route"
+    "route": "Route",
+
+
+    "select": "Seleccionar",
+    "selected": "Seleccionado"
 }
