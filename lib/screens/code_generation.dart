@@ -4,6 +4,8 @@ import 'package:electrifind/screens/forgot_password.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 import '../../../../constants/image_strings.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 
 class CodeGeneration extends StatefulWidget {
   const CodeGeneration({super.key});
@@ -36,7 +38,7 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("COMPROVA QUE NO HI HAGUI CAMPS BUITS")
+              child: Text(AppLocalizations.of(context)?.checkNoEmpyFields ?? "COMPROVA QUE NO HI HAGUI CAMPS BUITS")
             ),
           )
         );
@@ -98,7 +100,7 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
                   children: [
 
                     Image(image: const AssetImage(cotxeCarregant), height: size.height * 0.2,),
-                    const Text('Password Recuperation'),
+                    Text( AppLocalizations.of(context)?.passwordRecueration ?? "Recuperació de Contrasenya"),
                     const SizedBox(height: 40),
                     TextFormField(
                       controller: _emailController,
@@ -125,7 +127,7 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
                           foregroundColor: Colors.white,
                           backgroundColor: altreTurquesa,
                         ),
-                        child: const Text("Generate Code")),
+                        child: Text(AppLocalizations.of(context)?.generateCode ?? "Generació de Codi")),
                     ),
                     const SizedBox(height: 10),
                     

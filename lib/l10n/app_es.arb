@@ -309,5 +309,8 @@
         }
       }
     },
-    "route": "Route"
+    "route": "Route",
+    "passwordRecueration": "Recuperacion de Contraseña",
+    "generateCode": "Generacion de Codigo",
+    "recuperationCode": ""
 }

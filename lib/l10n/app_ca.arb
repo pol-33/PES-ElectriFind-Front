@@ -309,5 +309,8 @@
             }
         }
     },
-    "route": "Ruta"
+    "route": "Ruta",
+    "passwordRecueration": "Recuperació de Contrasenya",
+    "generateCode": "Generació de Codi",
+    "recuperationCode": ""
 }

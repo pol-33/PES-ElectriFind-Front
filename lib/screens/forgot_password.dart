@@ -5,6 +5,7 @@ import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../constants/image_strings.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ForgotPassword extends StatefulWidget {
   const ForgotPassword({super.key, required this.email});
@@ -45,7 +46,7 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("COMPROVA QUE NO HI HAGUI CAMPS BUITS")
+              child:  Text(AppLocalizations.of(context)?.checkNoEmpyFields ?? "COMPROVA QUE NO HI HAGUI CAMPS BUITS")
             ),
           )
         );
@@ -62,7 +63,7 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("LES CONTRASSENYES NO COINCIDEIXEN")
+              child:  Text(AppLocalizations.of(context)?.passwordsDoNotMatch ?? "LES CONTRASSENYES NO COINCIDEIXEN")
             ),
             )
         );
@@ -126,15 +127,15 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                   children: [
 
                     Image(image: const AssetImage(cotxeCarregant), height: size.height * 0.2,),
-                    Text('Recuperation for: ${widget.email}'),
+                    Text( AppLocalizations.of(context)?.generateCode ?? "Generació de Codi" 'Recuperation for: ${widget.email}'),
                     const SizedBox(height: 40),
                     TextFormField(
                       controller: _codeController,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         prefixIcon: Icon(Icons.ad_units),
-                        labelText: "Recuperation Code",
-                        hintText: "Recuperation Code",
+                        labelText: AppLocalizations.of(context)?.recuperationCode ?? "Codi de Recuperació",
+                        hintText: AppLocalizations.of(context)?.recuperationCode ?? "Codi de Recuperació",
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -149,10 +150,10 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                       controller: _newpasswordController,
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
-                        labelText: "Nova contrasenya",
-                        hintText: "Nova contrasenya",
+                        labelText: AppLocalizations.of(context)?.newPassword ?? "Nova contrasenya",
+                        hintText: AppLocalizations.of(context)?.newPassword ?? "Nova contrasenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
@@ -170,10 +171,10 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                       controller: _repeatpasswordController,
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         prefixIcon: Icon(Icons.fingerprint),
-                        labelText: "Repeteix contrasenya",
-                        hintText: "Repeteix contrasenya",
+                        labelText: AppLocalizations.of(context)?.repeatpassword ?? "Repeteix contrasenya",
+                        hintText: AppLocalizations.of(context)?.repeatpassword ?? "Repeteix contrasenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
@@ -197,7 +198,7 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                           foregroundColor: Colors.white,
                           backgroundColor: altreTurquesa,
                         ),  
-                        child: const Text("Canviar contrasenya")),
+                        child: Text(AppLocalizations.of(context)?.changePassword ?? "Canviar contrasenya")),
                       
                     ),
                     const SizedBox(height: 10),
