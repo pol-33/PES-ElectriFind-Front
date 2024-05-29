@@ -229,5 +229,16 @@ Future<double> getAverageRating(int stationtId) async {
   }
 }
 
+  Future<String> getBikeStationEvaluationAIRecap(int stationId) {
+    return super.get('/bike_stations/evaluations_get_recap/$stationId/').then((response) {
+      if (response.statusCode == 200) {
+        Map<String, dynamic> body = jsonDecode(response.body);
+        return body['response'];
+      } else {
+        throw Exception('Error fetching AI recap: ${response.statusCode}');
+      }
+    });
+  }
+
 }
 
