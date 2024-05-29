@@ -1,12 +1,12 @@
 import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/screens/merda.dart';
+import 'package:electrifind/screens/code_generation.dart';
 import 'package:electrifind/screens/principal_screen.dart';
-import 'package:electrifind/screens/profile_screen.dart';
 import 'package:electrifind/screens/signup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,7 +23,6 @@ GoogleSignIn _googleSignIn = GoogleSignIn(
 );
 
 class _LoginScreenState extends State<LoginScreen> {
-  
   final AuthenticationService _authenticationService = AuthenticationService();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -72,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const MyApp()),
+          MaterialPageRoute(builder: (context) => const HomePage()),
         );
       }
     } on Exception { 
@@ -88,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 color: Colors.red,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("ERROR EN EL LOGIN")
+              child: Text(AppLocalizations.of(context)?.loginerror ?? "Error en accedir"),
             ),
             )
         );
@@ -104,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted && logged) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const MyApp()),
+          MaterialPageRoute(builder: (context) => const HomePage()),
         );
       }
       
@@ -124,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Image(image: const AssetImage(fotoInici), height: size.height * 0.15,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
-              const Text("LOGIN",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
+              Text(AppLocalizations.of(context)?.loginwelcome ?? "Benvinguts de nou a ElectriFind",  style: const TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
 
 
               //section 2
@@ -136,11 +135,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _emailController,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.person_outline_outlined),
-                        labelText: "E-Mail",
-                        hintText: "E-Mail",
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.person_outline_outlined),
+                        labelText: AppLocalizations.of(context)?.email ?? "Correu",
+                        hintText: AppLocalizations.of(context)?.email ?? "Correu",
+                        border: const OutlineInputBorder(),
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                       ),
@@ -152,26 +151,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _passwordController,
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.fingerprint),
-                        labelText: "Contrassenya",
-                        hintText: "Contrassenya",
+                      decoration:  InputDecoration(
+                        prefixIcon: const Icon(Icons.fingerprint),
+                        labelText: AppLocalizations.of(context)?.password ?? "Contrasenya",
+                        hintText: AppLocalizations.of(context)?.password ?? "Contrasenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const IconButton(
                           onPressed: null,
                           icon: Icon(Icons.remove_red_eye_sharp),
                           )
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const Merda()),
-                      );}, child: const Text("T'has oblidat de la contrassenya?")),),
-                    
+                    Align(alignment: Alignment.centerRight,child: TextButton(onPressed: (){
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const CodeGeneration()));
+                    }, child:  Text(AppLocalizations.of(context)?.forgotpassword ?? "No recordes la contrasenya?")),),
                     const SizedBox(height: 55),
                     //const TextButton(onPressed: (){}, child: Text("T'has oblidat de la contrassenya?", style: TextStyle(color: Colors.white),)),
                     SizedBox(
@@ -185,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           foregroundColor: Colors.white,
                           backgroundColor: altreTurquesa,
                         ),  
-                        child: const Text("LOGIN")),
+                        child:  Text(AppLocalizations.of(context)?.loginwelcome ?? "Accedeix") ),
                       
                     ),
                     const SizedBox(height: 10),
@@ -196,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       MaterialPageRoute(builder: (context) => const SignUpScreen()),
                       );
                       }, 
-                      child: const Text("Encara no tens compte? Signup!")),
+                      child: Text(AppLocalizations.of(context)?.donthaveanaccount ?? "No tens compte?") ),
                   ],
                 ),
 

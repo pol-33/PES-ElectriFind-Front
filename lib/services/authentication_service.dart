@@ -119,6 +119,7 @@ class AuthenticationService extends BaseService {
         var jsonBody = jsonDecode(response.body);
         String newToken = jsonBody['access'];
 
+        // ignore: unnecessary_null_comparison
         if (newToken == null) {
           return false;
         }
@@ -132,5 +133,4 @@ class AuthenticationService extends BaseService {
       return false;
     }
   }
-
 }

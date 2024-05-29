@@ -1,6 +1,4 @@
-import 'dart:math';
 
-import 'package:electrifind/models/user.dart';
 
 class Reservation {
   final int id;

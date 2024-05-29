@@ -1,3 +1,5 @@
+  // ignore_for_file: unused_import
+
   import 'dart:io';
   import 'package:electrifind/models/cars/rating.dart';
   import 'package:electrifind/models/user.dart';
@@ -7,7 +9,6 @@
   import 'package:electrifind/screens/cars/take_picture_screen.dart';
   import 'package:camera/camera.dart';
   import 'package:path_provider/path_provider.dart';
-  import 'dart:io';
 
   import 'package:electrifind/services/charging_point_service.dart';
 
@@ -34,80 +35,26 @@
     }
 
     void _submitRating() async {
-      try {
-        final User user = await UserService().getUserInfo(); // Await the user info
+        final User user = await UserService().getUserInfo(); 
         final String userNom = user.name;
-        // Assuming ChargingPointEvaluation requires a chargingPointId, rating, and comment
+        
         final evaluation = ChargingPointEvaluation(
-          chargingPointId: widget.chargerId, // Example ID, replace with actual ID needed
+          chargingPointId: widget.chargerId, 
           rating: _selectedRating,
           comment: _commentController.text,
           username: userNom,
           picture: _imagePath
         );
         await _chargingPointService.postChargingPointEvaluation(evaluation);
+        await UserService().updateUserPoints(user.email, 'valoracio_done');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Rating successfully posted!'))
           );
         }
         if (mounted) {
-          Navigator.of(context).pop(); // Optionally close the rating screen
+          Navigator.of(context).pop(); 
         }
-      } catch (e) {
-        if (e is Exception && e.toString().contains('Ja heu valorat aquest carregador')) {
-          // Handle specific exception for already rated case
-          if (mounted) {
-            showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return AlertDialog(
-                  content: const Text(
-                    'Ja heu valorat aquest carregador',
-                    style: TextStyle(
-                      fontSize: 18,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  actions: [
-                    Center(  // Center widget to horizontally center the button
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Colors.transparent,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          minimumSize: const Size(70, 24),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
-                            side: const BorderSide(color: Colors.white),
-                          ),
-                        ),
-                        child: const Text(
-                          'Close',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            );
-          }
-        } else {
-          // Handle other exceptions
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to post rating: $e')),
-            );
-          }
-        }
-      }
     }
 
     @override

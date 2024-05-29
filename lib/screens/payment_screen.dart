@@ -3,7 +3,7 @@ import 'package:electrifind/models/payment_details.dart';
 import 'package:electrifind/services/payments_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../models/charging_session.dart';
 import 'cars/main_car.dart';
 
@@ -44,7 +44,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Confirmar pago'),
+        title: Text(AppLocalizations.of(context)?.confirmPayment ?? 'Confirmar pagament'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(15),
@@ -56,8 +56,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   child: CircularProgressIndicator()
               );
             } else if (snapshot.hasError) {
-              return const Center(
-                  child: Text('Error al cargar los datos de la sesión')
+              return Center(
+                  child: Text(AppLocalizations.of(context)?.errorLoadingSessionData ?? 'Error al carregar les dades de sessió')
               );
             } else {
               return Column(
@@ -66,7 +66,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   const SizedBox(height: 20, width: 20,),
                   DropdownButtonFormField<int>(
                     decoration: InputDecoration(
-                        labelText: 'Seleccionar método de pago',
+                        labelText: AppLocalizations.of(context)?.selectPaymentMethod ?? 'Seleccionar mètode de pagament',
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10)
                         )
@@ -88,8 +88,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     padding: const EdgeInsets.all(10),
                     child: Row(
                       children: [
-                        const Expanded(
-                          child: Text('Tiempo de carga'),
+                        Expanded(
+                          child: Text(AppLocalizations.of(context)?.chargingTime ?? 'Temps de càrrega'),
                         ),
                         Expanded(
                             child: Container(
@@ -108,8 +108,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     padding: const EdgeInsets.all(10),
                     child: Row(
                       children: [
-                        const Expanded(
-                          child: Text('Total'),
+                        Expanded(
+                          child: Text(AppLocalizations.of(context)?.total ?? 'Total'),
                         ),
                         Expanded(
                             child: Container(
@@ -128,11 +128,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       await PaymentsService().endChargingSession(_selectedMethodId, widget.chargerId);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const CarMainPage()),
+                        MaterialPageRoute(builder: (context) => const CarMainPage(null)),
                       );
                     },
                     icon: const Icon(Icons.payment,),
-                    label: const Text('Confirmar',),
+                    label: Text(AppLocalizations.of(context)?.confirm ?? 'Confirmar'),
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.greenAccent,
                         minimumSize: const Size(380, 37)

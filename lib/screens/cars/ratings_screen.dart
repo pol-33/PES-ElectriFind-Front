@@ -1,8 +1,10 @@
+import 'package:electrifind/components/cars/report_evaluation.dart';
 import 'package:electrifind/models/user.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/models/cars/rating.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 
 class RatingsScreen extends StatefulWidget {
@@ -46,7 +48,7 @@ class RatingsScreenState extends State<RatingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-            'Charger ${widget.chargerdirection}',
+            AppLocalizations.of(context)?.chargerDirection(widget.chargerdirection) ?? 'Carregador ${widget.chargerdirection}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.bold),
@@ -63,9 +65,9 @@ class RatingsScreenState extends State<RatingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Ratings & reviews',
-                    style: TextStyle(fontSize: 20),
+                  Text(
+                    AppLocalizations.of(context)?.ratingsAndReviews ?? 'Valoracions i comentaris',
+                    style: const TextStyle(fontSize: 20),
                   ),
                   const SizedBox(height: 4.0),
                   const Divider(),
@@ -100,6 +102,7 @@ class RatingsScreenState extends State<RatingsScreen> {
               itemCount: evaluations.length,
               itemBuilder: (context, index) {
                 return _buildReviewBox(
+                  context,
                   evaluations[index],
                   userNom
                 );
@@ -160,7 +163,7 @@ class RatingsScreenState extends State<RatingsScreen> {
 }
 
 
-  Widget _buildReviewBox(ChargingPointEvaluation evaluation, String username) {
+  Widget _buildReviewBox(BuildContext context, ChargingPointEvaluation evaluation, String username) {
   final userEvaluationName = evaluation.username; 
   final stars = evaluation.rating;
   final comment = evaluation.comment ?? '';
@@ -185,13 +188,25 @@ class RatingsScreenState extends State<RatingsScreen> {
               userEvaluationName,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
             ),
-            if (isCurrentUser) 
-              IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () {
-                  _deleteEvaluation(evaluation.chargingPointId, evaluation.id!);
-                },
-              ),
+            Row(
+              children: [
+                if (imageUrl.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(Icons.report),
+                    color: Colors.red,
+                    onPressed: () {
+                      _showReportDialog(context, evaluation.id!, evaluation.chargingPointId);
+                    },
+                  ),
+                if (isCurrentUser)
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      _deleteEvaluation(evaluation.chargingPointId, evaluation.id!);
+                    },
+                  ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 3.0),
@@ -246,4 +261,21 @@ void _deleteEvaluation(int chargingPointId, int evaluationId) async {
   }
 }
 
+void _showReportDialog(BuildContext context, int evaluationId, int chargerId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+          content: SingleChildScrollView(
+            child: ReportEvaluation(
+              evaluationId: evaluationId,
+              chargerId: chargerId,
+            ),
+          ),
+        );
+      },
+    );
+
+}
 }

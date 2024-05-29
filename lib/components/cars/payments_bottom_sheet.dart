@@ -1,13 +1,9 @@
-import 'dart:async';
-import 'dart:core';
 import 'dart:core';
 
 import 'package:electrifind/screens/payment_screen.dart';
 import 'package:electrifind/services/charging_point_service.dart';
 import 'package:electrifind/services/payments_service.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/painting.dart';
 
 import '../../models/cars/charging_point.dart';
 
@@ -60,7 +56,7 @@ class _PaymentsBottomSheetState extends State<PaymentsBottomSheet> {
             return Column(
               children: [
                 const SizedBox(width: 10, height: 20),
-                Container(
+                SizedBox(
                   width: 370,
                   child: Text(
                     chargingPoint.address,
