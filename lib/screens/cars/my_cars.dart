@@ -1,12 +1,9 @@
-import 'package:electrifind/models/user.dart';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';
-import 'package:electrifind/constants/colors.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class MyCarsScreen extends StatefulWidget {
   const MyCarsScreen({super.key, Key? screenKey});

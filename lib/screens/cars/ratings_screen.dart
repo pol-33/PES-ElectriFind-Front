@@ -1,6 +1,5 @@
 import 'package:electrifind/components/cars/report_evaluation.dart';
 import 'package:electrifind/models/user.dart';
-import 'package:electrifind/services/base_service.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/charging_point_service.dart';

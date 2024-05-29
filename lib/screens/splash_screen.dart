@@ -1,7 +1,6 @@
 import 'package:electrifind/screens/welcome_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/constants/image_strings.dart';
-import 'package:electrifind/services/session_service.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:electrifind/screens/principal_screen.dart';
 
@@ -23,21 +22,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   Future<void> _checkAuthStatus() async {
-    String? token = await SessionService.getAuthToken();
-    if (token != null) {
-      bool tokenValid = await AuthenticationService().refreshToken();
-      if (tokenValid) {
-        if (mounted) {
-          Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => const HomePage(),
-        ));
-        }
-      } else {
-        if (mounted) {
-          Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => const WelcomeScreen(),
-        ));
-        }
+    bool tokenValid = await AuthenticationService().refreshToken();
+    if (tokenValid) {
+      if (mounted) {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) => const HomePage(),
+      ));
       }
     } else {
       if (mounted) {
@@ -46,7 +36,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       ));
       }
     }
-  }
+    }
 
   @override
   Widget build(BuildContext context) {

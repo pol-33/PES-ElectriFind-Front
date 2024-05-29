@@ -33,7 +33,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class CarMapPage extends StatefulWidget {
   final List<String>? directRoute;
 
-  const CarMapPage(this.directRoute);
+  const CarMapPage(this.directRoute, {super.key});
 
   @override
   State<CarMapPage> createState() => CarMapPageState();
@@ -360,7 +360,6 @@ class CarMapPageState extends State<CarMapPage> {
         puntsGuanyats = 8;
       }
 
-      List<ChargingPoint> cpList = [];
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
@@ -591,7 +590,8 @@ class CarMapPageState extends State<CarMapPage> {
       _polylines.clear();
     });
 
-    showDialog(
+    if (mounted) {
+      showDialog(
       context: context,
       builder: (BuildContext context) {
         Future.delayed(const Duration(seconds: 4), () {
@@ -611,6 +611,7 @@ class CarMapPageState extends State<CarMapPage> {
         );
       },
     );
+    }
   }
 
   
@@ -661,7 +662,7 @@ class CarMapPageState extends State<CarMapPage> {
                 children: [
                   const Icon(Icons.filter_alt, color: Colors.white70),
                   const SizedBox(width: 10),
-                  Text(AppLocalizations.of(context)?.filter ?? 'Filtrar', style: TextStyle(color: Colors.white70, fontSize: 16))
+                  Text(AppLocalizations.of(context)?.filter ?? 'Filtrar', style: const TextStyle(color: Colors.white70, fontSize: 16))
                 ],
               ),
             ),
@@ -818,8 +819,8 @@ class CarMapPageState extends State<CarMapPage> {
                                           onPressed: () async{
                                           _arribadaDesti();
                                           if(widget.directRoute != null){
-                                            await Future.delayed(Duration(seconds: 5));
-                                            Navigator.pop(context);
+                                            await Future.delayed(const Duration(seconds: 5));
+                                            if (mounted) Navigator.pop(context);
                                           }
                                         }, 
                                           child: Text(
@@ -922,7 +923,7 @@ class CarMapPageState extends State<CarMapPage> {
                                   showArrivalButton = false;
                                 });
                               },
-                              child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel·lar', style: TextStyle(color: Colors.white)),
+                              child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel·lar', style: const TextStyle(color: Colors.white)),
                             ),
                           ],
                         ),

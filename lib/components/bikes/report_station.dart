@@ -1,9 +1,5 @@
-import 'dart:io';
-import 'package:electrifind/models/cars/rating.dart';
-import 'package:electrifind/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/services/user_service.dart';
 
 import 'package:electrifind/services/bike_station_service.dart';
 
@@ -14,10 +10,10 @@ class ReportStation extends StatefulWidget {
   const ReportStation({super.key, required this.stationId});
 
   @override
-  _ReportStationState createState() => _ReportStationState();
+  ReportStationState createState() => ReportStationState();
 }
 
-class _ReportStationState extends State<ReportStation> {
+class ReportStationState extends State<ReportStation> {
   
   final TextEditingController _commentController = TextEditingController();
   final BikeStationService _chargingPointService = BikeStationService(); // Initialize ChargingPointService
@@ -31,16 +27,22 @@ class _ReportStationState extends State<ReportStation> {
       await _chargingPointService.reportStation(widget.stationId, comment);
       
       // Show success message or navigate back
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Charger reported successfully')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Charger reported successfully')),
+        );
+      }
       
-      Navigator.of(context).pop(); // Close the screen after reporting
+      if (mounted) {
+        Navigator.of(context).pop(); // Close the screen after reporting
+      }
     } catch (e) {
       // Handle error
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to report charger: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to report charger: $e')),
+        );
+      }
     }
   }
 

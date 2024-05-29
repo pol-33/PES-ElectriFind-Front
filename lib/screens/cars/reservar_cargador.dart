@@ -46,6 +46,7 @@ class ReservarScreenState extends State<ReservarScreen> {
     );
   }
 
+  /*
   void _showCancelarReserve(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {
     showDialog(
       context: context,
@@ -78,6 +79,7 @@ class ReservarScreenState extends State<ReservarScreen> {
       },
     );
   }
+  */
 
   void _showReserveDialog(BuildContext context, DateTime focusedDay, String startTime, String endTime, int chargerId) {
     showDialog(
@@ -102,7 +104,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                   // ignore: use_build_context_synchronously
                   Navigator.of(context).pop();
                 } catch (e) {
-                  print('error');
+                  debugPrint('error');
                 }
               },
             ),
@@ -170,7 +172,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                           return FutureBuilder<bool>(
                             future: ChargingPointService().reservat(
                               widget.chargerId,
-                              DateFormat('yyyy-MM-dd').format(focusedDay!),
+                              DateFormat('yyyy-MM-dd').format(focusedDay),
                               startTime,
                               endTime,
                             ),
@@ -187,7 +189,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                                   return FutureBuilder<bool>(
                                     future: ChargingPointService().esMeva(
                                       widget.chargerId,
-                                      DateFormat('yyyy-MM-dd').format(focusedDay!),
+                                      DateFormat('yyyy-MM-dd').format(focusedDay),
                                       startTime,
                                       endTime,
                                     ),
@@ -202,7 +204,7 @@ class ReservarScreenState extends State<ReservarScreen> {
                                         return ElevatedButton(
                                           onPressed: () {
                                             if (isAvailable ) {
-                                              print("object");
+                                              debugPrint("object");
                                               _showReserveDialog(context, focusedDay, startTime, endTime, widget.chargerId);
                                             }
                                             else if (isMine) {
