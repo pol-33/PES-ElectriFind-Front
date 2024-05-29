@@ -175,35 +175,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: altreTurquesa.withOpacity(0.1),
               ),
               child: const Icon(
-                Icons.settings,
-                color: altreTurquesa,
-              ),
-            ),
-            //title: const Text  
-            title: Text(AppLocalizations.of(context)?.settings ?? "Configuració", style: const TextStyle( fontWeight: FontWeight.normal,color: Colors.white, fontSize: 18,),),
-            trailing: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                color: Colors.grey.withOpacity(0.1),
-              ),
-              child: const Icon(
-                Icons.arrow_right,
-                color: Colors.grey,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          ListTile(
-            leading: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                color: altreTurquesa.withOpacity(0.1),
-              ),
-              child: const Icon(
                 Icons.payment,
                 color: altreTurquesa,
               ),
