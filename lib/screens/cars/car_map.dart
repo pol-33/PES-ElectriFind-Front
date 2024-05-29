@@ -7,7 +7,7 @@ import 'package:electrifind/constants/colors.dart';
 import 'package:electrifind/constants/image_strings.dart';
 import 'package:electrifind/screens/cars/select_route.dart';
 import 'package:electrifind/services/base_service.dart';
-import 'package:electrifind/services/third_party_service.dart';
+import 'package:electrifind/services/route_service.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:electrifind/models/user.dart';
 
@@ -26,13 +26,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '/components/marker_icon_generator.dart';
 import '../../components/cars/charging_point_component.dart';
 import '../../models/cars/charging_point.dart';
-import '../../models/air_station.dart';
 import '/services/charging_point_service.dart';
 
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CarMapPage extends StatefulWidget {
-  const CarMapPage({super.key});
+  final List<String>? directRoute;
+
+  const CarMapPage(this.directRoute);
 
   @override
   State<CarMapPage> createState() => CarMapPageState();
@@ -41,7 +42,6 @@ class CarMapPage extends StatefulWidget {
 class CarMapPageState extends State<CarMapPage> {
   String _mapStyleString = '';
   List<ChargingPoint> _chargingPoints = [];
-  List<AirStation> _airStations = [];
   final Set<Marker> _markers = {};
   final Set<Polyline> _polylines = {};
   List<ChargingPoint> _favouriteChargingPoints = [];
@@ -63,7 +63,6 @@ class CarMapPageState extends State<CarMapPage> {
   bool showButtonInici = true;
   bool showArrivalButton = false;
   String destination = '';
-  final FocusNode _focusNodeDesti = FocusNode();
 
   int filterPreviousMinKW = 0;
   int filterPreviousMaxKW = 500;
@@ -142,32 +141,37 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  Future<void> _createMarkersAir(List<AirStation> airStations) async {
+  Future<void> _createCustomIcon() async {
 
-    // Create a MarkerGenerator
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? selectedColorName = prefs.getString('selectedColor');
+
+    Color carColor;
+    if (selectedColorName != null && colorMap.containsKey(selectedColorName)) {
+      carColor = colorMap[selectedColorName]!;
+    } else {
+      carColor = Colors.black;  // color por defecto si no hay un coche seleccionado
+    }
+
     final markerGenerator = MarkerGenerator(90);
 
-    // Generate the BitmapDescriptor for the marker icon
-    final icon = await markerGenerator.createBitmapDescriptorFromIconData(
-      Icons.cloud,  // Replace with your icon
-      Colors.white,  // Replace with your icon color
-      const Color.fromARGB(255, 255, 0, 0),  // Replace with your circle color
-      const Color.fromARGB(255, 0, 147, 20),  // Replace with your background color
-    );
-      
-    setState(() {     
+    LatLng currentPosition = await _getCurrentLocation();
 
-      for (var i = 0; i < airStations.length; i++) {
-        _markers.add(
-          Marker(
-            markerId: MarkerId(airStations[i].latitud.toString() + airStations[i].longitud.toString()),
-            position: LatLng(airStations[i].latitud, airStations[i].longitud),
-            icon: icon,
-            onTap: () {
-              }
-          ),
-        );
-      }
+    final customCarIcon = await markerGenerator.createBitmapDescriptorFromIconData(
+      Icons.directions_car,
+      carColor,
+      Colors.black,
+      Colors.white,
+    );
+
+    final marker = Marker(
+      markerId: const MarkerId('custom_marker'),
+      position: currentPosition,
+      icon: customCarIcon,
+    );
+
+    setState(() {
+      _markers.add(marker);
     });
   }
 
@@ -330,10 +334,14 @@ class CarMapPageState extends State<CarMapPage> {
     _pointsToCover = [];
     _polylines.clear();
 
-    final routeData = await Navigator.push(
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => SearchScreen(destino: destination)),
     );
+
+    final routeData = result['routeData'];
+    battery = result['battery'];
+    carId = result['carId'];
 
     if (routeData != null) {
       _dibujarRuta(routeData);
@@ -363,8 +371,6 @@ class CarMapPageState extends State<CarMapPage> {
 
     setState(() {
       _markers.clear();
-      _createCustomIcon();
-
       temps = routeData['total_duration'];
       double h = _convertirTemps(temps);
 
@@ -529,7 +535,19 @@ class CarMapPageState extends State<CarMapPage> {
       setState(() {
         keyApi = dotenv.env['GOOGLE_MAPS_API_KEY']!;
       });
+      if(widget.directRoute != null){
+        directRoute();
+      }
     });
+  }
+
+  directRoute() async{
+    BaseService bS = BaseService();
+    http.Response response = await bS.get('/routes/get-route/?origin=${widget.directRoute?[0]}&destination=${widget.directRoute?[1]}&carId=${widget.directRoute?[2]}&batteryPercentage=${widget.directRoute?[3]}&apiKey=$keyApi');
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> routeData = jsonDecode(response.body);
+      _dibujarRuta(routeData);
+    }
   }
 
   @override
@@ -545,11 +563,10 @@ class CarMapPageState extends State<CarMapPage> {
     });
   }
 
-  _fetchAirPoints() async {
-    List<AirStation> airStations = await ThirdPartyService().get();
-    setState(() {
-      _airStations = airStations;
-    });
+
+
+  _fetchUserInfo() async {
+    user = await UserService().getUserInfo();
   }
 
   _fetchUserInfo() async {
@@ -635,10 +652,8 @@ class CarMapPageState extends State<CarMapPage> {
               if (!routeCreated) {
                 _createMarkers(_chargingPoints);
               }
-              await _createCustomIcon();
               await _fetchAirPoints();
               _createMarkersAir(_airStations);
-              
             },
             myLocationEnabled: false,
             zoomControlsEnabled: false,
@@ -757,13 +772,20 @@ class CarMapPageState extends State<CarMapPage> {
                                         minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
                                         onPressed: () {
-                                          setState(() {
-                                            routeCreated = !routeCreated;
-                                            showButtonInici = true;
-                                            _locationUpdateTimer?.cancel();
-                                            _createMarkers(_chargingPoints);
-                                            _polylines.clear();
-                                          });
+                                          if(widget.directRoute != null){
+                                          Navigator.pop(context);
+                                          }
+                                          else{
+                                            setState(() {
+                                              battery = 0;
+                                              carId = 0;
+                                              routeCreated = !routeCreated;
+                                              showButtonInici = true;
+                                              _locationUpdateTimer?.cancel();
+                                              _createMarkers(_chargingPoints);
+                                              _polylines.clear();
+                                            });
+                                          }
                                         },
                                         child: Text(
                                           AppLocalizations.of(context)?.routeCanceled ?? "Cancel·la la ruta",
@@ -780,7 +802,8 @@ class CarMapPageState extends State<CarMapPage> {
                                             backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
                                             minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                           ),
-                                          onPressed: () {
+                                          onPressed: () async {
+                                            await RouteService().saveRoute(origin, destination, DateTime.now(), carId, battery);
                                             setState(() {
                                               _updateCurrentPosition();
                                               showButtonInici = false;
@@ -800,25 +823,31 @@ class CarMapPageState extends State<CarMapPage> {
                                         ),
                                       ),
 
-                                      Visibility(
-                                        visible: showArrivalButton,
-                                        child: ElevatedButton(
-                                          style: ButtonStyle(
-                                            backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
-                                            minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
-                                          ),
-                                          onPressed: () {
-                                            _arribadaDesti();
-                                          },
-                                          child: Text(
-                                            AppLocalizations.of(context)?.destination ?? "Destí",
-                                            style: const TextStyle(color: Colors.white),
-                                          ),
+                                    Visibility (
+                                      visible: showArrivalButton,
+                                      child: ElevatedButton(
+                                        style: ButtonStyle(
+                                          backgroundColor: MaterialStateProperty.all<Color>(Colors.orange),
+                                          minimumSize: MaterialStateProperty.all<Size?>(const Size(100, 30)),
                                         ),
-                                      )
-                                    ],
-                                  ),
+                                        onPressed: () {
+                                          _confettiController.play();
+                                          routeCreated = !routeCreated;
+                                          showButtonInici = true;
+                                          showArrivalButton = false;
+                                          _locationUpdateTimer?.cancel();
+                                          _createMarkers(_chargingPoints);
+                                          _polylines.clear();
+                                        }, 
+                                        child: const Text(
+                                          'Destino',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
+                                    )
+                                  ],
                                 ),
+                              ), 
 
                                 Row(
                                   children: [

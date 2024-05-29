@@ -31,7 +31,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
     'rosa': const Color.fromARGB(255, 227, 125, 159),
     'lila': const Color.fromARGB(255, 155, 31, 176),
     'plateado': const Color.fromARGB(255, 191, 190, 190),
-    'dorado': const Color.fromARGB(255, 243, 202, 66),
+    'dorado':  const Color.fromARGB(255, 243, 202, 66),
   };
 
   @override
