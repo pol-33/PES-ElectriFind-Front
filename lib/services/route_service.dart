@@ -46,7 +46,7 @@ class RouteService extends BaseService {
       'car_id': carId.toString(),
       'battery': battery.toString()
     };
-    final response = await super.post('/routes/saved-routes/save/', body, headers: {});
+    final response = await super.post('/routes/saved-routes/save/', body);
     if (response.statusCode == 201) {
       Map<String, dynamic> responseBody = jsonDecode(response.body);
       return PreviousRoute.fromJson(responseBody);

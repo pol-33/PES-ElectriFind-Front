@@ -411,6 +411,17 @@ class BikeMapPageState extends State<BikeMapPage> {
       puntsGuanyats = 5;
     }
 
+    if (temps < 20) {
+      action = "rute_bike_short";
+      puntsGuanyats = 1;
+    } else if (temps >= 20 && temps <= 60) {
+      action = "rute_bike_medium";
+      puntsGuanyats = 3;
+    } else if (temps > 60) {
+      action = "rute_bike_long";
+      puntsGuanyats = 5;
+    }
+
     for (String key in keys) {
       if (routesData.containsKey(key)) {
         String mode = routesData[key]['mode'];

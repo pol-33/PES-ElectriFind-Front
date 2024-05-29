@@ -65,14 +65,14 @@ class BikeStationService extends BaseService {
   }
 
   Future<void> saveFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_save/', {'bikeStation_id': id.toString()}, headers: {});
+    final response = await super.post('/bike_stations/fav_save/', {'bikeStation_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_delete/', {'bikeStation_id': id.toString()}, headers: {});
+    final response = await super.post('/bike_stations/fav_delete/', {'bikeStation_id': id.toString()});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -84,7 +84,7 @@ class BikeStationService extends BaseService {
       'comment': issueDescription, 
     };
     try {
-      final response = await super.post('/bike_stations/report/$stationId/', body, headers: {});
+      final response = await super.post('/bike_stations/report/$stationId/', body);
       if (response.statusCode != 201) {
         throw Exception('Error reporting bike station: ${response.statusCode}');
       }
@@ -220,7 +220,7 @@ Future<double> getAverageRating(int stationtId) async {
     'comment': issueDescription, 
   };
   try {
-    final response = await super.post('/bike_stations/report_rating/$stationId/$evaluationId', body, headers: {});
+    final response = await super.post('/bike_stations/report_rating/$stationId/$evaluationId', body);
     if (response.statusCode != 201) {
       throw Exception('Error reporting bike station evaluation: ${response.statusCode}');
     }

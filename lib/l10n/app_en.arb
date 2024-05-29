@@ -17,6 +17,8 @@
     "forgotpassword": "Did you forget your password?",
     "donthaveanaccount": "Still don't have an account?",
 
+    "noCarSelected": "There is no selected car",
+
 
     "accountcreatedsuccessfully": "Account created successfully",
     "@accountcreatedsuccessfully":{
@@ -47,7 +49,7 @@
     "deleteAccount": "Delete Account",
     "settings": "Settings",
     "paymentDetails": "Payment Details",
-    "information": "Information",
+    "paymentHistory": "Payment history",
     "chat": "Chat",
     "goToWelcomeScreen": "Go back to Welcome screen",
     "logOut": "Log out",

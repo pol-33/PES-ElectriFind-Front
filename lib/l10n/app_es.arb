@@ -17,6 +17,7 @@
     "forgotpassword": "Te has olvidado de la contraseña?",
     "donthaveanaccount": "Aun no tienes cuenta? Registrate!",
 
+    "noCarSelected": "No tienes ningun coche seleccionado",
 
     "accountcreatedsuccessfully": "Cuenta creada con éxito",
     "@accountcreatedsuccessfully":{
@@ -47,7 +48,7 @@
     "deleteAccount": "Eliminar Cuenta",
     "settings": "Configuración",
     "paymentDetails": "Detalles de Pago",
-    "information": "Información",
+    "paymentHistory": "Historlal de pagos",
     "chat": "Chat",
     "goToWelcomeScreen": "Volver al inicio",
     "logOut": "Cerrar sessión",
