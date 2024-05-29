@@ -50,7 +50,6 @@ class CarMainPageState extends State<CarMainPage> {
           Positioned.fill(
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
-          if (_selectedIndex != 3)
             Positioned(
               top: _selectedIndex == 0 ? 130 : 55,
               left: 10,
