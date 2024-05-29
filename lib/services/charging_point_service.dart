@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
-import 'dart:core';
-
 
 import 'package:electrifind/models/cars/reservation.dart';
 import 'dart:io';
@@ -322,5 +320,16 @@ Future<void> reportChargingPointEvaluation(int chargingPointId, int evaluationId
     } catch (error) {
       throw Exception('Failed to check report status: $error');
     }
+  }
+
+  Future<String> getChargingPointEvaluationAIRecap(int chargerId) {
+    return super.get('/charging_points/evaluations_get_recap/$chargerId/').then((response) {
+      if (response.statusCode == 200) {
+        Map<String, dynamic> body = jsonDecode(response.body);
+        return body['response'];
+      } else {
+        throw Exception('Error fetching AI recap: ${response.statusCode}');
+      }
+    });
   }
 }

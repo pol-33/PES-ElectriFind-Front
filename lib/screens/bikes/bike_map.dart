@@ -718,6 +718,7 @@ class BikeMapPageState extends State<BikeMapPage> {
     await UserService().updateUserPoints(user.email, action);
     await _fetchUserInfo();
     setState(() {
+      _polylines.clear();
       _confettiController.play();
       routeCreated = !routeCreated;
       showButtonInici = true;

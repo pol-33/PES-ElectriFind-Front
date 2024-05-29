@@ -20,6 +20,7 @@ class RatingsScreenState extends State<RatingsScreenStation> {
   late double avgRate = 0.0;
   late List<StationEvaluation> evaluations = [];
   var userNom = '';
+  String? recap;
 
   @override
   void initState() {
@@ -33,9 +34,18 @@ class RatingsScreenState extends State<RatingsScreenStation> {
       List<StationEvaluation> fetchedEvaluations = await BikeStationService().getBikeStationEvaluations(widget.stationId);
       final User user = await UserService().getUserInfo();
       userNom = user.name;
+      // Fetch recap
+      String fetchedRecap = 'There are no commented evaluations yet. Be the first to comment this bike station!';
+      if (fetchedEvaluations.isNotEmpty) {
+        bool hasMessageContent = fetchedEvaluations.any((evaluation) => evaluation.comment != null);
+        if (hasMessageContent) {
+          fetchedRecap = await BikeStationService().getBikeStationEvaluationAIRecap(widget.stationId);
+        }
+      }      
       setState(() {
         evaluations = fetchedEvaluations;
         avgRate = calculateAverageRating(evaluations);
+        recap = fetchedRecap;
       });
     } catch (error) {
       debugPrint('Error retrieving data: $error');
@@ -95,6 +105,25 @@ class RatingsScreenState extends State<RatingsScreenStation> {
               ),
             ),
             const SizedBox(height: 20.0),
+            if (recap != null) // Display the recap if available
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'AI Recap',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8.0),
+                    Text(
+                      recap!,
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                    const SizedBox(height: 20.0),
+                  ],
+                ),
+              ),
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
