@@ -46,6 +46,7 @@
           picture: _imagePath
         );
         await _chargingPointService.postChargingPointEvaluation(evaluation);
+        await UserService().updateUserPoints(user.email, 'valoracio_done');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Rating successfully posted!'))

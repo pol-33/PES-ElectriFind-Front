@@ -36,7 +36,6 @@ class UserService extends BaseService {
     }
   }
 
-
   Future<void> updateUserPoints(String email, String action) async {
     Map<String, String> body = {
       'email': email,
@@ -47,4 +46,55 @@ class UserService extends BaseService {
       throw Exception('Unable to update user points');
     }
   }
+
+  Future<bool> generateCode(String email) async {
+    Map<String, String> data = {
+      'email': email,
+    };
+    final response = await super.post('/users/generateCode/', data);
+    if (response.statusCode == 204) {
+      return true;
+    } else {
+      throw Exception('Unable to generate recuperation code');
+    }
+  }
+
+  Future<bool> forgotPassword(
+      String email,
+      String code,
+      String newPassword)
+  async {
+    Map<String, String> data = {
+      'email': email,
+      'code': code,
+      'new': newPassword,
+    };
+    
+    final response = await super.post('/users/forgotPassword/', data);
+    if (response.statusCode == 204) {
+      return true;
+    } else {
+      throw Exception('Invalid credentials');
+    }
+  }
+
+  Future<void> changeProfilePhoto(int fotoId) async {
+  final response = await super.post('/users/selecciona_foto/', {'foto_id': fotoId.toString()});
+ 
+  if (response.statusCode == 200) {
+  } else {
+    throw Exception('Error al cambiar la foto de perfil: ${response.statusCode} ${response.body}');
+  }
+  
 }
+}
+
+
+
+  
+
+  
+
+
+
+

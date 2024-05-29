@@ -310,8 +310,9 @@
       }
     },
     "route": "Route",
-
-
+    "passwordRecueration": "Recuperacion de Contraseña",
+    "generateCode": "Generacion de Codigo",
+    "recuperationCode": "Recuperacion de Codigo",
     "select": "Seleccionar",
     "selected": "Seleccionado"
 }

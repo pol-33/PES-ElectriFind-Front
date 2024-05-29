@@ -1,3 +1,4 @@
+import 'package:electrifind/components/bikes/report_station_evaluation.dart';
 import 'package:electrifind/models/user.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
@@ -185,13 +186,25 @@ class RatingsScreenState extends State<RatingsScreenStation> {
               userEvaluationName,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
             ),
-            if (isCurrentUser) 
-              IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () {
-                  _deleteEvaluation(evaluation.bikeStationId, evaluation.id!);
-                },
-              ),
+            Row(
+              children: [
+                if (imageUrl.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(Icons.report),
+                    color: Colors.red,
+                    onPressed: () {
+                      _showReportDialog(context, evaluation.id!, evaluation.bikeStationId);
+                    },
+                  ),
+                if (isCurrentUser) 
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      _deleteEvaluation(evaluation.bikeStationId, evaluation.id!);
+                    },
+                  ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 3.0),
@@ -244,6 +257,24 @@ void _deleteEvaluation(int stationId, int evaluationId) async {
   } catch (error) {
     debugPrint('Error deleting evaluation: $error');
   }
+}
+
+void _showReportDialog(BuildContext context, int evaluationId, int stationId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+          content: SingleChildScrollView(
+            child: ReportStationEvaluation(
+              evaluationId: evaluationId,
+              stationId: stationId,
+            ),
+          ),
+        );
+      },
+    );
+
 }
 
 }

@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
+import 'dart:core';
+
 
 import 'package:electrifind/models/cars/reservation.dart';
 import 'dart:io';
@@ -36,17 +39,31 @@ class ChargingPointService extends BaseService {
   }
 
   Future<bool> reservat(int id, String day, String horaIni, String horaFi) async {
-  final response = await super.get('/charger_reservation/reservat/$id/$day/$horaIni/$horaFi');
+    final response = await super.get('/charger_reservation/reservat/$id/$day/$horaIni/$horaFi');
+      
+    if (response.statusCode == 200) {
+        final response2 = utf8.decode(response.bodyBytes);
+        final responseBody = jsonDecode(response2);
+
+        bool reservat = responseBody['available'] as bool;
+        return reservat;
+      } else {
+        throw Exception('Unable to load charging point data${response.statusCode}');
+      }
+}
+
+Future<bool> esMeva(int id, String day, String horaIni, String horaFi) async {
+    final response = await super.get('/charger_reservation/reserva_meva/$id/$day/$horaIni/$horaFi');
       
   if (response.statusCode == 200) {
-    final response2 = utf8.decode(response.bodyBytes);
-    final responseBody = jsonDecode(response2);
+      final response2 = utf8.decode(response.bodyBytes);
+      final responseBody = jsonDecode(response2);
 
-    bool reservat = responseBody['available'] as bool;
-    return reservat;
-  } else {
-    throw Exception('Unable to load charging point data${response.statusCode}');
-  }
+      bool reservat = responseBody['is_mine'] as bool;
+      return reservat;
+    } else {
+      throw Exception('Unable to load charging point data${response.statusCode}');
+    }
 }
 
   Future<List<ChargingPoint>> getChargingPointsLocations() async {
@@ -89,14 +106,14 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> saveFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()}, headers: {});
+    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()}, headers: {});
+    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -145,6 +162,33 @@ class ChargingPointService extends BaseService {
     }
   }
 }
+
+  Future<void> postChargingPointReservation(String focusedDay, String startTime, String endTime,String chargerId) async {
+  const String endpoint = '/charger_reservation/new/';
+
+    final Map<String, dynamic> body = {
+      'charging_point_id': chargerId,
+      'day': focusedDay,
+      'horaIni': startTime,
+      'horaFi': endTime,
+    };
+
+    try {
+      final  response = await super.post(endpoint, body);
+      if (response.statusCode == 201) {
+        //print('Reservation created successfully');
+      } else if (response.statusCode == 400) {
+        throw Exception('Todos los campos son obligatorios o algún otro error de validación');
+      } else if (response.statusCode == 404) {
+        throw Exception('Usuario no encontrado');
+      } else {
+        throw Exception('Failed to upload: ${response.statusCode}');
+      }
+    } catch (e) {
+      //print('There was an error: $e');
+      throw Exception(e.toString());
+    }
+  } 
 
   Future<double> getAverageRating(int chargingPointId) async {
     final response = await super.get('/charging_points/average_rating/$chargingPointId');
@@ -207,6 +251,19 @@ class ChargingPointService extends BaseService {
     }
   }
 
+  Future<void> deleteReserva(int chargingPointId, String day, String horaIni, String horaFi) async {
+    final response = await super.delete('/charger_reservation/delete/$chargingPointId/$day/$horaIni/$horaFi/');
+    if (response.statusCode == 204) {
+      debugPrint('Reservation deleted successfully');
+    } else if (response.statusCode == 403) {
+      debugPrint('User does not have permission to delete this evaluation');
+    } else if (response.statusCode == 404) {
+      debugPrint('Evaluation not found');
+    } else {
+      debugPrint('Error: ${response.statusCode}');
+    }
+  }
+
   Future<List<String>> getChargerTypes() async {
     final response = await super.get('/charging_points/types/');
     if (response.statusCode == 200) {
@@ -226,12 +283,28 @@ class ChargingPointService extends BaseService {
     'comment': issueDescription, // changed 'description' to 'comment'
   };
   try {
-    final response = await super.post('/charging_points/report/$chargingPointId', body, headers: {});
+    final response = await super.post('/charging_points/report/$chargingPointId', body);
     if (response.statusCode != 201) {
       throw Exception('Error reporting charging point: ${response.statusCode}');
     }
   } catch (error) {
     throw Exception('Failed to report charging point: $error');
+  }
+}
+
+Future<void> reportChargingPointEvaluation(int chargingPointId, int evaluationId, String issueDescription) async {
+  Map<String, String> body = {
+    'charging_point_id': chargingPointId.toString(),
+    'evaluation_id': evaluationId.toString(),
+    'comment': issueDescription, // changed 'description' to 'comment'
+  };
+  try {
+    final response = await super.post('/charging_points/report_rating/$chargingPointId/$evaluationId', body);
+    if (response.statusCode != 201) {
+      throw Exception('Error reporting charging point evaluation: ${response.statusCode}');
+    }
+  } catch (error) {
+    throw Exception('Failed to report charging point evaluation: $error');
   }
 }
 

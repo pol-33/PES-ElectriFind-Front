@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
 
 import 'base_service.dart';
@@ -66,14 +65,14 @@ class BikeStationService extends BaseService {
   }
 
   Future<void> saveFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_save/', {'bikeStation_id': id.toString()}, headers: {});
+    final response = await super.post('/bike_stations/fav_save/', {'bikeStation_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteBikeStation(int id) async {
-    final response = await super.post('/bike_stations/fav_delete/', {'bikeStation_id': id.toString()}, headers: {});
+    final response = await super.post('/bike_stations/fav_delete/', {'bikeStation_id': id.toString()});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -85,7 +84,7 @@ class BikeStationService extends BaseService {
       'comment': issueDescription, 
     };
     try {
-      final response = await super.post('/bike_stations/report/$stationId/', body, headers: {});
+      final response = await super.post('/bike_stations/report/$stationId/', body);
       if (response.statusCode != 201) {
         throw Exception('Error reporting bike station: ${response.statusCode}');
       }
@@ -213,6 +212,22 @@ Future<double> getAverageRating(int stationtId) async {
       debugPrint('Error: ${response.statusCode}');
     }
   }
+
+  Future<void> reportBikeStationEvaluation(int stationId, int evaluationId, String issueDescription) async {
+  Map<String, String> body = {
+    'bike_station_id': stationId.toString(),
+    'evaluation_id': evaluationId.toString(),
+    'comment': issueDescription, 
+  };
+  try {
+    final response = await super.post('/bike_stations/report_rating/$stationId/$evaluationId', body);
+    if (response.statusCode != 201) {
+      throw Exception('Error reporting bike station evaluation: ${response.statusCode}');
+    }
+  } catch (error) {
+    throw Exception('Failed to report bike station evaluation: $error');
+  }
+}
 
 }
 

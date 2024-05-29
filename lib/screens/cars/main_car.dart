@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/screens/cars/car_map.dart';
 import 'package:electrifind/screens/cars/car_favourite_chargers.dart';
 import 'package:electrifind/screens/cars/cars_screen.dart';
+import 'package:electrifind/screens/cars/previous_routes_car.dart';
 import 'package:electrifind/screens/cars/shop.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CarMainPage extends StatefulWidget {
-  const CarMainPage({super.key});
+  final List<String>? directRoute;
+  const CarMainPage(this.directRoute);
 
   @override
   State<CarMainPage> createState() => CarMainPageState();
@@ -17,12 +19,21 @@ class CarMainPage extends StatefulWidget {
 
 class CarMainPageState extends State<CarMainPage> {
   int _selectedIndex = 0;
-  static const List<Widget> _widgetOptions = <Widget>[
-    CarMapPage(),
-    CarFavouriteChargers(),
-    CarsScreen(),
-    BotigaScreen(),
-  ];
+  late List<Widget> _widgetOptions;
+  late List<String>? dirRou;
+
+  @override
+  void initState() {
+    super.initState();
+    dirRou = widget.directRoute;
+    _widgetOptions = <Widget>[
+      CarMapPage(dirRou),
+      const CarFavouriteChargers(),
+      const CarsScreen(),
+      const CarRoutesScreen(),
+      const BotigaScreen(),
+    ];
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -98,9 +109,14 @@ class CarMainPageState extends State<CarMainPage> {
             icon: const Icon(Icons.directions_car),
             label: AppLocalizations.of(context)?.cars ?? "Cotxes",
           ),
+          NavigationDestination(
+            icon: Icon(Icons.route), 
+            label: 'Prev Routes',
+          ),
            NavigationDestination(
             icon: const Icon(Icons.store), 
             label: AppLocalizations.of(context)?.store ?? "Tenda",
+
           ),
         ],
       ),
