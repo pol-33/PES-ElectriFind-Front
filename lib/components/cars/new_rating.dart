@@ -138,7 +138,7 @@
           SizedBox(
             width: double.infinity, 
             child: ElevatedButton(
-              onPressed: _submitRating,
+              onPressed: _selectedRating > 0 ? _submitRating : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: turquesa,
               ),
