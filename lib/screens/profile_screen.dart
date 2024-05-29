@@ -244,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             //const Text("Payments history",style: TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),
-            title: Text(AppLocalizations.of(context)?.information ?? "Informació",style: const TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),),
+            title: Text(AppLocalizations.of(context)?.paymentHistory ?? "Historial de pagaments",style: const TextStyle(fontWeight: FontWeight.normal,color: Colors.white,fontSize: 18,),),
             trailing: Container(
               width: 30,
               height: 30,

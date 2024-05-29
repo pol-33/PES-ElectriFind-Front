@@ -17,6 +17,7 @@
     "forgotpassword": "T'has oblidat de la contrasenya?",
     "donthaveanaccount": "Encara no tens compte? Registra't!",
 
+    "noCarSelected": "No tens cap cotxe seleccionat",
 
     "accountcreatedsuccessfully": "Compte creat correctament",
     "@accountcreatedsuccessfully":{
@@ -47,7 +48,7 @@
     "deleteAccount": "Esborrar conta",
     "settings": "Configuració",
     "paymentDetails": "Pagaments",
-    "information": "Informació",
+    "paymentHistory": "Historlal de pagaments",
     "chat": "Xat",
     "goToWelcomeScreen": "Tornar al inici",
     "logOut": "Tanca sessió",

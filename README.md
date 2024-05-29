@@ -102,3 +102,20 @@ To use Google Maps on iOS, you need to set the API key following the steps below
 3. Open the Keys.plist file and replace the value of the GoogleMapsApiKey key with your API key.
 4. Open Xcode with the command "open ios/Runner.xcworkspace"
 5. In Xcode, select the Runner project in the left sidebar, left-click on the Runner and add the Keys.plist file to Runner.
+
+## Localització
+
+Passos per a afegir text nou a la localització:
+
+1- Afegir el text traduit en tots els arxius.arb (ca, es i en):
+  Han de tenir aquest format: {"keyword" : "text Traduit"}
+  TOTES LES LINIES MENYS LA ÚLTIMA han de tenir coma al final.
+
+2- Substituïr el text per App.Localizations.of(context)?.keyword ?? "Text en català"
+
+3- Si tot esta bé et surtirà error nomes a "keyword" perque no s'ha generat el text encara, fes flutter gen-l10n per arreglar-ho.
+
+Ja hauria de funcionar! Sinó, contacta amb el Salvador. 
+
+
+
