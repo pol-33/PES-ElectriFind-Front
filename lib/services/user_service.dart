@@ -51,7 +51,7 @@ class UserService extends BaseService {
     Map<String, String> data = {
       'email': email,
     };
-    final response = await super.post('/users/generateCode/', data, headers: {});
+    final response = await super.post('/users/generateCode/', data);
     if (response.statusCode == 204) {
       return true;
     } else {
@@ -70,11 +70,31 @@ class UserService extends BaseService {
       'new': newPassword,
     };
     
-    final response = await super.post('/users/forgotPassword/', data, headers: {});
+    final response = await super.post('/users/forgotPassword/', data);
     if (response.statusCode == 204) {
       return true;
     } else {
       throw Exception('Invalid credentials');
     }
   }
+
+  Future<void> changeProfilePhoto(int fotoId) async {
+  final response = await super.post('/users/selecciona_foto/', {'foto_id': fotoId.toString()});
+ 
+  if (response.statusCode == 200) {
+  } else {
+    throw Exception('Error al cambiar la foto de perfil: ${response.statusCode} ${response.body}');
+  }
+  
 }
+}
+
+
+
+  
+
+  
+
+
+
+

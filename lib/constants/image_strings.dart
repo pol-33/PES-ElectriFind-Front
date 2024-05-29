@@ -23,3 +23,7 @@ const String caminar = "assets/images/caminar.png";
 
 //ruta cotxe
 const String cargador = "assets/images/carregador.png";
+
+//avatars
+
+const String nemoAvatar = "assets/images/nemo.png";

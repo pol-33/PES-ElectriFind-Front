@@ -85,6 +85,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget buildUserInfo(User user) {
+    String foto = user.foto;
+    String url = "assets/images/$foto.png";
+    print(url);
+    
     return Container(
       padding: const EdgeInsets.all(30),
       child: Column(
@@ -94,8 +98,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 120,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(100),
-              child: const Image(
-                image: AssetImage('assets/images/user.jpg'),
+              
+              child:  Image(
+                image: AssetImage(url),
               ),
             ),
           ),
@@ -145,7 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.push(
-                  context,
+                  context as BuildContext,
                   MaterialPageRoute(builder: (context) => const EditScreen()),
                 );
               },
