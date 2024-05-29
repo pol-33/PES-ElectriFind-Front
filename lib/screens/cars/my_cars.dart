@@ -163,6 +163,42 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
                           fontSize: 16,
                         ),
                       ),
+                      const SizedBox(height: 5),
+
+                      TextButton(
+                        onPressed: () async {
+                          setState(() {
+                            if (selectedIndex == index) {
+                              selectedIndex = null;
+                            } else {
+                              selectedIndex = index;
+                            }
+                          });
+
+                          SharedPreferences prefs = await SharedPreferences.getInstance();
+                          if (selectedIndex != null) {
+                            prefs.setInt('selectedIndex', selectedIndex!);
+                            prefs.setString('selectedColor', colorName);
+                          } else {
+                            prefs.remove('selectedIndex');
+                            prefs.remove('selectedColor');
+                          }
+                        },
+                        style: ButtonStyle(
+                          backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                            (Set<MaterialState> states) {
+                              if (index == selectedIndex) return turquesa;
+                              return Colors.grey;
+                            },
+                          ),
+                        ),
+                        child: Text(
+                          index == selectedIndex ? 'Seleccionado' : 'Seleccionar',
+                          style: const TextStyle(
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -218,8 +254,8 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
                         //print('Seleccionar presionado');
                       },
                       style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(25, 25), // Tamaño mínimo del botón
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Ajusta el relleno
+                        foregroundColor: Colors.teal, minimumSize: const Size(25, 25), // Tamaño mínimo del botón
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Cambia el color del botón al ser presionado
                       ),
                       child: const Text('Seleccionar'),
                     ),
