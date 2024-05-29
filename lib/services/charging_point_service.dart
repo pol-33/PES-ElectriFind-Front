@@ -91,14 +91,14 @@ class ChargingPointService extends BaseService {
   }
 
   Future<void> saveFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()}, headers: {});
+    final response = await super.post('/charging_points/fav_save/', {'charging_point_id': id.toString()});
     if (response.statusCode != 201) {
       throw Exception('Error saving favourite charging point: ${response.statusCode}');
     }
   }
 
   Future<void> deleteFavouriteChargingPoint(int id) async {
-    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()}, headers: {});
+    final response = await super.post('/charging_points/fav_delete/', {'charging_point_id': id.toString()});
     if (response.statusCode != 204) {
       throw Exception('Error deleting favourite charging point: ${response.statusCode}');
     }
@@ -217,7 +217,7 @@ class ChargingPointService extends BaseService {
     'comment': issueDescription, // changed 'description' to 'comment'
   };
   try {
-    final response = await super.post('/charging_points/report/$chargingPointId', body, headers: {});
+    final response = await super.post('/charging_points/report/$chargingPointId', body);
     if (response.statusCode != 201) {
       throw Exception('Error reporting charging point: ${response.statusCode}');
     }

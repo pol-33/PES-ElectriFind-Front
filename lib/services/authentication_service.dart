@@ -14,7 +14,7 @@ class AuthenticationService extends BaseService {
       'password': password,
     };
 
-    Response response = await super.post('/users/login/', loginData, headers: {});
+    Response response = await super.post('/users/login/', loginData);
 
     if (response.statusCode == 200) {
       var jsonBody = jsonDecode(response.body);
@@ -38,7 +38,7 @@ class AuthenticationService extends BaseService {
       'password': password,
     };
 
-    Response response = await super.post('/users/register/', registrationData, headers: {});
+    Response response = await super.post('/users/register/', registrationData);
 
     if (response.statusCode == 200) {
       loginUser(email, password);
@@ -70,7 +70,7 @@ class AuthenticationService extends BaseService {
       'newPassword': newPassword,
     };
     //canviar el path de register
-    Response response = await super.post('/users/changePassword/', registrationData, headers: {});
+    Response response = await super.post('/users/changePassword/', registrationData);
 
     if (response.statusCode == 204) {
       //aqui ns que hauria de posar
@@ -89,7 +89,7 @@ class AuthenticationService extends BaseService {
       'extra': ' '
     };
     
-    Response response = await super.post('/users/editProfile/', registrationData, headers: {});
+    Response response = await super.post('/users/editProfile/', registrationData);
 
     if (response.statusCode == 204) {
       //aqui ns que hauria de posar

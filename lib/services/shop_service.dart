@@ -27,7 +27,7 @@ class ShopService extends BaseService {
   
   Future<int> purchaseCar(int carId) async {
     try {
-      final response = await post('/shop/purchase_car/', {'car_id': carId.toString()}, headers: {});
+      final response = await post('/shop/purchase_car/', {'car_id': carId.toString()});
       if (response.statusCode == 201) {
         final responseData = jsonDecode(response.body);
         return responseData['remaining_points'];
