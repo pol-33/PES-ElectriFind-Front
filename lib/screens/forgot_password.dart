@@ -1,5 +1,4 @@
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/screens/cars/edit_screen.dart';
 import 'package:electrifind/screens/login_screen.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
@@ -133,10 +132,10 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                       controller: _codeController,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.ad_units),
+                        prefixIcon: const Icon(Icons.ad_units),
                         labelText: AppLocalizations.of(context)?.recuperationCode ?? "Codi de Recuperació",
                         hintText: AppLocalizations.of(context)?.recuperationCode ?? "Codi de Recuperació",
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
                       inputFormatters: <TextInputFormatter>[
@@ -151,14 +150,14 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.fingerprint),
+                        prefixIcon: const Icon(Icons.fingerprint),
                         labelText: AppLocalizations.of(context)?.newPassword ?? "Nova contrasenya",
                         hintText: AppLocalizations.of(context)?.newPassword ?? "Nova contrasenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const IconButton(
                           onPressed: null,
                           icon: Icon(Icons.remove_red_eye_sharp),
                           )
@@ -172,14 +171,14 @@ class _ForgotPasswordState extends State<ForgotPassword> with SingleTickerProvid
                       obscureText: true,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.fingerprint),
+                        prefixIcon: const Icon(Icons.fingerprint),
                         labelText: AppLocalizations.of(context)?.repeatpassword ?? "Repeteix contrasenya",
                         hintText: AppLocalizations.of(context)?.repeatpassword ?? "Repeteix contrasenya",
                         //labelStyle: TextStyle(color: Colors.white),
                         //hintStyle: TextStyle(color: Colors.white),
                         
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
+                        border: const OutlineInputBorder(),
+                        suffixIcon: const IconButton(
                           onPressed: null,
                           icon: Icon(Icons.remove_red_eye_sharp),
                           )

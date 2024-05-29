@@ -32,7 +32,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BikeMapPage extends StatefulWidget {
   final List<String>? directRoute;
-  const BikeMapPage(this.directRoute);
+  const BikeMapPage(this.directRoute, {super.key});
 
   @override
   State<BikeMapPage> createState() => BikeMapPageState();
@@ -952,7 +952,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                           onPressed: () async{
                                             _arribadaDesti();
                                             if(widget.directRoute != null){
-                                              await Future.delayed(Duration(seconds: 5));
+                                              await Future.delayed(const Duration(seconds: 5));
                                               Navigator.pop(context);
                                             }
                                           }, 
@@ -1126,7 +1126,7 @@ class BikeMapPageState extends State<BikeMapPage> {
                                 showArrivalButton = false;
                               });
                             },
-                            child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel·lar', style: TextStyle(color: Colors.white)),
+                            child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel·lar', style: const TextStyle(color: Colors.white)),
                           ),
                         ],
                       ),

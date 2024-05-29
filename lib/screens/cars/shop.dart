@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:electrifind/services/shop_service.dart';
 import 'package:electrifind/services/user_service.dart';  
 import 'package:electrifind/models/user.dart';
-import 'package:electrifind/constants/image_strings.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BotigaScreen extends StatefulWidget {

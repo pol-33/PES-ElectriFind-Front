@@ -2,7 +2,6 @@ import 'package:electrifind/services/bike_station_service.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/constants/colors.dart';
 
-import 'package:electrifind/services/charging_point_service.dart';
 
 
 class ReportStationEvaluation extends StatefulWidget {

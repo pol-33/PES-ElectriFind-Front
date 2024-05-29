@@ -8,7 +8,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BikeMainPage extends StatefulWidget {
   final List<String>? directRoute;
-  const BikeMainPage(this.directRoute);
+  const BikeMainPage(this.directRoute, {super.key});
 
   @override
   State<BikeMainPage> createState() => BikeMainPageState();
@@ -77,7 +77,7 @@ class BikeMainPageState extends State<BikeMainPage> {
             icon: const Icon(Icons.star),
             label: AppLocalizations.of(context)?.favouriteStations ?? 'Estacions favorites',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.route),
             label: 'Prev Routes',
           ),

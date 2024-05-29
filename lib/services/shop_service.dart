@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:electrifind/services/base_service.dart';
+import 'package:flutter/material.dart';
 
 class ShopService extends BaseService {
   
@@ -20,7 +21,7 @@ class ShopService extends BaseService {
       List<dynamic> jsonBody = jsonDecode(response.body);
       List<Map<String, dynamic>> fotos = List<Map<String, dynamic>>.from(jsonBody);
       for (var foto in fotos) {
-        print(foto['name']);
+        debugPrint(foto['name']);
       }
       return fotos;
     } else {

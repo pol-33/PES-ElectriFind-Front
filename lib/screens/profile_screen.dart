@@ -60,7 +60,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: const TextStyle(color: Colors.white70),
                     ),
                     ElevatedButton(
-                      child: Text(AppLocalizations.of(context)?.goToWelcomeScreen ?? "Go to Welcome Screen", style: TextStyle(color: Colors.blue)),
+                      child: Text(AppLocalizations.of(context)?.goToWelcomeScreen ?? "Go to Welcome Screen", style: const TextStyle(color: Colors.blue)),
                       onPressed: () {
                         AuthenticationService().logoutUser();
                         Navigator.push(
@@ -87,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget buildUserInfo(User user) {
     String foto = user.foto;
     String url = "assets/images/$foto.png";
-    print(url);
+    debugPrint(url);
     
     return Container(
       padding: const EdgeInsets.all(30),
@@ -150,7 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.push(
-                  context as BuildContext,
+                  context,
                   MaterialPageRoute(builder: (context) => const EditScreen()),
                 );
               },

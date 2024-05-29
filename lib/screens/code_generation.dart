@@ -1,5 +1,4 @@
 import 'package:electrifind/constants/colors.dart';
-import 'package:electrifind/screens/cars/edit_screen.dart';
 import 'package:electrifind/screens/forgot_password.dart';
 import 'package:electrifind/services/user_service.dart';
 import 'package:flutter/material.dart';
@@ -45,10 +44,12 @@ class _CodeGenerationState extends State<CodeGeneration> with SingleTickerProvid
         } 
       else {
         if (await _userService.generateCode(email)) {
-          Navigator.push(
+          if (mounted) {
+            Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => ForgotPassword(email: email,)), 
           );
+          }
         }        
       }
 

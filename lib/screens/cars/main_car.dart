@@ -11,7 +11,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CarMainPage extends StatefulWidget {
   final List<String>? directRoute;
-  const CarMainPage(this.directRoute);
+  const CarMainPage(this.directRoute, {super.key});
 
   @override
   State<CarMainPage> createState() => CarMainPageState();
@@ -108,7 +108,7 @@ class CarMainPageState extends State<CarMainPage> {
             icon: const Icon(Icons.directions_car),
             label: AppLocalizations.of(context)?.cars ?? "Cotxes",
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.route), 
             label: 'Prev Routes',
           ),
