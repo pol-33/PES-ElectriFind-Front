@@ -35,16 +35,22 @@ class RatingsScreenState extends State<RatingsScreen> {
       List<ChargingPointEvaluation> fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.chargerId);
       final User user = await UserService().getUserInfo();
       userNom = user.name;
-      // Fetch recap
+
+      setState(() {
+        evaluations = fetchedEvaluations;
+        avgRate = calculateAverageRating(evaluations);
+        recap = 'Generating...'; // Set placeholder text
+      });
+
+      // Fetch recap asynchronously
       String fetchedRecap = 'There are no commented evaluations yet. Be the first to comment this charger!';
       if (fetchedEvaluations.isNotEmpty) {
         bool hasMessageContent = fetchedEvaluations.any((evaluation) => evaluation.comment != null);
         if (hasMessageContent) {
           fetchedRecap = await ChargingPointService().getChargingPointEvaluationAIRecap(widget.chargerId);
         }
-      }      setState(() {
-        evaluations = fetchedEvaluations;
-        avgRate = calculateAverageRating(evaluations);
+      }
+      setState(() {
         recap = fetchedRecap;
       });
     } catch (error) {
@@ -131,7 +137,7 @@ class RatingsScreenState extends State<RatingsScreen> {
                 return _buildReviewBox(
                   context,
                   evaluations[index],
-                  userNom
+                  userNom,
                 );
               },
             ),
