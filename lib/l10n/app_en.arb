@@ -17,6 +17,8 @@
     "forgotpassword": "Did you forget your password?",
     "donthaveanaccount": "Still don't have an account?",
 
+    "noCarSelected": "There is no selected car",
+
 
     "accountcreatedsuccessfully": "Account created successfully",
     "@accountcreatedsuccessfully":{
