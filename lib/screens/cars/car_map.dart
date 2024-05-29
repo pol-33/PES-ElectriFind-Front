@@ -129,7 +129,7 @@ class CarMapPageState extends State<CarMapPage> {
     );
       
     setState(() {
-      _markers.clear();      
+      //_markers.clear();      
 
       for (var i = 0; i < chargingPoints.length; i++) {
         _markers.add(
@@ -138,8 +138,8 @@ class CarMapPageState extends State<CarMapPage> {
             position: LatLng(chargingPoints[i].latitud, chargingPoints[i].longitud),
             icon: chargingPoints[i].occupied ? occupiedIcon : icon,
             onTap: () {
-                _showChargingPointComponent(context, chargingPoints[i]);
-              }
+              _showChargingPointComponent(context, chargingPoints[i]);
+            }
           ),
         );
       }
@@ -287,6 +287,7 @@ class CarMapPageState extends State<CarMapPage> {
 
       List<ChargingPoint> puntsPropers = await ChargingPointService().getChargingPointsByLocation(location['lat'], location['lng']);
       setState(() async{
+        _markers.clear();
         await _createMarkers(puntsPropers);
         _markers.add(
           Marker(
@@ -359,20 +360,30 @@ class CarMapPageState extends State<CarMapPage> {
         puntsGuanyats = 8;
       }
 
+      List<ChargingPoint> cpList = [];
       for (dynamic stop in routeData['stops']) {
         double lat = stop['location']['lat'];
         double lng = stop['location']['lng'];
         duration = stop['duration'];
+
+        ChargingPoint cpParada = getChargingPointByLocation(lat, lng);
+        //cpList.add(cpParada);
+
         _markers.addLabelMarker(
             LabelMarker(
               label: duration,
               markerId: MarkerId(lat.toString() + lng.toString()),
-              position: LatLng(lat, lng),
-              backgroundColor: Colors.red,
-              textStyle: const TextStyle(fontSize: 40)
+              position: LatLng(lat, lng),      
+              backgroundColor: const Color(0xFF006493),
+              textStyle: const TextStyle(fontSize: 40, color: Color(0xFFFDFF00)),
+              onTap: () {
+                _showChargingPointComponent(context, cpParada);
+              }
             )
         ).then((value) => setState(() {}));
       }
+
+      //_createMarkers(cpList);
     });
 
     routeCreated = true;
@@ -575,6 +586,7 @@ class CarMapPageState extends State<CarMapPage> {
       showButtonInici = true;
       showArrivalButton = false;
       _locationUpdateTimer?.cancel();
+      _markers.clear();
       _createMarkers(_chargingPoints);
       _polylines.clear();
     });
@@ -620,6 +632,7 @@ class CarMapPageState extends State<CarMapPage> {
               _setMapLocation();
               await _fetchChargingPoints();
               if (!routeCreated) {
+                _markers.clear();
                 _createMarkers(_chargingPoints);
               }
               
@@ -753,6 +766,7 @@ class CarMapPageState extends State<CarMapPage> {
                                               routeCreated = !routeCreated;
                                               showButtonInici = true;
                                               _locationUpdateTimer?.cancel();
+                                              _markers.clear();
                                               _createMarkers(_chargingPoints);
                                               _polylines.clear();
                                             });
@@ -901,6 +915,7 @@ class CarMapPageState extends State<CarMapPage> {
                               onPressed: () {
                                 setState(() {
                                   destinationSelected = !destinationSelected;
+                                  _markers.clear();
                                   _createMarkers(_chargingPoints);
                                   _polylines.clear();
                                   showButtonInici = true;
@@ -1015,6 +1030,7 @@ class CarMapPageState extends State<CarMapPage> {
       }).toList();
     }
     filteredChargingPoints = filteredChargingPoints.where((chargingPoint) => chargingPoint.price <= maxPrice).toList();
+    _markers.clear();
     _createMarkers(filteredChargingPoints);
 
     filterPreviousMinKW = minKW;
@@ -1022,5 +1038,9 @@ class CarMapPageState extends State<CarMapPage> {
     filterPreviousStars = stars;
     filterPreviousChargerType = chargerType;
     filterPreviousMaxPrice = maxPrice;
+  }
+
+  ChargingPoint getChargingPointByLocation(double lat, double lng) {
+    return _chargingPoints.firstWhere((chargingPoint) => chargingPoint.latitud == lat && chargingPoint.longitud == lng);
   }
 }
