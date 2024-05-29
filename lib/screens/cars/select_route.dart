@@ -117,7 +117,12 @@ class SearchScreenState extends State<SearchScreen> {
                     });
                   });
                 } else {
-                  if (mounted) {
+                  if(selectedCar == 0){
+                    setState(() {
+                      mostrarPopup(context, AppLocalizations.of(context)?.noCarSelected ?? 'No tens cap cotxe seleccionat');
+                    });
+                  }
+                  else if (mounted) {
                     setState(() {
                       mostrarPopup(context, AppLocalizations.of(context)?.routeCalculationError ?? 'Error al calcular la ruta');
                     });
