@@ -47,7 +47,7 @@
     "deleteAccount": "Delete Account",
     "settings": "Settings",
     "paymentDetails": "Payment Details",
-    "information": "Information",
+    "paymentHistory": "Payment history",
     "chat": "Chat",
     "goToWelcomeScreen": "Go back to Welcome screen",
     "logOut": "Log out",
