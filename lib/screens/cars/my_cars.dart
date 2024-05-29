@@ -257,6 +257,7 @@ class _MyCarsScreenState extends State<MyCarsScreen> with SingleTickerProviderSt
                         foregroundColor: Colors.teal, minimumSize: const Size(25, 25), // Tamaño mínimo del botón
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), // Cambia el color del botón al ser presionado
                       ),
+                      
                       child: const Text('Seleccionar'),
                     ),
                   ),
