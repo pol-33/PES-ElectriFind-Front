@@ -1,11 +1,14 @@
 
+import 'package:electrifind/screens/bikes/previous_routes_bike.dart';
 import 'package:flutter/material.dart';
 
 import 'package:electrifind/screens/bikes/bike_map.dart';
 import 'package:electrifind/screens/bikes/bike_favourite_chargers.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class BikeMainPage extends StatefulWidget {
-  const BikeMainPage({super.key});
+  final List<String>? directRoute;
+  const BikeMainPage(this.directRoute, {super.key});
 
   @override
   State<BikeMainPage> createState() => BikeMainPageState();
@@ -13,10 +16,19 @@ class BikeMainPage extends StatefulWidget {
 
 class BikeMainPageState extends State<BikeMainPage> {
   int _selectedIndex = 0;
-  static const List<Widget> _widgetOptions = <Widget>[
-    BikeMapPage(),
-    BikeFavouriteChargers(),
-  ];
+  late List<Widget> _widgetOptions;
+  late List<String>? dirRou;
+
+  @override
+  void initState() {
+    super.initState();
+    dirRou = widget.directRoute;
+    _widgetOptions = <Widget>[
+      BikeMapPage(dirRou),
+      const BikeFavouriteChargers(),
+      const BikeRoutesScreen(),
+    ];
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -34,15 +46,13 @@ class BikeMainPageState extends State<BikeMainPage> {
             child: _widgetOptions.elementAt(_selectedIndex),
           ),
           Positioned(
-
-        
-            top: 50,
-            left: 20,
+            top: _selectedIndex == 0 ? 130 : 55,
+            left: 10,
             child: CircleAvatar(
               radius: 25,
-              backgroundColor: Colors.grey[900],
+              backgroundColor: Colors.greenAccent[800],
               child: IconButton(
-                color: Colors.white,
+                color: Colors.black,
                 icon: const Icon(Icons.home, size: 25),
                 onPressed: () {
                   Navigator.pop(context);
@@ -58,14 +68,18 @@ class BikeMainPageState extends State<BikeMainPage> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onItemTapped,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.map),
-            label: 'Bike Map',
+            icon: const Icon(Icons.map),
+            label: AppLocalizations.of(context)?.bikeMap ?? 'Mapa de bicicletes',
           ),
           NavigationDestination(
-            icon: Icon(Icons.star),
-            label: 'Favourite Stations',
+            icon: const Icon(Icons.star),
+            label: AppLocalizations.of(context)?.favouriteStations ?? 'Estacions favorites',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.route),
+            label: 'Prev Routes',
           ),
         ],
       ),

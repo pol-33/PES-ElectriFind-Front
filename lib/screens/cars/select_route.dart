@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:electrifind/components/cars/chose_car.dart';
 import 'package:numberpicker/numberpicker.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SearchScreen extends StatefulWidget {
   final String destino;
@@ -49,7 +50,7 @@ class SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crear ruta'),
+        title: Text(AppLocalizations.of(context)?.createRouteButton ?? 'Crear ruta'),
       ),
 
       body: Padding(
@@ -59,9 +60,9 @@ class SearchScreenState extends State<SearchScreen> {
           children: [
             TextField(
               controller: origenController,
-              decoration: const InputDecoration(
-                labelText: 'Origen',
-                hintText: 'Introduce el origen',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)?.origin ?? 'Origen',
+                hintText: AppLocalizations.of(context)?.enterOrigin ?? 'Introdueix el origen',
               ),
             ),
 
@@ -96,6 +97,8 @@ class SearchScreenState extends State<SearchScreen> {
 
             ElevatedButton(
               onPressed: () async {
+                // Unfocus the text field to hide the keyboard
+                FocusScope.of(context).unfocus();
 
                 final String origen = origenController.text;
                 final String destino = widget.destino;
@@ -107,17 +110,26 @@ class SearchScreenState extends State<SearchScreen> {
                 if (response.statusCode == 200) {
                   final Map<String, dynamic> routeData = jsonDecode(response.body);
                   setState(() {
-                    Navigator.pop(context, routeData);
+                    Navigator.pop(context, {
+                      'routeData': routeData,
+                      'carId': selectedCar,
+                      'battery': sliderValue.toInt(),
+                    });
                   });
                 } else {
-                  if (mounted) {
+                  if(selectedCar == 0){
                     setState(() {
-                      mostrarPopup(context, 'Error al calcular la ruta');
+                      mostrarPopup(context, AppLocalizations.of(context)?.noCarSelected ?? 'No tens cap cotxe seleccionat');
+                    });
+                  }
+                  else if (mounted) {
+                    setState(() {
+                      mostrarPopup(context, AppLocalizations.of(context)?.routeCalculationError ?? 'Error al calcular la ruta');
                     });
                   }
                 }
               },
-              child: const Text('Crear Ruta'),
+              child: Text(AppLocalizations.of(context)?.createRouteButton ?? 'Crear Ruta'),
             ),
           ],
         ),
@@ -130,11 +142,11 @@ class SearchScreenState extends State<SearchScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Cuidado!'),
+          title: Text(AppLocalizations.of(context)?.warning ?? 'Cuidado!'),
           content: Text(mensaje),
           actions: <Widget>[
             TextButton(
-              child: const Text('OK'),
+              child: Text(AppLocalizations.of(context)?.ok ?? 'OK'),
               onPressed: () {
                 Navigator.of(context).pop();
               },

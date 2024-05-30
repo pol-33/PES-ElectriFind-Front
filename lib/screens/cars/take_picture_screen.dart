@@ -1,5 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class TakePictureScreen extends StatefulWidget {
   final CameraDescription camera;
@@ -34,9 +35,9 @@ class TakePictureScreenState extends State<TakePictureScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Take a picture',
-          style: TextStyle(color: Colors.black),
+        title: Text(
+          AppLocalizations.of(context)?.takePicture ?? 'Take a picture',
+          style: const TextStyle(color: Colors.black),
         ),
         backgroundColor: Colors.white,
         ),

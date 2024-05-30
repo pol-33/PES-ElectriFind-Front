@@ -1,24 +1,23 @@
+import 'package:electrifind/components/bikes/report_station.dart';
+import 'package:electrifind/models/bikes/bike_station.dart';
+import 'package:electrifind/models/bikes/rating_station.dart';
+import 'package:electrifind/screens/bikes/ratings_station_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:electrifind/components/bikes/new_rating_station.dart';
 
 import '/services/bike_station_service.dart';
 
 class BikeStationComponent extends StatefulWidget {
   const BikeStationComponent({
     super.key,
-    required this.id,
     required this.isVisible,
     required this.isFavorite,
-    required this.direction,
-    required this.stars,
-    required this.capacity,
+    required this.bikeStation
   });
 
-  final int id;
   final bool isVisible;
   final bool isFavorite;
-  final String direction;
-  final int stars;
-  final int capacity;
+  final BikeStation bikeStation;
 
   @override
   State<BikeStationComponent> createState() => _BikeStationComponentState();
@@ -27,23 +26,118 @@ class BikeStationComponent extends StatefulWidget {
 class _BikeStationComponentState extends State<BikeStationComponent> {
   bool isFavorite = false;
   int id = 0;
+  int averageRating = 0;
+  bool isLoading = true;
+  List<StationEvaluation> fetchedEvaluations = [];
 
   @override
   void initState() {
     super.initState();
     isFavorite = widget.isFavorite;
-    id = widget.id;
+    id = widget.bikeStation.stationId;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fetchData();
   }
 
   void _toggleFavoriteStatus() async {
     setState(() {
       isFavorite = !isFavorite;
     });
-
     if (isFavorite) {
       await BikeStationService().saveFavouriteBikeStation(id);
     } else {
       await BikeStationService().deleteFavouriteBikeStation(id);
+    }
+  }
+
+  Future<void> _getReported() async {
+    try {
+      bool isReported = await BikeStationService().isPointReported(id);
+      if (isReported && mounted) {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.warning,
+                        color: Colors.yellow,
+                        size: 32,
+                      ),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Aquesta estació ha estat reportada per algun usuari.',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white, 
+                      backgroundColor: Colors.transparent, 
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                      minimumSize: const Size(70, 24), 
+                      shape: RoundedRectangleBorder( 
+                        borderRadius: BorderRadius.circular(8.0), 
+                        side: const BorderSide(color: Colors.white), 
+                      ),
+                    ),
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14
+                        ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      }
+    } catch (error) {
+      debugPrint('Error retrieving data: $error');
+    }
+  }
+
+  Future<void> _fetchData() async {
+    try {
+      setState(() {
+        isLoading = true;
+      });
+      await _getReported();
+      // Fetch evaluations
+      fetchedEvaluations = await BikeStationService().getBikeStationEvaluations(id);
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          averageRating = calculateAverageRating(fetchedEvaluations);
+        });
+      }
+    } catch (error) {
+      debugPrint('Error retrieving data: $error');
     }
   }
 
@@ -95,20 +189,92 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Stars(num: widget.stars), //ToDo: Stars Icons Widget (5*stars plus color)
-                          Text(widget.direction, style: const TextStyle(color: Colors.white)),
+                          Row (
+                            children: [
+                              Stars(num: averageRating), //ToDo: Stars Icons Widget (5*stars plus color)
+                              const SizedBox(width: 10),
+                              TextButton(
+                                onPressed: () async {
+                                    final result = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => RatingsScreenStation(stationId: widget.bikeStation.stationId, stationdirection: widget.bikeStation.address)),
+                                    );
+                                    if (result == true) {
+                                      _fetchData(); // Refresh data if ratings have changed
+                                    }
+                                  },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white, // Text color
+                                  backgroundColor: Colors.transparent, // Button background color
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                                  minimumSize: const Size(70, 24), // Set minimum size (Width x Height)
+                                  shape: RoundedRectangleBorder( // Defines the shape of the button
+                                  borderRadius: BorderRadius.circular(8.0), // Optional: Set border radius if needed
+                                  side: const BorderSide(color: Colors.white), // Border color and style
+                                ),
+                                ),
+                                child: const Text("See ratings"),
+                              ),
+                            ],
+                          ),
+                          Text(widget.bikeStation.address, style: const TextStyle(color: Colors.white)),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
                             children: [
                               TextButton(
                                 onPressed: () {},
                                 style: const ButtonStyle(
-                                  backgroundColor: MaterialStatePropertyAll<Color>(Colors.green),
+                                  backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF3CE3AA)),
                                 ),
                                 child: const Text(
                                   "Book the charger",
                                   style: TextStyle(color: Colors.black),
                                 ),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+                                        content:  SingleChildScrollView(
+                                          child: NewRatingStation(chargerId: id),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                  // Call _fetchData after the dialog is closed to update ratings
+                                  await _fetchData();
+                                },
+                                style: ButtonStyle(
+                                  backgroundColor: MaterialStateProperty.all(const Color(0xFF2B7259)),
+                                ),
+                                child: const Text(
+                                  "Rate",
+                                  style: TextStyle(color: Colors.black),
+                                )
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+                                        content:  SingleChildScrollView(
+                                          child: ReportStation(stationId: id),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.report_problem,
+                                  size: 40,
+                                  //color: Color.fromARGB(184, 246, 80, 68),
+                                  color: Colors.yellow
+                                  ),
                               ),
                               IconButton(
                                 onPressed: () {
@@ -148,17 +314,25 @@ class _BikeStationComponentState extends State<BikeStationComponent> {
                       style: TextStyle(color: Colors.white),
                     ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(Icons.charging_station, color: Colors.white, size: 50,),
-                        Text(
-                          "${widget.capacity} slots de bicis disponibles",
-                          style: const TextStyle(color: Colors.white),
-                        ),
                         IconButton(
                           padding: const EdgeInsets.all(5),
                           onPressed: () {},
                           icon: const Icon(Icons.info, color: Colors.white, size: 45,),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Mechanicals: ${widget.bikeStation.mechanicalAvailability} | Electricals: ${widget.bikeStation.electricalAvailability} | Docks: ${widget.bikeStation.docksAvailable}",
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            Text(
+                              "Altura: ${widget.bikeStation.altitud.toInt()} metres", // Replace with your actual altitude variable
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -193,4 +367,17 @@ class Stars extends StatelessWidget {
       ),
     );
   }
+}
+
+int calculateAverageRating(List<StationEvaluation> evaluations) {
+    if (evaluations.isEmpty) {
+      return 0; // Return 0 if there are no evaluations
+    }
+
+    // Calculate the total sum of ratings
+    int totalRatingSum = evaluations.map((e) => e.rating).reduce((a, b) => a + b);
+
+    // Calculate the average rating
+    int averageRating = (totalRatingSum / evaluations.length).round();
+    return averageRating;
 }

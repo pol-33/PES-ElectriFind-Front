@@ -5,6 +5,7 @@ import 'package:electrifind/screens/principal_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:electrifind/services/authentication_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -56,7 +57,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // can call the REST API.
       if (isAuthorized) {
         //unawaited(_handleGetContact(account!));
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>  const MyApp()));
+        
+        if (await _googleLogin(_googleSignIn)){
+          if (mounted) {
+            Navigator.push(context, MaterialPageRoute(builder: (context) =>  const HomePage()));
+          }
+        }
+
       }
     });
 
@@ -68,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _googleSignIn.signInSilently();
   }
 
-  _handleRegister() async {
+  Future<void> _handleRegister() async {
     if (_passwordController != _repeatpasswordController) {
 
     }
@@ -89,7 +96,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 color: Colors.green,
                 borderRadius: BorderRadius.all(Radius.circular(20))
               ),
-              child: const Text("Compte creat correctament")
+              //child: const Text("Compte creat correctament")
+              child: Text(AppLocalizations.of(context)!.accountcreatedsuccessfully)
             ),
           )
         );
@@ -97,7 +105,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) =>const MyApp()),
+          MaterialPageRoute(builder: (context) =>const HomePage()),
         );
       }
     } on Exception catch(e) {
@@ -119,6 +127,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
     }
   }
+  Future<void> _googleRegister(GoogleSignIn googleSignIn) async {
+      String email = googleSignIn.currentUser!.email;
+      String name = googleSignIn.currentUser!.displayName!;
+      String password = googleSignIn.currentUser!.email;
+      await _authenticationService.registerUser(name, email , password);
+  }
+  Future<bool> _googleLogin(GoogleSignIn googleSignIn) async{
+      String email = googleSignIn.currentUser!.email;
+      String password = googleSignIn.currentUser!.email;
+
+      bool logged = await _authenticationService.loginUser(email, password);    
+      return logged;
+  }
+  Future<void> _handleSignIn() async {
+    try {
+       _googleSignIn.signOut();
+       _googleSignIn.signIn();
+
+       _googleRegister(_googleSignIn);
+       _googleLogin(_googleSignIn);
+
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('An error occurred while signing in: $error'),
+          ),
+        );
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -133,28 +173,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
               Image(image: const AssetImage(fotoInici), height: size.height * 0.2,),
               //const Text("Benvinguts de nou a ElectriFind",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white,fontSize: 24,), textAlign: TextAlign.center,),
               //const Text("SIGNUP",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 24,), textAlign: TextAlign.center,),
-              const Text("Crea el teu perfil i comença el teu viatge!",  style: TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 14,), textAlign: TextAlign.center,),
+              Text(AppLocalizations.of(context)!.createanaccountandbeginyourjourney,  style: const TextStyle(fontWeight: FontWeight.bold, color: turquesa,fontSize: 14,), textAlign: TextAlign.center,),
               const SizedBox(height: 25),
 
               TextFormField(
                 controller: _emailController,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.mail),
-                  labelText: "E-Mail",
-                  hintText: "E-Mail",
-                  border: OutlineInputBorder(),
+                decoration:  InputDecoration(
+                  prefixIcon: const Icon(Icons.mail),
+                  labelText: AppLocalizations.of(context)!.email,
+                  hintText: AppLocalizations.of(context)!.email,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _usernameController,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.person_outline_outlined),
-                  labelText: "Usuari",
-                  hintText: "Usuari",
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.person_outline_outlined),
+                  labelText: AppLocalizations.of(context)!.user,
+                  hintText: AppLocalizations.of(context)!.user,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -162,12 +202,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _passwordController,
                 obscureText: true,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.fingerprint),
-                  labelText: "Contrassenya",
-                  hintText: "Contrassenya",
-                  border: OutlineInputBorder(),
-                  suffixIcon: IconButton(
+                decoration:  InputDecoration(
+                  prefixIcon: const Icon(Icons.fingerprint),
+                  labelText: AppLocalizations.of(context)!.password,
+                  hintText: AppLocalizations.of(context)!.password,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: const IconButton(
                     onPressed: null,
                     icon: Icon(Icons.remove_red_eye_sharp),
                     )
@@ -179,12 +219,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _repeatpasswordController,
                 obscureText: true,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.fingerprint),
-                  labelText: "Repeteix Contrassenya",
-                  hintText: "Repeteix Contrassenya",
-                  border: OutlineInputBorder(),
-                  suffixIcon: IconButton(
+                decoration:  InputDecoration(
+                  prefixIcon: const Icon(Icons.fingerprint),
+                  labelText: AppLocalizations.of(context)!.repeatpassword,
+                  hintText: AppLocalizations.of(context)!.repeatpassword,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: const IconButton(
                     onPressed: null,
                     icon: Icon(Icons.remove_red_eye_sharp),
                     )
@@ -194,7 +234,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: (){
+                  onPressed: () async {
                     if (_repeatpasswordController.text != _passwordController.text) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -206,13 +246,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               color: Colors.red,
                               borderRadius: BorderRadius.all(Radius.circular(20))
                             ),
-                            child: const Text("Les contrassenyes no coincideixen!")
+                            child:  Text(AppLocalizations.of(context)!.passwordsnomatch)
                           ),
                           )
                       );
                     }
                     else {
-                      _handleRegister();
+                      await _handleRegister();
                     }
                   }, 
                   style: OutlinedButton.styleFrom(
@@ -222,14 +262,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     backgroundColor: altreTurquesa,
               
                   ),
-                  child: const Text("SIGNUP"))
+                  child:  Text(AppLocalizations.of(context)!.signinwelcome))
               ),
               const SizedBox(height: 15),
               Column(
                 children: [
-                  const Text(
-                    "OR",
-                    style: TextStyle(
+                   Text(
+                    AppLocalizations.of(context)!.or,
+                    style: const TextStyle(
                       color: Colors.white, // Change this to your desired color
                     ),
                   ),
@@ -239,7 +279,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _handleSignIn, 
                       icon: const Image(image: AssetImage(google), width: 20.0,), 
-                      label: const Text("Sign in with google", style: TextStyle(color: Colors.white),)),
+                      label:  Text(AppLocalizations.of(context)!.signinwithgoogle, style: const TextStyle(color: Colors.white),)),
                   ),
                   const SizedBox(height: 15),
                   TextButton(
@@ -249,7 +289,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       MaterialPageRoute(builder: (context) => const LoginScreen()),
                       );
                     }, 
-                    child: const Text("Ja tens un compte? Login!")),
+                    child:  Text(AppLocalizations.of(context)!.alreadyhaveanaccount)),
                 ],
               ),
             ],
@@ -257,19 +297,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _handleSignIn() async {
-    try {
-      await _googleSignIn.signIn();
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('An error occurred while signing in: $error'),
-          ),
-        );
-      }
-    }
   }
 }

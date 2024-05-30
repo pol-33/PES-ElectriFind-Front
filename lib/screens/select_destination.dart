@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class SelectDestination extends StatefulWidget {
   const SelectDestination({super.key});
@@ -29,7 +30,8 @@ class SelectDestinationState extends State<SelectDestination> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Destination'),
+        //title: const Text('Select Destination'),
+        title: Text(AppLocalizations.of(context)?.selectDestination ?? "Selecciona destí"),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -39,9 +41,11 @@ class SelectDestinationState extends State<SelectDestination> {
 
             TextField(
               controller: destinoController,
-              decoration: const InputDecoration(
-                labelText: 'Destino',
-                hintText: 'Introduce el destino',
+              decoration:  InputDecoration(
+                //labelText: 'Destino',
+                //hintText: 'Introduce el destino',
+                hintText: AppLocalizations.of(context)?.destination ?? "Destí",
+                labelText: AppLocalizations.of(context)?.introduceDestination ?? "Introdueix destí",
               ),
             ),
 
@@ -63,12 +67,15 @@ class SelectDestinationState extends State<SelectDestination> {
                 } else {
                   if (mounted) {
                     setState(() {
-                      mostrarPopup(context, 'Error al calcular la ruta');
+                      //mostrarPopup(context, 'Error al calcular la ruta');
+                      mostrarPopup(context, AppLocalizations.of(context)?.routeCalcError ?? "Error en calcular la ruta");
+
                     });
                   }
                 }
               },
-              child: const Text('Buscar'),
+              //child: const Text('Buscar'),
+              child: Text(AppLocalizations.of(context)?.search ?? "Buscar"),
             ),
           ],
         ),
@@ -81,11 +88,13 @@ class SelectDestinationState extends State<SelectDestination> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Cuidado!'),
+          //title: const Text('Cuidado!'),
+          title: Text(AppLocalizations.of(context)?.careful ?? "Compte!"),
           content: Text(mensaje),
           actions: <Widget>[
             TextButton(
-              child: const Text('OK'),
+              //child: const Text('OK'),
+              child: Text(AppLocalizations.of(context)?.ok ?? "Ok"),
               onPressed: () {
                 Navigator.of(context).pop();
               },

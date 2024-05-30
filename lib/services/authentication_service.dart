@@ -48,6 +48,17 @@ class AuthenticationService extends BaseService {
     }
   }
 
+  Future<bool> logoutUser() async {
+    //Response response = await super.post('/users/logout/', {});
+    
+    SessionService.deleteTokens();
+    //if (response.statusCode == 200) {
+      return true;
+    /*} else {
+      throw Exception('Logout Error');
+    }*/
+  }
+  
   Future<bool> changePassword(
       //String username,
       String password,
@@ -90,4 +101,36 @@ class AuthenticationService extends BaseService {
     }
   }
 
+  Future<bool> refreshToken() async {
+    String? refreshToken = await SessionService.getRefreshToken();
+    if (refreshToken == null) {
+      //throw Exception('Refresh token not found');
+      return false;
+    }
+
+    Map<String, String> refreshData = {
+      'refresh': refreshToken,
+    };
+
+    try {
+      Response response = await super.post('/users/login/refresh/', refreshData);
+
+      if (response.statusCode == 200) {
+        var jsonBody = jsonDecode(response.body);
+        String newToken = jsonBody['access'];
+
+        // ignore: unnecessary_null_comparison
+        if (newToken == null) {
+          return false;
+        }
+        SessionService.setTokens(newToken, refreshToken);
+        return true;
+      } else {
+        throw Exception('Failed to refresh token');
+      }
+    } catch (e) {
+      // If an exception was thrown, the server is not running
+      return false;
+    }
+  }
 }

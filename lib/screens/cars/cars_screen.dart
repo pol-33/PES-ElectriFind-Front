@@ -5,6 +5,8 @@ import 'package:electrifind/components/cars/add_car_dialog.dart';
 import '../../models/cars/saved_car.dart';
 import '../../services/car_service.dart';
 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 class CarsScreen extends StatefulWidget {
   const CarsScreen({super.key});
 
@@ -27,44 +29,47 @@ class _CarsScreenState extends State<CarsScreen> {
     });
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        //centerTitle: true,
-          title: const Text(
-            'Els meus cotxes:',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight:
-              FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          backgroundColor: const Color.fromARGB(255, 60, 227, 170),
-          toolbarHeight: 60,
-          shape: const RoundedRectangleBorder (borderRadius: BorderRadius.vertical(bottom: Radius.circular(10)))
-      ),
       body: Padding(
-        padding: const EdgeInsets.only(top: 16.0),
-        child: FutureBuilder(
-            future: _savedCarsFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                    child: CircularProgressIndicator()
-                );
-              } else if (snapshot.hasData) {
-                final List<SavedCar> savedCars = snapshot.data!;
-                //TORNAR A POSAR LU DELS COTXES
-                return CarList(savedCars: savedCars, updateData: _fetchSavedCars);
-              } else {
-                return const Text(
-                  'No saved cars',
-                  style: TextStyle(color: Colors.white70),
-                );
-              }
-            }
+        padding: const EdgeInsets.only(top: 65.0), 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              AppLocalizations.of(context)?.myCars ?? "Els meus cotxes", 
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.white, 
+              ),
+            ),
+            
+            //const SizedBox(height: 10.0), 
+            Expanded(
+              child: FutureBuilder(
+                future: _savedCarsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  } else if (snapshot.hasData) {
+                    final List<SavedCar> savedCars = snapshot.data!;
+                    return CarList(savedCars: savedCars, updateData: _fetchSavedCars);
+                  } else {
+                    return  Center(
+                      child: Text(
+                        AppLocalizations.of(context)?.noSavedCars ?? "No hi ha cotxes guardats",
+                        style: const TextStyle(color: Colors.black54),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
@@ -83,5 +88,3 @@ class _CarsScreenState extends State<CarsScreen> {
     );
   }
 }
-
-

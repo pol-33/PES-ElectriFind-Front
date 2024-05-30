@@ -1,5 +1,7 @@
 import 'package:electrifind/components/cars/new_rating.dart';
+import 'package:electrifind/components/cars/report_charger.dart';
 import 'package:electrifind/models/cars/rating.dart';
+import 'package:electrifind/screens/cars/reservar_cargador.dart';
 import 'package:flutter/material.dart';
 
 import '/services/charging_point_service.dart';
@@ -38,6 +40,7 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
   int averageRating = 0;
   bool isLoading = true;
   List<ChargingPointEvaluation> fetchedEvaluations = [];
+  bool isReported = false;
 
   @override
   void initState() {
@@ -52,14 +55,89 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
     _fetchData();
   }
 
-  Future<void> _fetchData() async {
+
+  Future<void> _getReported() async {
     try {
+      bool isReported = await ChargingPointService().isPointReported(widget.id);
+      if (isReported && mounted) {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.warning,
+                        color: Colors.yellow,
+                        size: 32,
+                      ),
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Aquest carregador ha estat reportat per algun usuari.',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white, // Text color
+                      backgroundColor: Colors.transparent, // Button background color
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4,), 
+                      minimumSize: const Size(70, 24), // Set minimum size (Width x Height)
+                      shape: RoundedRectangleBorder( // Defines the shape of the button
+                        borderRadius: BorderRadius.circular(8.0), // Optional: Set border radius if needed
+                        side: const BorderSide(color: Colors.white), // Border color and style
+                      ),
+                    ),
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14
+                        ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      }
+    } catch (error) {
+      debugPrint('Error retrieving data: $error');
+    }
+  }
+
+   Future<void> _fetchData() async {
+    try {
+      setState(() {
+        isLoading = true;
+      });
+      await _getReported();
       // Fetch evaluations
       fetchedEvaluations = await ChargingPointService().getChargingPointEvaluations(widget.id);
-      setState(() {
-        isLoading = false;
-        averageRating = calculateAverageRating(fetchedEvaluations);
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          averageRating = calculateAverageRating(fetchedEvaluations);
+        });
+      }
     } catch (error) {
       debugPrint('Error retrieving data: $error');
     }
@@ -134,12 +212,15 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                               Stars(num: averageRating), // Stars widget that displays the number of stars
                               const SizedBox(width: 10),
                               TextButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context, 
-                                    MaterialPageRoute(builder: (context) => RatingsScreen(chargerId: widget.id, chargerdirection: widget.direction)),
-                                  );
-                                },
+                                onPressed: () async {
+                                    final result = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => RatingsScreen(chargerId: widget.id, chargerdirection: widget.direction)),
+                                    );
+                                    if (result == true) {
+                                      _fetchData(); // Refresh data if ratings have changed
+                                    }
+                                  },
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.white, // Text color
                                   backgroundColor: Colors.transparent, // Button background color
@@ -154,7 +235,6 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                               ),
                             ],
                           ),
-
                           Flexible(
                             child: Text(
                               widget.direction, 
@@ -166,7 +246,13 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Set the alignment to space between
                             children: [
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => ReservarScreen(chargerId: widget.id, chargerdirection: widget.direction)),
+                                    );
+                                    
+                                  },
                                 style: const ButtonStyle(
                                   backgroundColor: MaterialStatePropertyAll<Color>(Color(0xFF3CE3AA)),
                                 ),
@@ -188,7 +274,6 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                       );
                                     },
                                   );
-
                                   // Call _fetchData after the dialog is closed to update ratings
                                   await _fetchData();
                                 },
@@ -199,6 +284,27 @@ class _ChargingPointComponentState extends State<ChargingPointComponent> {
                                   "Rate",
                                   style: TextStyle(color: Colors.black),
                                 )
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: const Color.fromRGBO(30, 30, 30, 1),
+                                        content:  SingleChildScrollView(
+                                          child: ReportCharger(chargerId: widget.id),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.report_problem,
+                                  size: 40,
+                                  //color: Color.fromARGB(184, 246, 80, 68),
+                                  color: Colors.yellow
+                                  ),
                               ),
                               IconButton(
                                 onPressed: () {
